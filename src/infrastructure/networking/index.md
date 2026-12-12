@@ -1,8 +1,8 @@
 # Networking
 
 Как трафик доходит до приложения и распределяется внутри системы. От разрешения имени в адрес (DNS) и транспортных
-протоколов (TCP/IP) до распределения нагрузки (load balancers), фильтрации трафика (firewalls), прикладных
-протоколов (HTTP/2, HTTP/3), прокси, VPN и NAT.
+протоколов (TCP/IP) до распределения нагрузки (load balancers), фильтрации трафика (firewalls), прокси, VPN, NAT и
+service mesh.
 
 ## Разделы
 
@@ -10,14 +10,17 @@
 - [DNS](dns/index.md) — преобразование доменных имён в IP-адреса.
 - [Load-Balancers](load-balancers/index.md) — распределение трафика между бэкендами.
 - [Firewalls](firewalls/index.md) — фильтрация трафика по правилам безопасности.
-- [HTTP/2](http-2/index.md) — мультиплексирование запросов в одном соединении.
-- [HTTP/3 (QUIC)](http-3/index.md) — HTTP поверх UDP без head-of-line blocking.
 - [Proxy](proxy/index.md) — forward и reverse прокси.
 - [VPN](vpn/index.md) — зашифрованные туннели и удалённый доступ.
 - [NAT](nat/index.md) — трансляция сетевых адресов.
+- [Service-Mesh](service-mesh/index.md) — инфраструктурный слой service-to-service коммуникации через прокси.
 
 ## Зачем это знать
 
 - Отладка задержек, потерь пакетов и «висящих» соединений требует понимания TCP/IP.
 - DNS и балансировка — основа service discovery и горизонтального масштабирования.
 - Firewalls и защита по слоям (defense in depth) — фундамент сетевой безопасности.
+
+## См. также
+
+- [web-development/http](../../web-development/http/index.md) — прикладной протокол: HTTP/2 и HTTP/3 (QUIC).

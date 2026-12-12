@@ -22,4 +22,4 @@
 
 ## См. также
 
-- [Authorization](../../../web-development/web-security/authorization/index.md) — применение моделей в веб-приложении.
+- [Authorization](../../application-security/authorization/index.md) — применение моделей в веб-приложении.

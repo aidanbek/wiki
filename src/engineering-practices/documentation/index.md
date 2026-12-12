@@ -9,7 +9,7 @@
 - **Reference** — API/конфиги; в идеале генерируется из кода/схемы ([OpenAPI](../../web-development/api-design/documentation/index.md)).
 - **Tutorials** — обучающие пошаговые уроки для новичка.
 - **How-to** — пошаговое решение конкретной задачи.
-- **Explanation / ADR** — обоснование решений (см. [ADR](../../operational-excellence/architecture-decisions/index.md)).
+- **Explanation / ADR** — обоснование решений (см. [ADR](../architecture-decisions/index.md)).
 - **Runbooks** — что делать при инциденте (см. [runbooks](../../operational-excellence/incident-management/runbooks/index.md)).
 
 ## Принципы

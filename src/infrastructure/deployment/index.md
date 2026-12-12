@@ -21,3 +21,7 @@
 - Откат должен быть быстрым и заранее отрепетированным;
   [feature flags](../../tools-and-setup/configuration-management/feature-flags/index.md) позволяют «откатить»
   поведение без редеплоя.
+
+## См. также
+
+- [GitOps](../../infrastructure-as-code/gitops/index.md) — доставка через Git: деплой = merge, откат = revert.

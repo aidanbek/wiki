@@ -14,6 +14,7 @@
 
 - **Argo CD**, **Flux** — реконсилируют состояние кластера Kubernetes из Git.
 - Часто поверх [Helm](../helm/index.md)/Kustomize; секреты — через Sealed Secrets/SOPS/External Secrets.
+- Стратегии выката и откат — в [Deployment](../../infrastructure/deployment/index.md).
 
 ## Плюсы и подводные камни
 

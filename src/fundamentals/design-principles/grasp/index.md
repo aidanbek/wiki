@@ -15,4 +15,4 @@
 
 - Ментальная модель для проектных решений об ответственности; дополнение GoF-паттернов (Ларман, 1997; книга GoF — 1994).
 - Основа осознанного ООП-дизайна (см. [design-principles/solid](../solid/index.md),
-  [low-coupling](low-coupling.md), [high-cohesion](high-cohesion.md)).
+  [low-coupling](low-coupling/index.md), [high-cohesion](high-cohesion/index.md)).

@@ -6,7 +6,8 @@ reverse proxy/CDN, без правок приложения; исключени�
 ## Ключевые заголовки
 
 - `Strict-Transport-Security` (HSTS) — принудительный HTTPS; параметры `max-age`, `includeSubDomains`, `preload`.
-- `Content-Security-Policy` (CSP) — защита от XSS; strict CSP на nonce/hash надёжнее allowlist доменов.
+- `Content-Security-Policy` (CSP) — защита от XSS; strict CSP на nonce/hash + `strict-dynamic` надёжнее allowlist
+  доменов (он считается обходимым). Trusted Types дополняют strict CSP.
 - `X-Frame-Options` — защита от clickjacking; заменён директивой CSP `frame-ancestors`, оставляют для старых
   браузеров.
 - `X-XSS-Protection` — не выставлять или явно отключать.
@@ -20,4 +21,4 @@ reverse proxy/CDN, без правок приложения; исключени�
 
 ## См. также
 
-- [XSS](../../web-development/web-security/xss/index.md) — атака, от которой защищает CSP.
+- [XSS](../application-security/xss/index.md) — атака, от которой защищает CSP.

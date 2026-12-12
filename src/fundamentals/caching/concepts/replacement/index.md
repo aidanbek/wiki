@@ -11,4 +11,3 @@
 
 - По характеру нагрузки: temporal locality → [LRU](lru/index.md), частота → [LFU](lfu/index.md), равномерный доступ →
   [Random](random/index.md)/[FIFO](fifo/index.md).
-- [FILO](filo/index.md) — в кэшировании почти не встречается.

@@ -9,7 +9,7 @@
   [API Composition](../../api-patterns/api-composition/index.md)).
 - Orchestration — координация цепочки вызовов сервисов ради одного запроса клиента; бизнес-правила остаются в сервисах.
 - Offloading — вынос на шлюз SSL termination, сжатия.
-- Caching proxy — кеширование ответов.
+- Caching proxy — кэширование ответов.
 - [BFF](../../api-patterns/bff/index.md) (Backend for Frontend) — отдельные шлюзы под mobile/web/partner с
   оптимизированными payload.
 - Strangler Fig — постепенная миграция монолита за шлюзом.

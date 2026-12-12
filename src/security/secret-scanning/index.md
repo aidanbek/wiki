@@ -19,5 +19,7 @@
 
 ## Правильный подход
 
-- Хранить секреты в secrets manager (Vault, AWS Secrets Manager), а не в env vars или конфигах (см.
-  [secrets-management](../../infrastructure/secrets-management/index.md)).
+- Не держать секреты в коде и закоммиченных конфигах; продакшен-секреты — в secrets manager (Vault, AWS Secrets
+  Manager), см. [secrets-management](../../infrastructure/secrets-management/index.md).
+- [Env vars](../../infrastructure/secrets-management/env-variables/index.md) лучше хардкода, но легко утекают
+  (логи, дампы, child-процессы) — подходят для несекретной конфигурации.

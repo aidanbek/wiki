@@ -15,6 +15,6 @@
 
 ## См. также
 
-- [performance/thundering-herd](../performance/thundering-herd/index.md) — cache stampede и его митигации.
+- [resilience/thundering-herd](../../infrastructure/resilience/thundering-herd/index.md) — cache stampede и его митигации.
 - [databases/performance/caching](../../databases/performance/caching/index.md) — кэширование результатов запросов
   БД.

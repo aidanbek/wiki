@@ -18,8 +18,9 @@
 
 ## Реализации
 
-- [etcd](etcd/index.md) — strong-consistency KV-стор; хранилище состояния Kubernetes (сам discovery в k8s — Service +
-  DNS, приложения в etcd не ходят).
-- [consul](consul/index.md) — discovery + health checks + KV + service mesh из коробки.
-- [zookeeper](zookeeper/index.md) — старый, battle-tested вариант из Hadoop-экосистемы.
+- Registry обычно держат в сервисе координации — etcd, Consul или ZooKeeper (см.
+  [coordination-services](../coordination-services/index.md)).
+- Consul даёт discovery + health checks + KV + service mesh из коробки; etcd и ZooKeeper — согласованное хранилище,
+  поверх которого discovery строят сами.
+- В Kubernetes discovery — это Service + DNS: состояние кластера лежит в etcd, но приложения в него не ходят.
 - Под капотом этих систем — [consensus](../consensus/index.md) (Raft/ZAB) для согласованности registry.

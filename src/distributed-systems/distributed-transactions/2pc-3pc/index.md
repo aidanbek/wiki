@@ -20,4 +20,4 @@
 - 3PC добавляет промежуточную фазу **pre-commit**, чтобы участники могли завершить транзакцию по таймауту без
   координатора (non-blocking).
 - На практике 3PC почти не используют: он не выдерживает сетевых разделений и добавляет ещё один round-trip.
-- Из-за latency и coordination overhead в микросервисах чаще выбирают [saga-pattern](../saga-pattern/index.md) или [eventual-consistency](../eventual-consistency/index.md).
+- Из-за latency и coordination overhead в микросервисах чаще выбирают [saga-pattern](../saga-pattern/index.md) или [eventual-consistency](../../consistency/eventual-consistency/index.md).

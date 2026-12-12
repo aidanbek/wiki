@@ -6,8 +6,6 @@
 
 - **Измерение** — [benchmarking](benchmarking/index.md), [percentiles](percentiles/index.md),
   [tail-latency](tail-latency/index.md).
-- **Защита под нагрузкой** — [backpressure](backpressure/index.md), [load-shedding](load-shedding/index.md),
-  [thundering-herd](thundering-herd/index.md).
 - **Ресурсы** — [memory-management](memory-management/index.md), [profiling](profiling/index.md),
   [resource-optimization](resource-optimization/index.md).
 
@@ -18,4 +16,5 @@
 ## См. также
 
 - [databases/performance](../../databases/performance/index.md) — производительность на уровне БД и запросов.
-- [infrastructure/resilience](../../infrastructure/resilience/index.md) — смежные паттерны устойчивости.
+- [infrastructure/resilience](../../infrastructure/resilience/index.md) — защита под нагрузкой: backpressure, load
+  shedding, thundering herd и смежные паттерны устойчивости.

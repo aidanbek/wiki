@@ -9,10 +9,13 @@
 - [Transactions](transactions/index.md) — атомарные единицы работы, ACID vs BASE, распределённые транзакции.
 - [Isolation Levels](isolation-level/index.md) —  уровни изоляции и аномалии (dirty/non-repeatable/phantom reads).
 - [CAP Theorem](cap-theorem/index.md) — выбор между consistency и availability при сетевых разделах.
-- [Consistency Model](consistency-model/index.md) — спектр гарантий от linearizable до eventual.
 - [Normalization](normalization/index.md) — нормальные формы и денормализация.
 
 ## Зачем это знать
 
 - Осознанный выбор уровня изоляции и модели консистентности под конкретную задачу.
-- Понимание trade-offs между корректностью, производительностью и доступностью (см. [consistency-patterns](../consistency-patterns/index.md), [scaling](../scaling/index.md)).
+- Понимание trade-offs между корректностью, производительностью и доступностью (см. [scaling](../scaling/index.md)).
+
+## См. также
+
+- [Consistency](../../distributed-systems/consistency/index.md) — спектр гарантий от linearizable до eventual.

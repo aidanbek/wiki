@@ -5,8 +5,8 @@
 
 ## Подходы
 
-- [Offset-based](offset-based/index.md) — `?offset=20&limit=10`; просто, но медленно на больших смещениях.
-- [Page-based](page-based/index.md) — `?page=3&per_page=10`; те же минусы, но дружелюбные URL.
+- [Offset-based](offset-based/index.md) — `?offset=20&limit=10`; просто, но медленно на больших смещениях. Page-based
+  (`?page=3&per_page=10`) — его вариант: те же минусы, но дружелюбные URL.
 - [Cursor-based](cursor-based/index.md) — курсор на позицию; быстро и консистентно, но без прыжка на страницу N.
 
 ## Как выбрать

@@ -15,7 +15,7 @@ over-fetching (лишних данных), ни under-fetching (множеств
 
 ## Сложности
 
-- Кеширование сложнее (ответ зависит от запроса).
+- Кэширование сложнее (ответ зависит от запроса).
 - N+1 problem — требуется батчинг через DataLoader.
 - Query complexity attacks — нужны depth/cost limiting.
 - Use cases: мобильные приложения, сложные домены, [BFF](../api-patterns/bff/index.md).

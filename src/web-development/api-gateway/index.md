@@ -5,7 +5,7 @@
 
 ## Ответственности
 
-- Routing, authentication, rate limiting, кеширование, логирование.
+- Routing, authentication, rate limiting, кэширование, логирование.
 - Трансформация request/response и protocol translation.
 
 ## Паттерны и реализации

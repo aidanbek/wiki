@@ -11,4 +11,4 @@
 ## Настройка
 
 - Размер пула критичен: мало → недозагрузка CPU, много → overhead на context switching.
-- Web-серверы, async I/O, параллельные алгоритмы (см. [fundamentals/performance/backpressure](../../../performance/backpressure/index.md)).
+- Web-серверы, async I/O, параллельные алгоритмы (см. [infrastructure/resilience/backpressure](../../../../infrastructure/resilience/backpressure/index.md)).

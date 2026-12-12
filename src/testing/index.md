@@ -6,6 +6,8 @@
 ## Разделы
 
 - [Test Strategies](test-strategies/index.md) — что тестировать и насколько подробно (пирамида тестов).
+- [TDD](tdd/index.md) — тест пишется до кода, цикл Red-Green-Refactor.
+- [BDD](bdd/index.md) — сценарии Given-When-Then как описание поведения.
 - [Unit Testing](unit-testing/index.md) — изолированная проверка отдельных модулей.
 - [Integration Testing](integration-testing/index.md) — проверка взаимодействия компонентов.
 - [E2E Testing](e2e-testing/index.md) — сквозные сценарии глазами пользователя.
@@ -21,9 +23,11 @@
 
 - Тесты — это сеть безопасности, которая даёт смелость рефакторить и быстро катить изменения.
 - Главная метрика пользы — defect escape rate (сколько багов утекло в прод), а не процент покрытия.
+- Coverage — вторичная метрика: показывает непокрытый код, но не качество тестов; фиксированный процент — не цель,
+  качество точнее показывает mutation score (см. [mutation-testing](mutation-testing/index.md)).
 - Разные техники ловят разные баги: unit — логику, fuzzing — крайние случаи, mutation — дыры в самих тестах.
 
 ## См. также
 
-- [TDD](../fundamentals/development-methodology/tdd/index.md) — тест пишется до кода, цикл Red-Green-Refactor.
-- [BDD](../fundamentals/development-methodology/bdd/index.md) — сценарии Given-When-Then как описание поведения.
+- [development-methodology](../fundamentals/development-methodology/index.md) — процессные методологии (Agile, Scrum,
+  Kanban), внутри которых применяют TDD и BDD.

@@ -16,4 +16,4 @@
 
 ## См. также
 
-- [performance/thundering-herd](../../../performance/thundering-herd/index.md) — cache stampede после инвалидации.
+- [resilience/thundering-herd](../../../../infrastructure/resilience/thundering-herd/index.md) — cache stampede после инвалидации.

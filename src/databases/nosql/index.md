@@ -15,4 +15,4 @@
 
 - По модели данных и паттернам запросов, а не «потому что NoSQL».
 - Часто как дополнение к основной реляционной БД (кэш, поиск, аналитика), а не замена (см. [cap-theorem](../theory/cap-theorem/index.md),
-  [eventual-consistency](../consistency-patterns/eventual-consistency/index.md)).
+  [eventual-consistency](../../distributed-systems/consistency/eventual-consistency/index.md)).

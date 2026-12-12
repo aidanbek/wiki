@@ -7,10 +7,10 @@
 
 - MVC — разделение представления, данных и управления.
 - Repository — абстракция доступа к данным.
-- CQRS — раздельные модели чтения и записи.
-- Event Sourcing — состояние как лог событий.
 
 ## Особенности
 
 - Выбор архитектурного паттерна — раннее и дорогое в изменении решение; задаёт границы системы и стиль разработки.
-- Часто комбинируются (CQRS + Event Sourcing) и пересекаются с app-architecture (см. [fundamentals/app-architecture](../../app-architecture/index.md)).
+- Пересекаются с app-architecture (см. [fundamentals/app-architecture](../../app-architecture/index.md)).
+- См. также: [CQRS](../../app-architecture/cqrs/index.md) и
+  [Event Sourcing](../../app-architecture/event-sourcing/index.md) — часто комбинируются; страницы в app-architecture.

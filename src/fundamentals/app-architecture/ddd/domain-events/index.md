@@ -18,7 +18,7 @@ Immutable события, описывающие что-то значимое, �
 
 - Делают систему reactive и явной в бизнес-процессах, дают temporal decoupling.
 - Event store не требуют: хранение событий как источника состояния агрегата — уже event sourcing, отдельный механизм
-  персистентности (см. [fundamentals/design-patterns/architectural/event-sourcing](../../../design-patterns/architectural/event-sourcing/index.md),
+  персистентности (см. [fundamentals/app-architecture/event-sourcing](../../event-sourcing/index.md),
   [aggregates](../aggregates/index.md)).
 - Outbox и saga, через которые события доставляются между контекстами, описаны в
   [databases/change-data-capture/patterns](../../../../databases/change-data-capture/patterns/index.md) и

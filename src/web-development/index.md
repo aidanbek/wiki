@@ -14,4 +14,5 @@
 - [Data Serialization](data-serialization/index.md) — форматы обмена данными (JSON, Protobuf, Avro).
 - [Realtime](realtime/index.md) — WebSockets, SSE, long polling.
 - [Webhooks](webhooks/index.md) — push-уведомления о событиях.
-- [Web Security](web-security/index.md) — аутентификация, авторизация и защита от атак.
+- [Web Security](web-security/index.md) — указатель: аутентификация, авторизация и защита от атак живут в разделе
+  Security.

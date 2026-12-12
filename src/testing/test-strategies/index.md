@@ -19,6 +19,8 @@
 
 ## Метрики
 
-- Code coverage, test execution time.
+- Code coverage — вторичная метрика: индикатор непокрытого кода, а не цель; фиксированный процент не является
+  критерием качества тестов (точнее — mutation score, см. [mutation-testing](../mutation-testing/index.md)).
+- Test execution time.
 - Flakiness rate — доля нестабильных тестов.
 - Defect escape rate — сколько багов утекло в production (главный показатель пользы).

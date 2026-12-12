@@ -18,7 +18,7 @@
   [message queues](../infrastructure/message-queues/index.md),
   [resilience](../infrastructure/resilience/index.md).
 - Данные: [SQL vs NoSQL](../databases/nosql/index.md), [репликация](../databases/scaling/replication/index.md),
-  [consistency](../databases/consistency-patterns/index.md).
+  [consistency](../distributed-systems/consistency/index.md).
 
 ## Главные trade-off'ы
 

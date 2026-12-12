@@ -5,6 +5,7 @@
 
 ## Разделы
 
+- [Consistency](consistency/index.md) — модели согласованности: strong, causal, eventual.
 - [Consensus](consensus/index.md) — согласованный выбор значения группой узлов (Paxos, Raft).
 - [Leader Election](leader-election/index.md) — выбор координатора среди равных узлов.
 - [Quorum](quorum/index.md) — кворумы чтения/записи и кворумные пересечения.
@@ -12,8 +13,9 @@
 - [Split-Brain](split-brain/index.md) — раскол кластера на изолированные части.
 - [Clock Synchronization](clock-synchronization/index.md) — время и порядок событий (NTP, логические часы).
 - [Distributed Transactions](distributed-transactions/index.md) — транзакции через несколько сервисов (2PC, Saga).
-- [Service Discovery](service-discovery/index.md) — как сервисы находят друг друга (Consul, etcd, ZooKeeper).
-- [Distributed Tracing](distributed-tracing/index.md) — сквозная трассировка запросов через сервисы.
+- [Coordination Services](coordination-services/index.md) — согласованные хранилища для конфигурации, локов и выбора
+  лидера (etcd, ZooKeeper, Consul).
+- [Service Discovery](service-discovery/index.md) — как сервисы находят друг друга: registry, client-/server-side.
 - [Gossip Protocols](gossip-protocols/index.md) — эпидемическое распространение состояния по кластеру.
 
 ## Восемь заблуждений (fallacies)
@@ -21,3 +23,7 @@
 - Сеть надёжна; задержка нулевая; пропускная способность бесконечна; сеть безопасна.
 - Топология не меняется; администратор один; стоимость передачи нулевая; сеть однородна.
 - Любой дизайн распределённой системы — это работа против этого списка, а не в его предположении.
+
+## См. также
+
+- [Distributed Tracing](../infrastructure/observability/tracing/index.md) — сквозная трассировка запросов через сервисы.

@@ -13,7 +13,7 @@
 ## Защита от атак
 
 - Timestamp validation — отклонять старые запросы (защита от replay); работает, только если timestamp входит в подпись.
-- IP whitelisting ограничивает источники; rate limiting против злоупотреблений.
+- IP allowlisting ограничивает источники; rate limiting против злоупотреблений.
 - Secret rotation — процедуры ротации секрета.
 
 ## На стороне consumer

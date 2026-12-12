@@ -17,4 +17,4 @@
 ## Распределённые транзакции
 
 - Сложнее и дороже: 2PC/3PC, Saga-паттерн вместо единой транзакции.
-- Часто их избегают, проектируя границы согласованности (см. [isolation-level](../isolation-level/index.md), [consistency-patterns](../../consistency-patterns/index.md)).
+- Часто их избегают, проектируя границы согласованности (см. [isolation-level](../isolation-level/index.md), [consistency](../../../distributed-systems/consistency/index.md)).

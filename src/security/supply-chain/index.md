@@ -12,7 +12,7 @@
 
 ## Контрмеры
 
-- **Pin + lockfile** — фиксировать версии и хэши; ставить из lockfile, а не «latest».
+- **Pin + lockfile** — фиксировать версии и хеши; ставить из lockfile, а не «latest».
 - **SBOM** (CycloneDX/SPDX) — манифест всех компонентов; основа для аудита и реагирования на новые CVE.
 - **SCA-сканеры** (Dependabot, Trivy, Snyk) и [vulnerability-scanning](../vulnerability-management/scanning/index.md) в CI.
 - **Подпись и верификация** артефактов: Sigstore/cosign, SLSA-уровни, провенанс сборки.

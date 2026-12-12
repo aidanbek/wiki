@@ -18,4 +18,4 @@
 - Огромный overhead: распределённые транзакции (saga), сетевые задержки/отказы, observability (логи/трейсы/метрики),
   сложный деплой и отладка.
 - Оправдан для крупных организаций с многими командами; overkill для стартапов — часто лучше начать с modular monolith (
-  см. [modular-monolith](../modular-monolith/index.md), [service-mesh](../service-mesh/index.md), [bounded-contexts](../ddd/bounded-contexts/index.md)).
+  см. [modular-monolith](../modular-monolith/index.md), [service-mesh](../../../infrastructure/networking/service-mesh/index.md), [bounded-contexts](../ddd/bounded-contexts/index.md)).

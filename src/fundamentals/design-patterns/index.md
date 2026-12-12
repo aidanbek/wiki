@@ -5,7 +5,7 @@
 ## Группы в этом разделе
 
 - GoF — 23 классических паттерна (creational, structural, behavioral).
-- Architectural — паттерны уровня системы (MVC, CQRS, Event Sourcing, Repository).
+- Architectural — паттерны уровня системы (MVC, Repository).
 - Dependency-Management — управление зависимостями (DI, IoC, service container/locator).
 
 ## Как применять

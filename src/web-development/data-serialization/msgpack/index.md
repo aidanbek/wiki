@@ -11,4 +11,4 @@
 ## Минусы и применение
 
 - Не так широко поддерживается; уровень поддержки зависит от языка.
-- Use cases: кеширование (Redis), inter-process communication, API, где JSON слишком объёмен.
+- Use cases: кэширование (Redis), inter-process communication, API, где JSON слишком объёмен.

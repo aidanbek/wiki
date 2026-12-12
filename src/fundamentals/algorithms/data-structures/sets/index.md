@@ -9,3 +9,7 @@
 
 - HashSet — O(1) в среднем; TreeSet — упорядочен, O(log n); BitSet — компактен для плотных integer-множеств (см.
   [set-operations](set-operations.md)).
+
+## См. также
+
+- [Union-Find (Disjoint Sets)](union-find.md) — система непересекающихся множеств с операциями Find и Union.

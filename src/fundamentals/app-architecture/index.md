@@ -12,7 +12,11 @@
 ## Что в разделе
 
 - Стили: Monolith, Modular Monolith, Microservices, Serverless, Event-Driven, Hexagonal (ports & adapters).
-- Не стили: Service Mesh — инфраструктурный слой, Strangler Fig — паттерн миграции, DDD — подход к моделированию.
+- Паттерны: CQRS — раздельные модели чтения и записи, Event Sourcing — состояние как лог событий (см.
+  [cqrs](cqrs/index.md), [event-sourcing](event-sourcing/index.md)).
+- Не стили: Strangler Fig — паттерн миграции, DDD — подход к моделированию.
+- См. также: Service Mesh — инфраструктурный слой, страница в
+  [infrastructure/networking/service-mesh](../../infrastructure/networking/service-mesh/index.md).
 
 ## Как выбирать
 
@@ -20,4 +24,4 @@
 - Silver bullet не существует — стиль подбирается под контекст (размер команды, домен, нагрузка) (см. [microservices](microservices/index.md),
   [monolith](monolith/index.md)).
 - Выбор стиля стоит фиксировать в ADR (см.
-  [operational-excellence/architecture-decisions](../../operational-excellence/architecture-decisions/index.md)).
+  [engineering-practices/architecture-decisions](../../engineering-practices/architecture-decisions/index.md)).

@@ -13,7 +13,7 @@
 
 - [Metrics](metrics/index.md) — счётчики, gauge, гистограммы; RED/USE.
 - [Logging](logging/index.md) — структурированные логи и централизованная агрегация.
-- [Tracing](tracing/index.md) — распределённая трассировка запросов.
+- [Tracing](tracing/index.md) — распределённая трассировка запросов (OpenTelemetry, Jaeger, Zipkin).
 - [APM](apm/index.md) — мониторинг производительности на уровне приложения.
 - [Alerting](alerting/index.md) — уведомления при выходе показателей за пороги.
 

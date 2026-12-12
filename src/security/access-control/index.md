@@ -7,6 +7,7 @@
 
 - [RBAC](rbac/index.md) — доступ по ролям; роли назначаются пользователям.
 - [ABAC](abac/index.md) — доступ по атрибутам (пользователя, ресурса, окружения); более гибко и динамично.
+- ACL — список доступа на самом ресурсе: кому и какие операции разрешены.
 
 ## Принципы
 
@@ -17,4 +18,4 @@
 
 ## См. также
 
-- [Authorization](../../web-development/web-security/authorization/index.md) — проверка прав на уровне веб-приложения.
+- [Authorization](../application-security/authorization/index.md) — проверка прав на уровне запроса и ресурса, IDOR.

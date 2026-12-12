@@ -20,3 +20,8 @@ request, сервер отвечает response.
 - HTTP/2 — multiplexing, сжатие заголовков; server push на практике мёртв (в Chrome выключен с версии 106),
   вместо него — `103 Early Hints` и preload.
 - HTTP/3 — поверх QUIC (UDP), быстрее установка соединения.
+
+## Подстраницы
+
+- [HTTP/2](http-2/index.md) — мультиплексирование запросов в одном соединении.
+- [HTTP/3 (QUIC)](http-3/index.md) — HTTP поверх UDP без head-of-line blocking.
