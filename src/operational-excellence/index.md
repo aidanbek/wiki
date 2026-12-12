@@ -7,7 +7,10 @@
 
 - [Change Management](change-management/index.md) — управляемое внесение изменений в прод.
 - [Incident Management](incident-management/index.md) — реакция на сбои: on-call, runbooks, post-mortems.
-- [SRE Practices](sre-practices/index.md) — SLI/SLO/error budget, toil, надёжность как продукт.
+- [SRE Practices](sre-practices/index.md) — SLI/SLO/error budget, toil, надёжность как продукт; расчёт
+  бюджета ошибок и burn-rate алерты — в [SLO и error budget](sre-practices/slo/index.md).
+- [DORA-метрики](dora-metrics/index.md) — пять метрик скорости и нестабильности поставки, как их измерять и
+  как не надо применять.
 
 ## Зачем это знать
 
@@ -20,3 +23,5 @@
 - [ADR](../engineering-practices/architecture-decisions/index.md) и
   [Tech Debt](../engineering-practices/tech-debt/index.md) — фиксация решений и управление техдолгом, страницы в
   engineering-practices.
+- [Value Stream Mapping](../engineering-practices/value-stream-mapping/index.md) — поиск узких мест потока
+  «идея → прод», объясняет значения DORA-метрик.

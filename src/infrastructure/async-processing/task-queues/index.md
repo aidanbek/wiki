@@ -20,3 +20,5 @@
 ## См. также
 
 - [Background-Jobs](../background-jobs/index.md) — долгие задачи: статус и хранение результата.
+- [Laravel Queues](../../../languages/php/laravel/queues/index.md) — конкретная реализация: ретраи, таймауты,
+  уникальные задачи, остановка воркеров при выкладке.

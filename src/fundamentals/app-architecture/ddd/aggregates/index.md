@@ -19,3 +19,5 @@ boundary.
 - Слишком большие → contention и блокировки; слишком маленькие → сложная координация и много транзакций.
 - Правило большого пальца: меняй один aggregate за транзакцию (см. [domain-events](../domain-events/index.md),
   [entities-value-objects](../entities-value-objects/index.md)).
+- Правила проектирования, пример агрегата на PHP 8 и варианты работы с Active Record ORM —
+  [Tactical DDD на практике](../tactical-in-practice/index.md).

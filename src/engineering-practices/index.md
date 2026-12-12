@@ -13,6 +13,11 @@
 - [Architecture Decision Records (ADR)](architecture-decisions/index.md) — фиксация значимых архитектурных решений и
   их контекста.
 - [Tech Debt](tech-debt/index.md) — осознанное управление техническим долгом.
+- [C4 Model](c4-model/index.md) — уровни архитектурных диаграмм, нотация, модель на Structurizr DSL.
+- [Value Stream Mapping](value-stream-mapping/index.md) — карта потока «идея → прод»: lead time, process
+  time, %C&A и выбор улучшения.
+- [Technical Leadership](technical-leadership/index.md) — архетипы Staff-инженера, решения без формальной
+  власти, strategy и vision, glue work.
 
 ## Зачем это знать
 

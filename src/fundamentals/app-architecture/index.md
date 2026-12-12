@@ -25,3 +25,5 @@
   [monolith](monolith/index.md)).
 - Выбор стиля стоит фиксировать в ADR (см.
   [engineering-practices/architecture-decisions](../../engineering-practices/architecture-decisions/index.md)).
+- Изображать архитектуру — по уровням [C4](../../engineering-practices/c4-model/index.md); границы моделей и
+  команд — [DDD Strategic Design](ddd/strategic-design/index.md).

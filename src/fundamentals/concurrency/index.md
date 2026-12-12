@@ -21,6 +21,9 @@
 - [Patterns](patterns/index.md) — [producer-consumer](patterns/producer-consumer/index.md),
   [reader-writer](patterns/reader-writer/index.md), [thread pool](patterns/thread-pool/index.md).
 
+Реализация в конкретном языке: [Concurrency в Go](../../languages/go/concurrency/index.md) — горутины, каналы,
+`context`, утечки и race detector; [планировщик Go](../../languages/go/scheduler-and-memory/index.md).
+
 ## Различия между схожими концепциями
 
 ### Mutex vs Semaphore (оба блокировки)

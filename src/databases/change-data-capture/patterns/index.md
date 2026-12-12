@@ -25,5 +25,7 @@
 
 ## См. также
 
+- [Transactional outbox](../../../distributed-systems/distributed-transactions/outbox/index.md) — схема таблицы,
+  публикатор polling против CDC, порядок, повторы и очистка.
 - [Change Data Capture](../index.md) — обзор подходов и use cases.
 - [Debezium](../debezium/index.md) — реализация log-based CDC поверх Kafka.

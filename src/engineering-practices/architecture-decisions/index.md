@@ -26,4 +26,6 @@
 ## См. также
 
 - [RFC Process](../rfc/index.md) — обсуждение решения до его принятия.
+- [C4 Model](../c4-model/index.md) — диаграммы показывают, как устроено, ADR — почему; изменение диаграммы
+  уровня context или container обычно сопровождается ADR.
 - [App Architecture](../../fundamentals/app-architecture/index.md) — архитектурные стили, выбор которых фиксируют ADR.

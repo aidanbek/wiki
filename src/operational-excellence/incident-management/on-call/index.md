@@ -21,4 +21,5 @@
 - Alert volume и page frequency — сколько алертов и как часто будят дежурного.
 - Распределение инцидентов по времени и сервисам — где болит чаще всего.
 - Рост шума в алертах — сигнал чинить [алертинг](../../../infrastructure/observability/alerting/index.md), а не
-  терпеть.
+  терпеть; как измерить шум и настроить маршрутизацию — в
+  [Alertmanager](../../../infrastructure/observability/alerting/alertmanager/index.md).

@@ -16,4 +16,6 @@
 ## Context mapping
 
 - Описывает отношения контекстов: shared kernel, customer-supplier, conformist, ACL.
+- Все паттерны, критерии выбора, пример карты и отличие контекста от subdomain —
+  [Strategic Design](../strategic-design/index.md).
 - Ключевой strategic pattern DDD для масштабирования (см. [ddd](../index.md), [microservices](../../microservices/index.md)).

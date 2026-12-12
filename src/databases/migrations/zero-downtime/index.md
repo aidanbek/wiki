@@ -25,5 +25,7 @@
 
 ## См. также
 
+- [PostgreSQL: блокировки](../../relational/postgres/locks/index.md) — очередь блокировок, матрица конфликтов
+  и почему миграции нужен `lock_timeout`.
 - [zero-downtime deployment](../../../infrastructure/deployment/strategies/zero-downtime/index.md) — выкладка кода
   без простоя.

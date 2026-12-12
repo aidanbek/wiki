@@ -19,4 +19,5 @@
 
 - Over-mocking привязывает тесты к реализации и перестаёт проверять реальные интеграции.
 - Правило: мокать внешние зависимости, внутри использовать реальные объекты.
-- Фреймворки: Mockito (Java), unittest.mock (Python), Sinon (JS).
+- Фреймворки: Mockito (Java), unittest.mock (Python), Sinon (JS); в PHP — `createStub()`/`createMock()` PHPUnit
+  и Mockery (примеры — в [PHP Testing](../php-testing/index.md)).

@@ -9,13 +9,22 @@
 - Logging — записи о событиях с контекстом: что именно произошло.
 - Tracing — путь запроса через распределённые сервисы: где он провёл время.
 
+Три столпа — удобная, но неполная схема. На практике рядом с ними стоят ещё два сигнала:
+
+- Ошибки как события — исключения со stack trace и контекстом, сгруппированные в задачи с жизненным циклом; см.
+  [Error Tracking](error-tracking/index.md).
+- Профили — где процесс тратит CPU и память внутри одного сервиса; см.
+  [Profiling](../../fundamentals/performance/profiling/index.md), в Sentry включается вместе с трассировкой.
+
 ## Разделы
 
-- [Metrics](metrics/index.md) — счётчики, gauge, гистограммы; RED/USE.
-- [Logging](logging/index.md) — структурированные логи и централизованная агрегация.
+- [Metrics](metrics/index.md) — счётчики, gauge, гистограммы; RED/USE; Prometheus и PromQL.
+- [Logging](logging/index.md) — структурированные логи и централизованная агрегация; Loki и LogQL.
 - [Tracing](tracing/index.md) — распределённая трассировка запросов (OpenTelemetry, Jaeger, Zipkin).
 - [APM](apm/index.md) — мониторинг производительности на уровне приложения.
-- [Alerting](alerting/index.md) — уведомления при выходе показателей за пороги.
+- [Alerting](alerting/index.md) — уведомления при выходе показателей за пороги; правила Prometheus и Alertmanager.
+- [Grafana](grafana/index.md) — сервисные дашборды, переменные, аннотации деплоев, provisioning.
+- [Error Tracking](error-tracking/index.md) — Sentry: группировка ошибок, релизы, sampling, PII, triage.
 
 ## Принцип
 

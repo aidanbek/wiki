@@ -18,3 +18,5 @@
 ## См. также
 
 - [Idempotency Keys](../../../../web-development/api-design/idempotency/index.md) — ключи идемпотентности в HTTP API.
+- [Idempotent consumer](../../../../distributed-systems/distributed-transactions/idempotent-consumer/index.md) —
+  таблица обработанных сообщений в одной транзакции с бизнес-эффектом, SQL и срок хранения.

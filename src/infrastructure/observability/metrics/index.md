@@ -15,3 +15,15 @@
 - RED (для сервисов): Rate, Errors, Duration — запросы, ошибки, длительность.
 - USE (для ресурсов): Utilization, Saturation, Errors — загрузка, насыщение, ошибки.
 - Следи за перцентилями (p95/p99), а не средним: среднее прячет «хвосты» медленных запросов.
+
+## Разделы
+
+- [Prometheus](prometheus/index.md) — модель данных, выбор типа метрики, service discovery, кардинальность, формат
+  экспозиции, инструментирование PHP.
+- [PromQL](promql/index.md) — `rate`, агрегации, `histogram_quantile`, join'ы, запросы RED и USE, recording rules,
+  типичные ошибки.
+
+## См. также
+
+- [Grafana](../grafana/index.md) — дашборды поверх метрик.
+- [Alertmanager](../alerting/alertmanager/index.md) — алерты на основе метрик.

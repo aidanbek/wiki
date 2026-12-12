@@ -15,3 +15,10 @@
 - Во время выката одновременно работают старая и новая версии → обязательна обратная совместимость (API и БД).
 - Откат тоже постепенный (rollout назад), то есть медленнее, чем мгновенное переключение в blue-green.
 - Хороший дефолт, когда нет бюджета на двойную инфраструктуру и нет жёсткого требования к мгновенному откату.
+
+## См. также
+
+- [Kubernetes workloads](../../../containerization/k8s/workloads/index.md) — `maxSurge`/`maxUnavailable` и команды
+  `kubectl rollout`.
+- [Scaling and availability](../../../containerization/k8s/scaling-and-availability/index.md) — как rollout
+  сочетается с HPA и PodDisruptionBudget.

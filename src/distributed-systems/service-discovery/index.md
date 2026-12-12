@@ -22,5 +22,6 @@
   [coordination-services](../coordination-services/index.md)).
 - Consul даёт discovery + health checks + KV + service mesh из коробки; etcd и ZooKeeper — согласованное хранилище,
   поверх которого discovery строят сами.
-- В Kubernetes discovery — это Service + DNS: состояние кластера лежит в etcd, но приложения в него не ходят.
+- В Kubernetes discovery — это Service + DNS: состояние кластера лежит в etcd, но приложения в него не ходят
+  (см. [Kubernetes networking](../../infrastructure/containerization/k8s/networking/index.md)).
 - Под капотом этих систем — [consensus](../consensus/index.md) (Raft/ZAB) для согласованности registry.

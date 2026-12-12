@@ -12,3 +12,5 @@
 
 - Сортировка и позиция; для стримов — приближения (t-digest, HdrHistogram).
 - Перцентили нельзя усреднять — нужны гистограммы и слияние распределений (Prometheus histograms); см. [tail-latency](../tail-latency/index.md).
+- Как перцентиль считается из bucket'ов на практике — разбор `histogram_quantile` в
+  [PromQL](../../../infrastructure/observability/metrics/promql/index.md).

@@ -18,3 +18,5 @@
 - Злоупотребление = Service Locator с теми же минусами; предпочтительна явная регистрация (см. [dependency-injection](../dependency-injection/index.md),
   [service-locator](../service-locator/index.md)).
 - Lifetimes подробнее, composition root — в [dependency-management](../index.md).
+- Контейнер Laravel на практике (singleton/scoped, contextual binding, фасады) — в
+  [Laravel Service Container](../../../../languages/php/laravel/service-container/index.md).

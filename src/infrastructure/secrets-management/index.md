@@ -16,3 +16,8 @@
 - Никогда не хранить секреты в коде/репозитории — даже в приватном.
 - Least privilege: каждому сервису — только нужные ему секреты и доступы.
 - Секреты должны быть ротируемы и отзываемы; утёкший ключ нужно уметь сменить быстро (см. [rotation](rotation/index.md)).
+
+## См. также
+
+- [Kubernetes configuration](../containerization/k8s/configuration/index.md) — ConfigMap и Secret, почему Secret
+  не шифрование и что ставят поверх.

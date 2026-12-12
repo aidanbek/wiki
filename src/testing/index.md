@@ -18,6 +18,8 @@
 - [Fuzzing](fuzzing/index.md) — подача случайных/некорректных данных для поиска падений.
 - [Mutation Testing](mutation-testing/index.md) — проверка качества самих тестов.
 - [Snapshot Testing](snapshot-testing/index.md) — сравнение вывода с эталоном.
+- [PHP Testing](php-testing/index.md) — PHPUnit и Pest, тесты с БД и HTTP в Laravel, фейки, параллельный запуск,
+  Infection.
 
 ## Зачем это знать
 

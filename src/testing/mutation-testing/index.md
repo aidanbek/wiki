@@ -22,4 +22,5 @@
 
 - Дорого по CPU: мутантов много, сьют гоняется многократно — запускают инкрементально (на diff) или ночью.
 - **Эквивалентные мутанты** — изменения, не меняющие поведение; их нельзя убить, дают шум.
-- Инструменты: PIT (Java), Stryker (JS/.NET), mutmut/cosmic-ray (Python), go-mutesting.
+- Инструменты: PIT (Java), Stryker (JS/.NET), mutmut/cosmic-ray (Python), go-mutesting, Infection (PHP —
+  конфигурация и запуск на diff описаны в [PHP Testing](../php-testing/index.md)).

@@ -20,3 +20,8 @@
   binlog в MySQL, logical replication в PostgreSQL).
 - Failover на реплику при падении лидера (нужен механизм promotion); read-your-writes ломается из-за lag (см.
   [load-balancing](../load-balancing/index.md), [scaling/sharding](../sharding/index.md)).
+
+## См. также
+
+- [PostgreSQL: WAL и репликация](../../relational/postgres/wal-and-replication/index.md) — настройка потоковой и
+  логической репликации, слоты, измерение lag, failover.

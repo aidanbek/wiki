@@ -23,3 +23,5 @@
 ## См. также
 
 - [Runbooks](../runbooks/index.md) — процедуры, которые обновляют по итогам разбора.
+- [SLO и error budget](../../sre-practices/slo/index.md) — правило «инцидент съел больше 20% бюджета —
+  обязательный разбор» из error budget policy.

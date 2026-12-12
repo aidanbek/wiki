@@ -25,3 +25,5 @@
 
 - [Deployment Strategies](../../infrastructure/deployment/strategies/index.md) — технические способы выкатки версии.
 - [Rollback](../../infrastructure/deployment/rollback/index.md) — как устроен сам откат.
+- [DORA-метрики](../dora-metrics/index.md) — как измерить, во что обходится процесс изменений: change lead
+  time и change fail rate.

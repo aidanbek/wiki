@@ -20,3 +20,5 @@
 
 - [Zero-Downtime Migrations](../../../../databases/migrations/zero-downtime/index.md) — пошаговое изменение схемы БД.
 - [Deployment](../../index.md) — базовые требования к выкладке в целом.
+- [Kubernetes pod lifecycle](../../../containerization/k8s/pod-lifecycle/index.md) — probes, `SIGTERM`, `preStop` и
+  гонка с удалением из endpoints.

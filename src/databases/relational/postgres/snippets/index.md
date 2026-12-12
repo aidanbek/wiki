@@ -25,3 +25,9 @@
 ## Прочее
 
 - Анализ запроса: `EXPLAIN (ANALYZE, BUFFERS) <query>;` (см. [execution-plan](../../../performance/query-optimization/execution-plan/index.md), [query-analysis](../../../performance/query-optimization/query-analysis/index.md)).
+
+## См. также
+
+- [locks](../locks/index.md) — запросы «кто кого блокирует» с разбором.
+- [vacuum](../vacuum/index.md) — мёртвые строки, возраст transaction ID, прогресс `VACUUM`.
+- [wal-and-replication](../wal-and-replication/index.md) — lag и состояние слотов.

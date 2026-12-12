@@ -19,3 +19,8 @@
 - Большое расхождение estimate vs actual rows → устаревшая статистика (ANALYZE/autovacuum), коррелированные колонки
   (`CREATE STATISTICS`), выражения/функции в условиях, малый `default_statistics_target`, перекос данных.
 - Неожиданный Seq Scan, дорогие сорты, спиллы на диск, высокие loops в Nested Loop (см. [query-analysis](../query-analysis/index.md)).
+
+## См. также
+
+- [PostgreSQL: EXPLAIN](../../../relational/postgres/explain/index.md) — разбор реальных планов по строкам и
+  причины плохих планов.

@@ -33,3 +33,8 @@
 - Read-modify-write без `FOR UPDATE`/атомарного `UPDATE … SET x = x + …` → потерянное обновление.
 - Поднимать уровень до Serializable «на всякий случай» без обработки retry на ошибку сериализации — приложение будет падать под нагрузкой.
 - Полагаться на длинные транзакции для консистентности вместо узких границ и идемпотентных операций.
+
+## См. также
+
+- [PostgreSQL: MVCC](../../relational/postgres/mvcc/index.md) — как снимки и версии строк устроены физически.
+- [PostgreSQL: блокировки](../../relational/postgres/locks/index.md) — `FOR UPDATE`, `SKIP LOCKED`, deadlock.
