@@ -16,4 +16,5 @@
 ## Ограничения
 
 - Распределённость добавляет overhead консистентности (CAP), сложность cross-node запросов и транзакций.
-- Сложнее эксплуатация (см. [vertical](../vertical/index.md) как более простую альтернативу до определённого масштаба, sharding, replication).
+- Сложнее эксплуатация (см. [vertical](../vertical/index.md) как более простую альтернативу до определённого
+  масштаба, [sharding](../sharding/index.md), [replication](../replication/index.md)).

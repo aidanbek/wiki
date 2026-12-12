@@ -22,3 +22,8 @@
 - Тесты — это сеть безопасности, которая даёт смелость рефакторить и быстро катить изменения.
 - Главная метрика пользы — defect escape rate (сколько багов утекло в прод), а не процент покрытия.
 - Разные техники ловят разные баги: unit — логику, fuzzing — крайние случаи, mutation — дыры в самих тестах.
+
+## См. также
+
+- [TDD](../fundamentals/development-methodology/tdd/index.md) — тест пишется до кода, цикл Red-Green-Refactor.
+- [BDD](../fundamentals/development-methodology/bdd/index.md) — сценарии Given-When-Then как описание поведения.

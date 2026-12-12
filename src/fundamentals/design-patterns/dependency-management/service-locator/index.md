@@ -16,3 +16,4 @@
 
 - Legacy-код или статические контексты, где полноценный DI невозможен (предпочтительнее DI/container) (см.
   [dependency-injection](../dependency-injection/index.md), [service-container](../service-container/index.md)).
+- Сравнение с DI и с контейнером — в [dependency-management](../index.md).

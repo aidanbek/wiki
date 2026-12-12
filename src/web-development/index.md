@@ -7,7 +7,8 @@
 
 - [HTTP](http/index.md) — базовый протокол, на котором стоит всё остальное.
 - [REST](rest/index.md), [GraphQL](graphql/index.md), [gRPC](grpc/index.md) — стили построения API.
-- [API Design](api-design/index.md) — версионирование, пагинация, rate limiting, документация.
+- [API Design](api-design/index.md) — версионирование, пагинация, rate limiting, документация, идемпотентность,
+  формат ошибок, HATEOAS.
 - [API Gateway](api-gateway/index.md) и [API Patterns](api-patterns/index.md) — единая точка входа и паттерны
   композиции.
 - [Data Serialization](data-serialization/index.md) — форматы обмена данными (JSON, Protobuf, Avro).

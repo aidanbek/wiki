@@ -16,4 +16,5 @@
 
 - `lower_bound`/`upper_bound` для диапазонов, exponential search для unbounded, interpolation search для uniform
   distribution.
-- Основа B-trees, binary search trees, индексов БД (см. fundamentals/algorithms/data-structures/trees).
+- Основа B-trees, binary search trees, индексов БД (см.
+  [data-structures/trees](../data-structures/trees/index.md)).

@@ -18,3 +18,8 @@
 
 - Высокая конкуренция, раздача статики, роль фронтенда-прокси → Nginx.
 - Нужны .htaccess, богатая экосистема модулей и привычная конфигурация → Apache.
+
+## См. также
+
+- [Proxy](../networking/proxy/index.md) — forward и reverse proxy как сетевая роль.
+- [Load-Balancers](../networking/load-balancers/index.md) — алгоритмы балансировки, L4/L7, health checks.

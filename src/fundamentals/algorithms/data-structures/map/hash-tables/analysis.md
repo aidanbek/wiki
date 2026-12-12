@@ -11,4 +11,5 @@
 ## Сложность
 
 - Average: search/insert/delete — O(1); Worst: O(n) (много коллизий, все ключи в одну корзину).
-- Chaining деградирует плавно; open addressing — резко по мере приближения α к 1 (см. collision-resolution.md).
+- Chaining деградирует плавно; open addressing — резко по мере приближения α к 1 (см.
+  [collision-resolution](collision-resolution.md)).

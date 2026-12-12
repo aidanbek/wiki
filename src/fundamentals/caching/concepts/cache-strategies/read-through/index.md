@@ -10,4 +10,5 @@
 ## Trade-offs
 
 - Упрощает код приложения — нет fallback-логики.
-- Холодный кэш медленнее: первый miss вызывает synchronous load (ср. cache-aside, где грузит приложение).
+- Холодный кэш медленнее: первый miss вызывает synchronous load (ср.
+  [cache-aside](../cache-aside/index.md), где грузит приложение).

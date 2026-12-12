@@ -12,7 +12,11 @@
 ## Защита
 
 - Output encoding (HTML entities) — главный приём.
-- Content Security Policy — strict CSP на nonce/hash + `strict-dynamic`; allowlist доменов считается обходимым.
-  Trusted Types дополняют strict CSP.
+- [Content Security Policy](../../../security/security-headers/index.md) — strict CSP на nonce/hash +
+  `strict-dynamic`; allowlist доменов считается обходимым. Trusted Types дополняют strict CSP.
 - Input validation и sanitization-библиотеки (DOMPurify); template engines с авто-экранированием.
 - Никогда не вставлять недоверенные данные в JavaScript-контексты, HTML-атрибуты, CSS.
+
+## См. также
+
+- [OWASP Top 10](../../../security/owasp-top-10/index.md) — XSS входит в категорию Injection.

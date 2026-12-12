@@ -10,4 +10,4 @@
 
 ## В ширину (BFS)
 
-- **Level-order** — по уровням через очередь (см. ../../graphs/traversal.md).
+- **Level-order** — по уровням через очередь (см. [graphs/traversal](../graphs/traversal.md)).

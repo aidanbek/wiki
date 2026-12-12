@@ -5,9 +5,12 @@
 
 ## Паттерны
 
-- Idempotency — повторная обработка одного сообщения не меняет результат; обязательна при at-least-once доставке.
-- Retry-Mechanisms — управляемые повторы с backoff и бюджетом, чтобы не устроить thundering herd.
-- Dead-Letter-Queue — отстойник для сообщений, которые не удалось обработать после всех попыток.
+- [Idempotency](idempotency/index.md) — повторная обработка одного сообщения не меняет результат; обязательна при
+  at-least-once доставке.
+- [Retry-Mechanisms](retry-mechanisms/index.md) — управляемые повторы с backoff и бюджетом, чтобы не устроить
+  thundering herd.
+- [Dead-Letter-Queue](dead-letter-queue/index.md) — отстойник для сообщений, которые не удалось обработать после всех
+  попыток.
 
 ## Как они связаны
 

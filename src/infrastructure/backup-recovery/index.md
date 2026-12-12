@@ -13,7 +13,8 @@
 
 - RPO (Recovery Point Objective) — сколько данных допустимо потерять; задаёт частоту бэкапов.
 - RTO (Recovery Time Objective) — сколько допустимо лежать; задаёт схему восстановления.
-- Чем ниже RPO/RTO, тем дороже решение (синхронная репликация, hot standby).
+- Чем ниже RPO/RTO, тем дороже решение (синхронная репликация, hot standby); подробнее —
+  [RTO-RPO](disaster-recovery/rto-rpo/index.md).
 
 ## Подводные камни
 

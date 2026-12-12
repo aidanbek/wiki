@@ -25,3 +25,9 @@
 - Возможно чтение устаревших данных (stale reads) сразу после записи.
 - Полезные усиления: read-your-writes, monotonic reads — частичные гарантии поверх eventual consistency.
 - Уровень согласованности часто настраивается на стороне клиента кворумами чтения/записи (R + W > N).
+
+## См. также
+
+- [eventual-consistency](../../../databases/consistency-patterns/eventual-consistency/index.md) — та же модель со стороны
+  баз данных.
+- [consistency-model](../../../databases/theory/consistency-model/index.md) — место среди других моделей согласованности.

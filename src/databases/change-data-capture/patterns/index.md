@@ -22,3 +22,8 @@
 
 - Schema changes: версионирование событий, backward/forward совместимость (Avro + Schema Registry).
 - Deletes: tombstone-события (key с null-value) для очистки в downstream-системах и compaction в Kafka.
+
+## См. также
+
+- [Change Data Capture](../index.md) — обзор подходов и use cases.
+- [Debezium](../debezium/index.md) — реализация log-based CDC поверх Kafka.

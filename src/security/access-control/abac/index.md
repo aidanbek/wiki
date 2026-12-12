@@ -19,3 +19,7 @@
 
 - Fine-grained authorization и требования compliance (HIPAA, GDPR).
 - Минусы: сложное управление политиками и performance overhead на вычисление решений.
+
+## См. также
+
+- [Authorization](../../../web-development/web-security/authorization/index.md) — применение моделей в веб-приложении.

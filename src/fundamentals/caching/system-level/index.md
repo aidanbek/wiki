@@ -4,7 +4,8 @@
 
 ## Иерархия
 
-- browser → CDN → reverse proxy → origin server; у каждого уровня свои размер, latency и управление.
+- [browser](browser-cache/index.md) → [CDN](cdn/index.md) → [reverse proxy](reverse-proxy/index.md) →
+  origin server; у каждого уровня свои размер, latency и управление.
 
 ## Зачем
 

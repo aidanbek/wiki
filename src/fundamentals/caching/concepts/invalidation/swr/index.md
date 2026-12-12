@@ -11,4 +11,4 @@
 ## Когда использовать
 
 - Данные, где допустима лёгкая устаревалость; поддержано в TanStack Query (до v4, 2022 — React
-  Query), SWR, HTTP Cache-Control (ср. refresh).
+  Query), SWR, HTTP Cache-Control (ср. [refresh](../refresh/index.md)).

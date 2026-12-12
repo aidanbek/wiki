@@ -10,4 +10,6 @@
 
 ## Виды
 
-- Binary tree, binary search tree, B-tree, heap, trie; самобалансирующиеся — AVL, red-black.
+- [Binary tree](binary-tree/index.md), [binary search tree](binary-search-tree/index.md), [B-tree](b-tree/index.md),
+  [heap](heap/index.md), [trie](trie/index.md); самобалансирующиеся — [AVL](avl.md), [red-black](red-black.md).
+- Обход — [tree traversal](tree-traversal.md).

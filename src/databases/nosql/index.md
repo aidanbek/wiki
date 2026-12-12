@@ -5,11 +5,11 @@
 
 ## Типы
 
-- Key-Value — доступ по ключу, максимум скорости (Redis, Memcached, DynamoDB).
-- Document — JSON/BSON-документы, гибкая схема (MongoDB, CouchDB).
-- Column-Family — wide-column, огромный write-объём (Cassandra, HBase).
-- Graph — узлы и связи, обход отношений (Neo4j).
-- Search — полнотекстовый поиск на inverted index (Elasticsearch, Solr, Sphinx).
+- [Key-Value](key-value/index.md) — доступ по ключу, максимум скорости (Redis, Memcached, DynamoDB).
+- [Document](document/index.md) — JSON/BSON-документы, гибкая схема (MongoDB, CouchDB).
+- [Column-Family](column-family/index.md) — wide-column, огромный write-объём (Cassandra, HBase).
+- [Graph](graph/index.md) — узлы и связи, обход отношений (Neo4j).
+- [Search](search/index.md) — полнотекстовый поиск на inverted index (Elasticsearch, Solr, Sphinx).
 
 ## Как выбирать
 

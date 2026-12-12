@@ -13,4 +13,4 @@
 ## Свойства
 
 - Оба greedy; корректность из cut property и cycle property (matroid).
-- Применение: network design, кластеризация, аппроксимация TSP (см. ../sets/union-find.md).
+- Применение: network design, кластеризация, аппроксимация TSP (см. [union-find](../sets/union-find.md)).

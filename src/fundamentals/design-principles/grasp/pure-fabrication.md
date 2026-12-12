@@ -9,4 +9,5 @@
 
 ## Зачем
 
-- Компромисс между чистотой доменной модели и практичностью (см. grasp/information-expert, grasp/low-coupling).
+- Компромисс между чистотой доменной модели и практичностью (см.
+  [grasp/information-expert](information-expert.md), [grasp/low-coupling](low-coupling.md)).

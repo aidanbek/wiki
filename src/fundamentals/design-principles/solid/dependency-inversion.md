@@ -11,4 +11,5 @@
 ## Зачем
 
 - Реализуется через dependency injection; ключ к testability и замене имплементаций (см.
-  design-patterns/dependency-management/dependency-injection, grasp/indirection).
+  [design-patterns/dependency-management/dependency-injection](../../design-patterns/dependency-management/dependency-injection/index.md),
+  [grasp/indirection](../grasp/indirection.md)).

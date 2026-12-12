@@ -17,3 +17,9 @@
 ## Как применяют
 
 - Хранение и анализ сложно связанных данных, построение маршрутов из A в B.
+
+## Темы
+
+- [Basics](basics.md), [representation](representation.md), [weighted graphs](weighted.md) — основы и хранение.
+- [Traversal](traversal.md), [shortest path](shortest-path.md), [minimum spanning tree](minimum-spanning-tree.md) —
+  алгоритмы на графах.

@@ -17,4 +17,5 @@
 ## Когда использовать
 
 - Monitoring/observability, IoT, телеметрия, финансы.
-- Менее удобны для произвольных JOIN/реляционных связей (примеры: InfluxDB, TimescaleDB, Prometheus).
+- Менее удобны для произвольных JOIN/реляционных связей (примеры: [InfluxDB](influxdb/index.md),
+  [TimescaleDB](timescaledb/index.md), Prometheus).

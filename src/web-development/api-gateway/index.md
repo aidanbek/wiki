@@ -10,8 +10,9 @@
 
 ## Паттерны и реализации
 
-- BFF (Backend for Frontend) — отдельный шлюз под каждый тип клиента.
-- Aggregation — объединение нескольких вызовов сервисов в один ответ.
+- [BFF](../api-patterns/bff/index.md) (Backend for Frontend) — отдельный шлюз под каждый тип клиента.
+- Aggregation — объединение нескольких вызовов сервисов в один ответ (см.
+  [API Composition](../api-patterns/api-composition/index.md)).
 - Реализации: [Kong](kong/index.md), [Apigee](apigee/index.md); подробнее в [patterns](patterns/index.md).
 
 ## Риски

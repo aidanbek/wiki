@@ -18,7 +18,11 @@
 
 ## Инструменты
 
-- [opentelmetry](opentelmetry/index.md) — вендор-нейтральный стандарт и SDK для инструментирования (API + экспортёры).
+- [opentelemetry](opentelemetry/index.md) — вендор-нейтральный стандарт и SDK для инструментирования (API + экспортёры).
 - [jaeger](jaeger/index.md) и [zipkin](zipkin/index.md) — бэкенды для сбора, хранения и визуализации трейсов.
 - Связка обычная: OpenTelemetry собирает данные и отдаёт их по OTLP (часто через Collector), бэкенд — Jaeger v2,
   Grafana Tempo или вендор — хранит и показывает; Zipkin-экспортёры OTel deprecated с декабря 2025.
+
+## См. также
+
+- [tracing](../../infrastructure/observability/tracing/index.md) — трейсинг как часть observability-стека.

@@ -6,7 +6,7 @@
 ## Темы
 
 - [SQL-Fundamentals](sql-fundamentals/index.md) — базовый язык запросов и команд (DDL/DML/DCL).
-- PostgreSQL — расширяемая ORDBMS, частый выбор по умолчанию.
+- [PostgreSQL](postgres/index.md) — расширяемая ORDBMS, частый выбор по умолчанию.
 - [MySQL](mysql/index.md) — популярная СУБД, основа LAMP-стека.
 
 ## Сильные стороны

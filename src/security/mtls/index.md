@@ -18,3 +18,9 @@
 
 - Управление сертификатами: выпуск и rotation на каждый сервис.
 - Service mesh (Istio, Linkerd) автоматизирует mTLS, снимая эту боль.
+
+## См. также
+
+- [TLS/SSL](../certificates/tls-ssl/index.md) — обычный TLS: handshake и конфигурация.
+- [gRPC Best Practices](../../web-development/grpc/best-practices/index.md) — mTLS между gRPC-сервисами.
+- [Webhook Security](../../web-development/webhooks/security/index.md) — mTLS как усиление подписи webhook.

@@ -10,4 +10,5 @@
 ## Когда использовать
 
 - Workloads, где записи редко читаются сразу: logs, analytics, bulk imports.
-- Меньше cache churn, место сохраняется под hot data; минус — чтение сразу после записи будет miss (ср. write-through).
+- Меньше cache churn, место сохраняется под hot data; минус — чтение сразу после записи будет miss (ср.
+  [write-through](../write-through/index.md)).

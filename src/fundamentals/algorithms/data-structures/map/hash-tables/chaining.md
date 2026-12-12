@@ -10,4 +10,5 @@
 ## Свойства
 
 - Сложность ~O(1 + α), где α — load factor (n/m); при больших α список можно заменить деревом (как в Java HashMap).
-- Проще open addressing и работает при α > 1, но тратит память на указатели (см. collision-resolution.md).
+- Проще open addressing и работает при α > 1, но тратит память на указатели (см.
+  [collision-resolution](collision-resolution.md)).

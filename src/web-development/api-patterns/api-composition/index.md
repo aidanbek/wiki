@@ -13,3 +13,7 @@
 
 - CQRS (materialized views), GraphQL (client-driven composition), [BFF](../bff/index.md).
 - Trade-off: гибкость vs сложность; кеширование композиций помогает производительности.
+
+## См. также
+
+- [API Gateway Patterns](../../api-gateway/patterns/index.md) — композиция на шлюзе (Aggregation).

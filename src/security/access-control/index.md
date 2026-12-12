@@ -14,3 +14,7 @@
 - Default deny — по умолчанию запрещено, доступ выдаётся явно.
 - Separation of duties — ни один человек не контролирует процесс end-to-end.
 - Регулярные access reviews и audit logs — кто, к чему и когда обращался.
+
+## См. также
+
+- [Authorization](../../web-development/web-security/authorization/index.md) — проверка прав на уровне веб-приложения.

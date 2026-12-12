@@ -34,12 +34,6 @@ Observer про notification of changes, Mediator про coordination of behavio
 классах, Mediator знает о Colleagues. Observer loose coupling одного к многим, Mediator tight coupling многих к одному (
 но colleagues decoupled from each other).
 
-### State vs Strategy vs Command
-
-Все три инкапсулируют behaviour в объекты. State behaviour зависит от состояния, переходы встроены. Strategy поведение
-выбирается клиентом, без переходов. Command behaviour инкапсулирован для execution/queuing/undo. State про state
-transitions, Strategy про algorithm selection, Command про request reification.
-
 ### Memento vs Command (для undo)
 
 Memento сохраняет snapshot состояния для rollback, stateful. Command store inverse operation для undo, behavioural.

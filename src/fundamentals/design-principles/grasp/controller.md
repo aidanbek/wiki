@@ -10,4 +10,4 @@
 ## Зачем
 
 - Разделяет UI и доменную модель; единая точка входа для каждого действия пользователя (см.
-  design-patterns/architectural/mvc).
+  [design-patterns/architectural/mvc](../../design-patterns/architectural/mvc/index.md)).

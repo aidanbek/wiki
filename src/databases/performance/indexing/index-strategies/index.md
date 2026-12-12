@@ -12,10 +12,11 @@
 
 ## Мониторинг
 
-- Неиспользуемые индексы — пустая трата записи/места (pg_stat_user_indexes).
+- Неиспользуемые индексы — пустая трата записи/места (pg_stat_user_indexes; запрос — в
+  [postgres/snippets](../../../relational/postgres/snippets/index.md)).
 - Недостающие индексы — медленные запросы (slow log, seq scans в EXPLAIN).
 
 ## Принципы
 
 - Индексировать под реальные паттерны запросов, а не «на всякий случай».
-- Регулярный аудит: удалять мёртвые, добавлять под новые запросы (см. [compose-indexes](../compose-indexes/index.md), [query-optimization](../../query-optimization/index.md)).
+- Регулярный аудит: удалять мёртвые, добавлять под новые запросы (см. [composite-indexes](../composite-indexes/index.md), [query-optimization](../../query-optimization/index.md)).

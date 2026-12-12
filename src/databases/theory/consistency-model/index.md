@@ -18,3 +18,8 @@
 
 - Зависит от требований use case: корректность vs latency/availability.
 - Сильнее → больше координации и latency (см. [cap-theorem](../cap-theorem/index.md), [strong-consistency](../../consistency-patterns/strong-consistency/index.md)).
+
+## См. также
+
+- [distributed-systems/eventual-consistency](../../../distributed-systems/distributed-transactions/eventual-consistency/index.md)
+  — eventual consistency в распределённых транзакциях.

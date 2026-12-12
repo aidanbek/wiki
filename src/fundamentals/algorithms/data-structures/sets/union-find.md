@@ -13,4 +13,5 @@
 - **Union by rank/size** — меньшее дерево к большему → высота O(log n).
 - **Path compression** — при Find все узлы пути становятся прямыми детьми корня.
 - С обеими: амортизированная O(α(n)), inverse Ackermann — практически константа.
-- Применение: Kruskal's MST, динамическая связность графов, connected components (см. disjoint.md).
+- Применение: Kruskal's MST, динамическая связность графов, connected components (см.
+  [disjoint](disjoint.md)).

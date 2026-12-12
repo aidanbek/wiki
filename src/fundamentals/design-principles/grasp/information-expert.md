@@ -10,4 +10,5 @@
 ## Зачем
 
 - Минимизирует coupling, максимизирует cohesion, делает систему интуитивной.
-- Фундаментальный принцип GRASP, из которого вытекают остальные (см. grasp/low-coupling, grasp/high-cohesion).
+- Фундаментальный принцип GRASP, из которого вытекают остальные (см.
+  [grasp/low-coupling](low-coupling.md), [grasp/high-cohesion](high-cohesion.md)).

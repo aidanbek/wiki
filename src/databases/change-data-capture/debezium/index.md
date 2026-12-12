@@ -22,7 +22,11 @@ change streams, чтение oplog убрано в Debezium 2.0) и публик
 ## Когда использовать / подводные камни
 
 - Replication, cache invalidation, event sourcing, ETL, синхронизация микросервисов (см. outbox pattern в соседнем
-  разделе patterns).
+  разделе [patterns](../patterns/index.md)).
 - Требует управления replication slots — забытый slot копит WAL и переполняет диск.
 - Tombstone-события для DELETE; нужно корректно обрабатывать на стороне consumer.
 - Завязка на Kafka/Kafka Connect — операционная сложность (можно через Debezium Server без Kafka).
+
+## См. также
+
+- [Change Data Capture](../index.md) — обзор подходов, включая triggers и polling.

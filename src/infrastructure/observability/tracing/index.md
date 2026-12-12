@@ -15,3 +15,8 @@
 - Незаменим для отладки микросервисов: визуализирует граф вызовов и находит bottleneck'и.
 - Trace ID стоит класть и в логи — это сшивает три источника наблюдаемости воедино.
 - Sampling-стратегия влияет на то, попадёт ли редкая ошибка в трейсы; хвостовой sampling ловит аномалии лучше.
+
+## См. также
+
+- [Distributed Tracing](../../../distributed-systems/distributed-tracing/index.md) — страницы по Jaeger,
+  OpenTelemetry, Zipkin.

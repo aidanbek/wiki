@@ -13,4 +13,6 @@
 
 ## Links
 
+- [databases/performance/indexing/b-tree](../../../../../databases/performance/indexing/b-tree/index.md) — B-tree как
+  индекс в БД.
 - https://codechick.io/tutorials/dsa/dsa-b-tree

@@ -17,3 +17,4 @@
 - Autofac, Unity, Ninject (.NET), Spring (Java), Laravel Container (PHP), InversifyJS (TS).
 - Злоупотребление = Service Locator с теми же минусами; предпочтительна явная регистрация (см. [dependency-injection](../dependency-injection/index.md),
   [service-locator](../service-locator/index.md)).
+- Lifetimes подробнее, composition root — в [dependency-management](../index.md).

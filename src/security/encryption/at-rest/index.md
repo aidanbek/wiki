@@ -15,3 +15,7 @@
   см. [key-management](../key-management/index.md)).
 - Performance overhead минимален на современных CPU (AES-NI).
 - Часто требуется compliance (PCI-DSS, HIPAA, GDPR).
+
+## См. также
+
+- [Encryption in Transit](../in-transit/index.md) — шифрование данных в сети.

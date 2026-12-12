@@ -4,6 +4,6 @@
 
 ## Виды
 
-- **CPU profiling** — где уходит процессорное время.
-- **Memory profiling** — паттерны выделения и удержания памяти.
-- **Flame graphs** — визуализация данных профайлера.
+- [**CPU profiling**](cpu-profiling/index.md) — где уходит процессорное время.
+- [**Memory profiling**](memory-profiling/index.md) — паттерны выделения и удержания памяти.
+- [**Flame graphs**](flame-graphs/index.md) — визуализация данных профайлера.

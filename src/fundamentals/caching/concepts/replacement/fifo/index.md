@@ -10,4 +10,5 @@
 ## Trade-offs
 
 - Плохой hit rate: популярная, но старая запись вытеснится раньше недавней редкой.
-- Годится при равномерном доступе или как temporary buffer; baseline для сравнения (ср. lru, lfu).
+- Годится при равномерном доступе или как temporary buffer; baseline для сравнения (ср.
+  [lru](../lru/index.md), [lfu](../lfu/index.md)).

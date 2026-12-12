@@ -10,3 +10,6 @@
 ## Примитивы
 
 - Locks, semaphores, monitors, atomic operations — разные уровни гранулярности и гарантий.
+- Страницы: [mutex](mutex/index.md), [semaphore](semaphore/index.md); в соседних разделах —
+  [reader-writer lock](../patterns/reader-writer/index.md) и
+  [atomic operations](../concepts/atomic-operations/index.md).

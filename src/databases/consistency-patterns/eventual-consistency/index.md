@@ -18,3 +18,9 @@
 
 - Read-your-writes/monotonic-reads не гарантированы из коробки — нужны session-гарантии.
 - LWW может терять обновления; конфликты нужно проектировать осознанно (см. [causal-consistency](../causal-consistency/index.md) как усиление).
+
+## См. также
+
+- [consistency-model](../../theory/consistency-model/index.md) — место eventual в спектре гарантий.
+- [distributed-systems/eventual-consistency](../../../distributed-systems/distributed-transactions/eventual-consistency/index.md)
+  — eventual consistency в распределённых транзакциях.

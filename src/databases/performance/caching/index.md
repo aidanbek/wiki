@@ -5,8 +5,8 @@
 
 ## Подходы
 
-- Materialized Views — предвычисленные результаты, хранимые в БД; refresh on-demand/по расписанию.
-- Query-Result Caching — кэш результатов запросов в app-слое (Redis/Memcached) по ключу запрос+параметры.
+- [Materialized Views](materialized-views/index.md) — предвычисленные результаты, хранимые в БД; refresh on-demand/по расписанию.
+- [Query-Result Caching](query-result/index.md) — кэш результатов запросов в app-слое (Redis/Memcached) по ключу запрос+параметры.
 
 ## Ключевые вопросы
 

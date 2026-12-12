@@ -22,3 +22,8 @@
 - Обработка schema changes и удалений (tombstone).
 - Initial snapshot + ongoing streaming для полного состояния. Инструменты: Debezium, Maxwell, встроенный logical
   decoding.
+
+## См. также
+
+- [Debezium](debezium/index.md) — конкретный инструмент log-based CDC.
+- [CDC Patterns](patterns/index.md) — outbox, snapshot, эволюция схемы.

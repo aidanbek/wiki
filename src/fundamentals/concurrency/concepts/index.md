@@ -4,7 +4,7 @@ Building blocks и проблемы параллельного выполнен�
 
 ## Что внутри
 
-- **Threads vs Processes** — единицы конкурентности.
-- **Race conditions** — главный источник недетерминированных багов.
-- **Deadlocks** — крайняя форма взаимной блокировки.
-- **Atomic operations** — примитивы для lock-free алгоритмов.
+- [**Threads vs Processes**](threads-vs-processes/index.md) — единицы конкурентности.
+- [**Race conditions**](race-conditions/index.md) — главный источник недетерминированных багов.
+- [**Deadlocks**](deadlocks/index.md) — крайняя форма взаимной блокировки.
+- [**Atomic operations**](atomic-operations/index.md) — примитивы для lock-free алгоритмов.

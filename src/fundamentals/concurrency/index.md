@@ -7,7 +7,19 @@
 
 - **Concurrency** — про структуру программы (несколько задач «в работе»), возможна на одном ядре через time-slicing.
 - **Parallelism** — про фактическое одновременное выполнение, требует нескольких ядер.
-- Concurrency про composition и coordination, parallelism про execution; можно иметь concurrency без parallelism.
+- Concurrency про composition и coordination, parallelism про execution; можно иметь concurrency без parallelism (async
+  на single thread), parallelism требует concurrency design.
+- Concurrency для responsiveness и structure, parallelism для performance и throughput.
+
+## Разделы
+
+- [Concepts](concepts/index.md) — [threads vs processes](concepts/threads-vs-processes/index.md),
+  [race conditions](concepts/race-conditions/index.md), [deadlocks](concepts/deadlocks/index.md),
+  [atomic operations](concepts/atomic-operations/index.md).
+- [Synchronization](synchronization/index.md) — [mutex](synchronization/mutex/index.md),
+  [semaphore](synchronization/semaphore/index.md).
+- [Patterns](patterns/index.md) — [producer-consumer](patterns/producer-consumer/index.md),
+  [reader-writer](patterns/reader-writer/index.md), [thread pool](patterns/thread-pool/index.md).
 
 ## Различия между схожими концепциями
 
@@ -97,13 +109,6 @@ lock-free используют atomic CAS, retry loops). Wait-free strongest gua
 lock-free weaker (system-wide progress, individual thread может starve), obstruction-free weakest (progress если runs
 alone). Non-blocking для high-performance, real-time, но сложность implementation. Blocking проще, достаточно для
 большинства cases.
-
-### Concurrency vs Parallelism
-
-Concurrency - структура программы (dealing with multiple things at once), может на single core через time-slicing.
-Parallelism - выполнение (doing multiple things simultaneously), требует multiple cores. Concurrency про composition and
-coordination, parallelism про execution. Можно иметь concurrency без parallelism (async на single thread), parallelism
-требует concurrency design. Concurrency для responsiveness и structure, parallelism для performance и throughput.
 
 ### Коммуникация: Shared Memory vs Message Passing
 

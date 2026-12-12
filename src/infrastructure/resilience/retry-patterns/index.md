@@ -14,3 +14,8 @@
 - Повторять можно только идемпотентные операции, иначе повтор задвоит эффект (двойное списание).
 - Различай транзиентные ошибки (повторять) и постоянные, например 400/404 (повторять бессмысленно).
 - Без circuit breaker массовые повторы при долгом сбое downstream только усугубляют его — комбинируй их.
+
+## См. также
+
+- [Retry-Mechanisms](../../async-processing/patterns/retry-mechanisms/index.md) — повторы в очередях: retry budget, DLQ.
+- [Webhook Retry Logic](../../../web-development/webhooks/retry-logic/index.md) — повторная доставка webhook-событий.

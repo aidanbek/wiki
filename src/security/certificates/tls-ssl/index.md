@@ -22,3 +22,7 @@
 
 - Только сильные cipher suites, отключить слабые протоколы (SSLv3, TLS 1.0/1.1).
 - HSTS-заголовок принудительно переводит клиента на HTTPS.
+
+## См. также
+
+- [Encryption in Transit](../../encryption/in-transit/index.md) — TLS среди других способов шифрования канала.

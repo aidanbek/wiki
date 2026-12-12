@@ -22,3 +22,9 @@
 - Под нагрузку с низкой latency и простой деплой — Go.
 - Под крупный энтерпрайз с длинной поддержкой и наймом — Java/JVM.
 - Под веб-продукт с быстрой итерацией и обилием готовых решений — PHP.
+
+## См. также
+
+- [Concurrency](../fundamentals/concurrency/index.md) — модели конкурентности вне привязки к языку.
+- [Memory Management](../fundamentals/performance/memory-management/index.md) — выделение и освобождение памяти.
+- [Profiling](../fundamentals/performance/profiling/index.md) — как искать, где рантайм тратит ресурсы.

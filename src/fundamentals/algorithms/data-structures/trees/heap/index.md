@@ -12,7 +12,8 @@
 ## Свойства
 
 - Вставка и извлечение корня — O(log n), просмотр корня — O(1).
-- Основа priority queue и heapsort; обычно хранится в массиве (см. ../../queue/priority-queue/index.md).
+- Основа priority queue и heapsort; обычно хранится в массиве (см.
+  [priority-queue](../../queue/priority-queue/index.md)).
 
 ## Links
 

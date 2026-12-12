@@ -21,5 +21,5 @@ Open-source бэкенд для distributed tracing, изначально соз
 ## Когда выбирать
 
 - Нужен зрелый, масштабируемый бэкенд под большой объём трейсов в Kubernetes-окружении.
-- Инструментирование лучше делать через [opentelmetry](../opentelmetry/index.md), а Jaeger использовать как backend; альтернатива со схожей
+- Инструментирование лучше делать через [opentelemetry](../opentelemetry/index.md), а Jaeger использовать как backend; альтернатива со схожей
   нишей — [zipkin](../zipkin/index.md).

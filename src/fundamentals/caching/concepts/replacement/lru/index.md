@@ -12,3 +12,8 @@
 - Overhead на обновление порядка; слаба на sequential scans (один проход вымывает кэш).
 - Приближения LRU вместо строгого порядка: Redis — eviction sampling (по умолчанию `noeviction`; ещё LFU с 4.0 и LRM
   с 8.6), Memcached — segmented LRU (с 1.5), Linux page cache — LRU или MGLRU.
+
+## См. также
+
+- [algorithms/data-structures/advanced/lru-cache](../../../../algorithms/data-structures/advanced/lru-cache.md) — LRU
+  как структура данных.

@@ -9,7 +9,11 @@
 
 ## Стратегии
 
-- **Time-based** — TTL.
-- **Event-based** — purge (точечно), ban (по паттерну).
-- **Proactive** — refresh, SWR (отдать stale, обновить в фоне).
+- **Time-based** — [TTL](ttl/index.md).
+- **Event-based** — [purge](purge/index.md) (точечно), [ban](ban/index.md) (по паттерну).
+- **Proactive** — [refresh](refresh/index.md), [SWR](swr/index.md) (отдать stale, обновить в фоне).
 - В распределённых системах добавляется координация между кэш-узлами.
+
+## См. также
+
+- [performance/thundering-herd](../../../performance/thundering-herd/index.md) — cache stampede после инвалидации.

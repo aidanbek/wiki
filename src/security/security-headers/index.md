@@ -17,3 +17,7 @@ reverse proxy/CDN, без правок приложения; исключени�
 
 - Проверка конфигурации: securityheaders.com.
 - CSP — самый сложный заголовок; начинать в report-only режиме, чтобы не сломать сайт.
+
+## См. также
+
+- [XSS](../../web-development/web-security/xss/index.md) — атака, от которой защищает CSP.

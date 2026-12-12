@@ -29,4 +29,6 @@
 ## Когда ослабляют
 
 - На больших масштабах/распределённо: жертвуют strong isolation или durability ради latency и доступности (BASE).
-- Кросс-сервисные операции редко делают одной ACID-транзакцией — вместо этого saga/outbox и согласованность по границам (см. [consistency-patterns](../../consistency-patterns/index.md)).
+- Кросс-сервисные операции редко делают одной ACID-транзакцией — вместо этого
+  [saga](../../../distributed-systems/distributed-transactions/saga-pattern/index.md)/[outbox](../../change-data-capture/patterns/index.md) и согласованность по границам
+  (см. [consistency-patterns](../../consistency-patterns/index.md)).

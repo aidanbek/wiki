@@ -11,4 +11,5 @@
 ## Trade-offs
 
 - Resilient: кэш упал — приложение работает напрямую с DB; данные грузятся on-demand.
-- Минусы: первый запрос всегда miss (cold cache), вся логика invalidation на приложении (ср. read-through).
+- Минусы: первый запрос всегда miss (cold cache), вся логика invalidation на приложении (ср.
+  [read-through](../read-through/index.md)).

@@ -12,3 +12,9 @@
 
 - **Что кэшировать** — по популярности и стоимости получения.
 - **Как долго хранить** — TTL и invalidation (см. [caching/concepts/invalidation](concepts/invalidation/index.md), [caching/concepts/cache-strategies](concepts/cache-strategies/index.md)).
+
+## См. также
+
+- [performance/thundering-herd](../performance/thundering-herd/index.md) — cache stampede и его митигации.
+- [databases/performance/caching](../../databases/performance/caching/index.md) — кэширование результатов запросов
+  БД.

@@ -10,6 +10,6 @@
 
 ## Паттерны
 
-- **Producer-Consumer** — развязка через буфер.
-- **Reader-Writer** — много читателей, один писатель.
-- **Thread Pool** — переиспользование потоков.
+- [**Producer-Consumer**](producer-consumer/index.md) — развязка через буфер.
+- [**Reader-Writer**](reader-writer/index.md) — много читателей, один писатель.
+- [**Thread Pool**](thread-pool/index.md) — переиспользование потоков.

@@ -17,4 +17,4 @@
 
 - Load balancing: client-side (фича gRPC) или прокси (Envoy).
 - Connection pooling и keepalive-настройки.
-- Monitoring через OpenTelemetry; security — mTLS для service-to-service.
+- Monitoring через OpenTelemetry; security — [mTLS](../../../security/mtls/index.md) для service-to-service.

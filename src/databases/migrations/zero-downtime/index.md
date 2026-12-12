@@ -22,3 +22,8 @@
 ## Координация с деплоем
 
 - Миграция совместима и со старым, и с новым кодом во время раскатки (rolling/blue-green).
+
+## См. также
+
+- [zero-downtime deployment](../../../infrastructure/deployment/strategies/zero-downtime/index.md) — выкладка кода
+  без простоя.

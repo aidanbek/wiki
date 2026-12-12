@@ -10,5 +10,8 @@
 
 ## Разделы
 
-- **Sorting** и **Searching** — базовые алгоритмы.
+- [**Sorting**](sorting/index.md) и [**Searching**](searching/index.md) — базовые алгоритмы.
 - [**Data structures**](data-structures/index.md) — массивы, списки, деревья, графы, хеш-таблицы, множества.
+- Графовые алгоритмы лежат внутри data structures: [traversal](data-structures/graphs/traversal.md),
+  [shortest path](data-structures/graphs/shortest-path.md),
+  [minimum spanning tree](data-structures/graphs/minimum-spanning-tree.md).

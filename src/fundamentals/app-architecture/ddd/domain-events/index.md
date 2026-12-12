@@ -20,3 +20,6 @@ Immutable события, описывающие что-то значимое, �
 - Event store не требуют: хранение событий как источника состояния агрегата — уже event sourcing, отдельный механизм
   персистентности (см. [fundamentals/design-patterns/architectural/event-sourcing](../../../design-patterns/architectural/event-sourcing/index.md),
   [aggregates](../aggregates/index.md)).
+- Outbox и saga, через которые события доставляются между контекстами, описаны в
+  [databases/change-data-capture/patterns](../../../../databases/change-data-capture/patterns/index.md) и
+  [distributed-systems/distributed-transactions/saga-pattern](../../../../distributed-systems/distributed-transactions/saga-pattern/index.md).

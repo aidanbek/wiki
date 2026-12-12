@@ -16,7 +16,12 @@
 
 ## Защита
 
-- Хранение паролей: хеширование bcrypt/Argon2 с солью.
+- Хранение паролей: хеширование bcrypt/Argon2 с солью (подробно —
+  [password hashing](../../../security/password-hashing/index.md)).
 - От brute force и credential stuffing: throttling и растущие задержки после неудачных попыток, проверка паролей
   по базам утечек. Жёсткий account lockout сам даёт DoS по чужим аккаунтам; CAPTCHA — только дополнительный слой.
 - Password reset через email-токен (ограниченный по времени, одноразовый).
+
+## См. также
+
+- [OWASP Top 10](../../../security/owasp-top-10/index.md) — Authentication Failures как категория A07.

@@ -17,3 +17,4 @@
 
 - DI — конкретная техника реализации Inversion of Control; обычно автоматизируется DI-контейнером (см.
   [inversion-of-control](../inversion-of-control/index.md), [service-container](../service-container/index.md)).
+- Constructor vs property injection, manual DI vs контейнер — в [dependency-management](../index.md).

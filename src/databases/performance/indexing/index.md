@@ -16,13 +16,13 @@
 
 - Индексировать колонки из WHERE/JOIN/ORDER BY с хорошей селективностью.
 - Учитывать leftmost-prefix для составных; мониторить неиспользуемые и недостающие индексы.
-- Проверять реальный эффект через EXPLAIN (см. [b-tree](b-tree/index.md), [compose-indexes](compose-indexes/index.md), [index-strategies](index-strategies/index.md), [query-optimization](../query-optimization/index.md)).
+- Проверять реальный эффект через EXPLAIN (см. [b-tree](b-tree/index.md), [composite-indexes](composite-indexes/index.md), [index-strategies](index-strategies/index.md), [query-optimization](../query-optimization/index.md)).
 
 ## Частые ошибки
 
 - Индекс на колонку низкой селективности (boolean, статус) под частое значение: оптимизатор всё равно выберет seq scan.
   Для редкого значения (`status = 'pending'` — доли процента строк) индекс работает; лучше partial index.
-- Функция/каст над колонкой в WHERE (`lower(email)`, `created_at::date`) отключает обычный индекс — нужен функциональный/выражённый индекс.
+- Функция/каст над колонкой в WHERE (`lower(email)`, `created_at::date`) отключает обычный индекс — нужен индекс по выражению.
 - Over-indexing: каждый лишний индекс тормозит запись, занимает кэш и storage без выигрыша на чтении.
 - Нарушение leftmost-prefix: составной `(a, b)` не помогает запросу только по `b` (с PostgreSQL 18 возможен skip scan,
   но лишь при малом числе различных значений `a`).

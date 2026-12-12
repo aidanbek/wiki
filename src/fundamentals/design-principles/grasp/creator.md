@@ -10,4 +10,5 @@
 ## Зачем
 
 - Централизует создание, предотвращает разбросанные `new` по системе.
-- Для сложного конструирования не подходит — там нужен Factory (см. design-patterns/gof/creational).
+- Для сложного конструирования не подходит — там нужен Factory (см.
+  [design-patterns/gof/creational](../../design-patterns/gof/creational/index.md)).

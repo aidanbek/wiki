@@ -20,3 +20,10 @@
 
 - Мониторинг попаданий в лимит: рост легитимных пользователей vs атака.
 - Публиковать лимиты в документации, давать понятные сообщения об ошибке.
+
+## См. также
+
+- [Rate limiting в resilience](../../../infrastructure/resilience/rate-limiting/index.md) — тот же механизм как защита
+  бэкенда от перегрузки.
+- [Rate limiter (case study)](../../../system-design/case-studies/rate-limiter/index.md) — распределённый дизайн сервиса
+  лимитов.

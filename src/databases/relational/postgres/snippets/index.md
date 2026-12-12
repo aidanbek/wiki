@@ -17,6 +17,8 @@
   `SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) FROM pg_catalog.pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC;`
 - Кандидаты в неиспользуемые индексы (без PK/UNIQUE; статистика своя на каждом узле и обнуляется `pg_stat_reset`):
   `SELECT s.relname, s.indexrelname, s.idx_scan FROM pg_stat_user_indexes s JOIN pg_index i ON i.indexrelid = s.indexrelid WHERE s.idx_scan = 0 AND NOT i.indisunique;`
+- Зачем искать неиспользуемые и недостающие индексы — см.
+  [index-strategies](../../../performance/indexing/index-strategies/index.md).
 - Создание индекса без блокировки записи: `CREATE INDEX CONCURRENTLY ...` (не работает внутри транзакции; при сбое
   остаётся INVALID-индекс — удалить и создать заново).
 

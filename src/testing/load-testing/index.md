@@ -20,3 +20,8 @@
 - Инструменты: JMeter, Gatling, Locust, k6.
 - Находит bottlenecks (CPU, память, connection pool БД) и пределы capacity.
 - Запуск перед релизами и после изменений инфраструктуры; результаты питают решения по scaling и SLO.
+
+## См. также
+
+- [Benchmarking](../../fundamentals/performance/benchmarking/index.md) — методология измерения производительности.
+- [Percentiles](../../fundamentals/performance/percentiles/index.md) — почему смотрят p95/p99, а не среднее.

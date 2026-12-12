@@ -20,3 +20,8 @@
 - Change calendar предотвращает конфликтующие накатки; audit trail нужен для compliance.
 - Автоматизация (CI/CD) разгоняет низкорисковые изменения, освобождая ревью для важного.
 - Цель — баланс speed vs stability: слишком много контроля убивает скорость, слишком мало — стабильность.
+
+## См. также
+
+- [Deployment Strategies](../../infrastructure/deployment/strategies/index.md) — технические способы выкатки версии.
+- [Rollback](../../infrastructure/deployment/rollback/index.md) — как устроен сам откат.

@@ -10,5 +10,5 @@
 
 ## Зачем
 
-- Предотвращает fat interfaces, уменьшает coupling, повышает гибкость композиции (см. solid/single-responsibility,
-  grasp/low-coupling).
+- Предотвращает fat interfaces, уменьшает coupling, повышает гибкость композиции (см.
+  [solid/single-responsibility](single-responsibility.md), [grasp/low-coupling](../grasp/low-coupling.md)).

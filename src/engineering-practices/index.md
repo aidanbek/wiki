@@ -14,5 +14,7 @@
 
 - Код пишется один раз, а читается и поддерживается многократно — практики оптимизируют именно это.
 - Хорошие процессы распространяют знания по команде и снижают bus factor.
+- Принятые решения фиксируют в [ADR](../operational-excellence/architecture-decisions/index.md) — страница лежит в
+  operational-excellence.
 - Связано с [operational-excellence](../operational-excellence/index.md) и
   [development-methodology](../fundamentals/development-methodology/index.md).

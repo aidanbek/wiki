@@ -12,9 +12,10 @@ REpresentational State Transfer — архитектурный стиль для
 
 - GET (read), POST (create), PUT (replace), PATCH (partial update), DELETE.
 - Status codes несут смысл: 200 OK, 201 Created, 404 Not Found, 500 Error.
-- Идемпотентность: GET, PUT, DELETE безопасны для повтора.
+- Идемпотентность: GET, PUT, DELETE безопасны для повтора; для POST —
+  [idempotency keys](../api-design/idempotency/index.md).
 
 ## Детали
 
-- HATEOAS — ответы содержат ссылки для навигации (на практике применяется редко).
+- [HATEOAS](../api-design/hateoas/index.md) — ответы содержат ссылки для навигации (на практике применяется редко).
 - Формат: обычно JSON, XML — legacy.

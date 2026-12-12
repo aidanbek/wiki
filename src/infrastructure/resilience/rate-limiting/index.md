@@ -15,3 +15,8 @@
 - Защищает бэкенд от спайков и абьюза, дополняет circuit breaker и bulkhead.
 - В распределённой системе нужен общий счётчик (Redis), иначе каждый инстанс лимитирует независимо и суммарный лимит
   плывёт.
+
+## См. также
+
+- [Rate Limiting в API](../../../web-development/api-design/rate-limiting/index.md) — лимиты как часть контракта API.
+- [Rate Limiter](../../../system-design/case-studies/rate-limiter/index.md) — разбор распределённого дизайна лимитера.

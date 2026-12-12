@@ -15,3 +15,7 @@
 
 - Измерять до оптимизации: найти реально дорогие запросы (по total time), затем чинить точечно.
 - Сначала запрос/индекс/схема, потом кэш; не кэшировать плохой запрос вслепую (см. [query-analysis](query-optimization/query-analysis/index.md), [indexing](indexing/index.md)).
+
+## См. также
+
+- [fundamentals/performance](../../fundamentals/performance/index.md) — производительность системы в целом.

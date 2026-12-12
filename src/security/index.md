@@ -21,6 +21,8 @@
 - [Security Headers](security-headers/index.md) — защитные HTTP-заголовки.
 - [Secret Scanning](secret-scanning/index.md) — поиск утёкших секретов.
 - [Compliance](compliance/index.md) — GDPR, HIPAA, PCI-DSS.
+- [Web Security](../web-development/web-security/index.md) — XSS, CSRF, SQL injection, CORS, JWT, OAuth (раздел
+  Web Development).
 
 ## Принципы
 

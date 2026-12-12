@@ -14,7 +14,9 @@ Site Reliability Engineering — подход Google к эксплуатации
 
 - 50/50 rule — не более 50% времени на ops, остальное на инженерию.
 - Сокращение toil — ручной повторяющейся рутины, которую стоит автоматизировать.
-- Blameless post-mortems и chaos engineering — учиться на сбоях и проверять устойчивость намеренно.
+- Blameless [post-mortems](../incident-management/post-mortems/index.md) и
+  [chaos engineering](../../infrastructure/resilience/chaos-engineering/index.md) — учиться на сбоях и проверять
+  устойчивость намеренно.
 
 ## Метрики
 
@@ -22,3 +24,8 @@ Site Reliability Engineering — подход Google к эксплуатации
 - MTTR — среднее время восстановления; MTTF — среднее время работы до отказа; MTBF — среднее время между отказами
   (MTBF = MTTF + MTTR).
 - Change success rate — доля накаток без инцидентов.
+
+## См. также
+
+- [Alerting](../../infrastructure/observability/alerting/index.md) — алерты по порогам и alert fatigue.
+- [Percentiles](../../fundamentals/performance/percentiles/index.md) — перцентили для latency-метрик.

@@ -11,4 +11,5 @@
 ## Как найти нарушение
 
 - Критерий — кто инициирует изменение? Разные стейкхолдеры → разные ответственности → SRP нарушен.
-- Симптом — God Object (см. solid/interface-segregation, grasp/high-cohesion).
+- Симптом — God Object (см. [solid/interface-segregation](interface-segregation.md),
+  [grasp/high-cohesion](../grasp/high-cohesion.md)).

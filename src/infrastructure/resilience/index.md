@@ -5,13 +5,13 @@
 
 ## Паттерны
 
-- Timeout-Strategies — ограничение времени ожидания, чтобы не зависнуть навсегда.
-- Retry-Patterns — управляемые повторы транзиентных ошибок.
-- Circuit-Breaker — отключение вызовов к явно сбойному сервису.
-- Fallback-Patterns — запасное поведение при недоступности зависимости.
-- Bulkhead — изоляция ресурсов, чтобы один сбой не съел всё.
-- Rate-Limiting — ограничение частоты запросов, защита от перегрузки.
-- Chaos-Engineering — намеренное внесение сбоев для проверки устойчивости.
+- [Timeout-Strategies](timeout-strategies/index.md) — ограничение времени ожидания, чтобы не зависнуть навсегда.
+- [Retry-Patterns](retry-patterns/index.md) — управляемые повторы транзиентных ошибок.
+- [Circuit-Breaker](circuit-breaker/index.md) — отключение вызовов к явно сбойному сервису.
+- [Fallback-Patterns](fallback-patterns/index.md) — запасное поведение при недоступности зависимости.
+- [Bulkhead](bulkhead/index.md) — изоляция ресурсов, чтобы один сбой не съел всё.
+- [Rate-Limiting](rate-limiting/index.md) — ограничение частоты запросов, защита от перегрузки.
+- [Chaos-Engineering](chaos-engineering/index.md) — намеренное внесение сбоев для проверки устойчивости.
 
 ## Как они сочетаются
 

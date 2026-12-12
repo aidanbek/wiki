@@ -25,4 +25,4 @@ consistent family creation.
 Глобальное состояние нарушает testability (нельзя mock, shared state между тестами). Скрытая зависимость - класс
 использует Singleton.getInstance(), зависимость не явна. Проблемы multithreading без синхронизации. Затрудняет
 расширение и наследование. Альтернатива: DI container с singleton lifetime (контролируемый, testable, explicit
-dependency). Используй Singleton только для stateless инфраструктуры.
+dependency). Используй Singleton только для stateless инфраструктуры (см. [singleton](singleton/index.md)).

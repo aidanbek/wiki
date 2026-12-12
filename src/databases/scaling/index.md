@@ -6,7 +6,7 @@
 ## Темы
 
 - [Vertical](vertical/index.md) — больше ресурсов на одном сервере (просто, но есть потолок).
-- [Horizontal](horizontal/index.md) — добавление узлов (линейный потолок, но распределённая сложность).
+- [Horizontal](horizontal/index.md) — добавление узлов (потолок практически не ограничен, но распределённая сложность).
 - [Replication](replication/index.md) — копии данных для масштабирования чтений и отказоустойчивости.
 - [Load-Balancing](load-balancing/index.md) — распределение запросов по узлам/репликам.
 - [Partitioning](partitioning/index.md) — деление таблицы на части в одной БД.

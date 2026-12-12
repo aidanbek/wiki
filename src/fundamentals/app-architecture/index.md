@@ -19,3 +19,5 @@
 - Trade-off между complexity, flexibility, operational overhead и автономией команд.
 - Silver bullet не существует — стиль подбирается под контекст (размер команды, домен, нагрузка) (см. [microservices](microservices/index.md),
   [monolith](monolith/index.md)).
+- Выбор стиля стоит фиксировать в ADR (см.
+  [operational-excellence/architecture-decisions](../../operational-excellence/architecture-decisions/index.md)).

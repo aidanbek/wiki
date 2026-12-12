@@ -5,4 +5,4 @@
 ## Возможности
 
 - Lazy propagation для массовых обновлений отрезков.
-- Универсальнее дерева Фенвика для range queries (см. fenwick-tree).
+- Универсальнее дерева Фенвика для range queries (см. [fenwick-tree](fenwick-tree.md)).

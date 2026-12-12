@@ -19,3 +19,7 @@
 
 - Role explosion — слишком много узких ролей под частные случаи.
 - Тяжело моделировать сложные политики, зависящие от контекста (тут лучше [ABAC](../abac/index.md)).
+
+## См. также
+
+- [Authorization](../../../web-development/web-security/authorization/index.md) — применение моделей в веб-приложении.

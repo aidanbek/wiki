@@ -19,4 +19,9 @@
 ## Когда не идеален
 
 - Точное равенство по «толстым»/высококардинальным ключам — иногда хэш-индекс эффективнее.
-- Очень частые записи: поддержка индекса добавляет стоимость (см. [hash-indexes](../hash-indexes/index.md), [compose-indexes](../compose-indexes/index.md)).
+- Очень частые записи: поддержка индекса добавляет стоимость (см. [hash-indexes](../hash-indexes/index.md), [composite-indexes](../composite-indexes/index.md)).
+
+## См. также
+
+- [fundamentals/b-tree](../../../../fundamentals/algorithms/data-structures/trees/b-tree/index.md) — B-tree как
+  структура данных.

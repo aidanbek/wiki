@@ -8,4 +8,4 @@
 ## Реализации
 
 - HashSet — O(1) в среднем; TreeSet — упорядочен, O(log n); BitSet — компактен для плотных integer-множеств (см.
-  set-operations.md).
+  [set-operations](set-operations.md)).
