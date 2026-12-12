@@ -10,7 +10,9 @@
 
 ## Реализации
 
-- Dependency Injection, Service Locator, Template Method, Factory, event/callback-модели — всё это формы IoC.
+- Dependency Injection, Template Method, event/callback-модели — формы IoC.
+- Factory к IoC не относится (вызывающий код сам вызывает фабрику); Service Locator — спорно: класс сам тянет
+  зависимость (pull), инверсии нет.
 
 ## Зачем
 

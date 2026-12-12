@@ -17,5 +17,6 @@
 ## Защита
 
 - Хранение паролей: хеширование bcrypt/Argon2 с солью.
-- Account lockout после неудачных попыток, CAPTCHA против brute force.
+- От brute force и credential stuffing: throttling и растущие задержки после неудачных попыток, проверка паролей
+  по базам утечек. Жёсткий account lockout сам даёт DoS по чужим аккаунтам; CAPTCHA — только дополнительный слой.
 - Password reset через email-токен (ограниченный по времени, одноразовый).

@@ -6,12 +6,13 @@
 ## Что определяет архитектура
 
 - Coupling между частями, границы изменений, deployment-модель, технологический стек, организацию команд.
-- Эволюция: monolith → modular monolith → microservices; sync → event-driven; centralized → decentralized.
+- Оси выбора (не линейная эволюция — монолит часто оптимален): monolith ↔ modular monolith ↔ microservices;
+  sync ↔ event-driven; centralized ↔ decentralized.
 
-## Стили в разделе
+## Что в разделе
 
-- Monolith, Modular Monolith, Microservices, Serverless.
-- Event-Driven, Hexagonal (ports & adapters), Service Mesh, Strangler Fig, DDD.
+- Стили: Monolith, Modular Monolith, Microservices, Serverless, Event-Driven, Hexagonal (ports & adapters).
+- Не стили: Service Mesh — инфраструктурный слой, Strangler Fig — паттерн миграции, DDD — подход к моделированию.
 
 ## Как выбирать
 

@@ -1,19 +1,23 @@
 # Debezium (Log-based CDC)
 
-Open-source CDC платформа поверх Kafka Connect. Читает transaction logs (PostgreSQL WAL, MySQL binlog, MongoDB oplog) и
-публикует change events в Kafka. Не нагружает БД запросами — читает то, что СУБД и так пишет для репликации.
+Open-source CDC платформа поверх Kafka Connect. Читает transaction logs (PostgreSQL WAL, MySQL binlog; MongoDB — через
+change streams, чтение oplog убрано в Debezium 2.0) и публикует change events в Kafka. Не нагружает БД запросами —
+читает то, что СУБД и так пишет для репликации.
 
 ## Как работает
 
 - Connector подключается как replication client (logical replication slot в Postgres, replica в MySQL).
 - Initial snapshot существующих данных, затем streaming инкрементальных изменений из лога.
 - Каждое событие содержит `before`/`after` состояние строки + метаданные (LSN, timestamp, table, op-type).
+- В PostgreSQL полный `before` есть только при `REPLICA IDENTITY FULL` (ценой роста WAL); по умолчанию — максимум
+  колонки первичного ключа.
 
 ## Гарантии
 
 - At-least-once delivery, сохраняет порядок изменений в рамках партиции.
 - Поддержка schema evolution, фильтрации таблиц/колонок, SMT-трансформаций.
-- Exactly-once возможен в связке с Kafka transactions на стороне consumer.
+- Exactly-once доставка в Kafka — на стороне source (exactly-once source в Kafka Connect); consumer всё равно нужна
+  идемпотентная обработка или транзакционная запись offset вместе с результатом.
 
 ## Когда использовать / подводные камни
 

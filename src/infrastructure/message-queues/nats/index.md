@@ -12,7 +12,8 @@
 ## JetStream
 
 - Persistent **streams** с настраиваемым retention (по времени/размеру/числу), реплеи, durable consumers.
-- At-least-once и exactly-once (через dedup по `Msg-Id`), ack'и, [DLQ](../../async-processing/patterns/dead-letter-queue/index.md)-подобная логика.
+- At-least-once и exactly-once (dedup публикации по `Nats-Msg-Id` в окне, по умолчанию 2 минуты, плюс double ack
+  у consumer'а), ack'и, [DLQ](../../async-processing/patterns/dead-letter-queue/index.md)-подобная логика.
 - Встроенные KV- и Object-store поверх streams.
 
 ## Когда выбирать

@@ -10,4 +10,5 @@
 
 - Популярна и эффективна для большинства нагрузок, хорошая hit rate.
 - Overhead на обновление порядка; слаба на sequential scans (один проход вымывает кэш).
-- Redis, Memcached, OS page cache используют LRU или приближение (eviction sampling вместо строгого порядка).
+- Приближения LRU вместо строгого порядка: Redis — eviction sampling (по умолчанию `noeviction`; ещё LFU с 4.0 и LRM
+  с 8.6), Memcached — segmented LRU (с 1.5), Linux page cache — LRU или MGLRU.

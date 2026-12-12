@@ -9,7 +9,8 @@
 - Агрегации считаются в окнах (windows) — по времени или по числу событий.
 - Watermarks помечают, до какого момента данные считаются «прибывшими», чтобы корректно работать с опоздавшими
   событиями.
-- Фреймворки: Kafka Streams, Apache Flink, Spark Streaming.
+- Фреймворки: Kafka Streams, Apache Flink, Spark Structured Streaming (старый Spark Streaming на DStreams — legacy, не
+  обновляется).
 
 ## Когда использовать / подводные камни
 

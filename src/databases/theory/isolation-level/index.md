@@ -6,12 +6,14 @@
 ## Уровни (по возрастанию строгости)
 
 - Read Uncommitted < Read Committed < Repeatable Read < Serializable.
+- В PostgreSQL Read Uncommitted работает как Read Committed: dirty read невозможен ни на одном уровне.
 
 ## Аномалии и защита от них
 
 - Dirty read: чтение незакоммиченных данных (запрещён начиная с Read Committed).
 - Non-repeatable read: одна строка меняется между чтениями (запрещён с Repeatable Read).
-- Phantom read: меняется набор строк по условию (запрещён с Serializable; в Postgres RR тоже частично).
+- Phantom read: меняется набор строк по условию (по стандарту запрещён с Serializable; в PostgreSQL невозможен уже на
+  Repeatable Read, потому что снимок берётся один раз на транзакцию).
 
 ## Практика
 

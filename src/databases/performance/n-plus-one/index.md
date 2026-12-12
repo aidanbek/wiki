@@ -10,8 +10,9 @@
 
 ## Решения
 
-- Eager loading: JOIN или подзапрос, чтобы притянуть связанные данные сразу (`with`/`include`/`JOIN FETCH`).
-- Batch loading: один запрос `WHERE id IN (...)` (паттерн DataLoader в GraphQL).
+- Eager loading: притянуть связанные данные сразу — JOIN (`JOIN FETCH` в Hibernate) или отдельный запрос
+  `WHERE id IN (...)` (`with` в Eloquent, `includes` в Rails).
+- Batch loading: накопить ключи и загрузить одним запросом `WHERE id IN (...)` (паттерн DataLoader в GraphQL).
 - Кэширование связанных данных.
 
 ## Профилактика

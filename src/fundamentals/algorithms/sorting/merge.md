@@ -25,7 +25,7 @@ function merge(array $arr) : array {
     }
     
     if (count($arr) == 2) {
-        if ($arr[0] <  $arr[1]) {
+        if ($arr[0] <= $arr[1]) {
             return $arr;
         } else {
             return [$arr[1], $arr[0]];
@@ -54,7 +54,7 @@ function merge(array $arr) : array {
             continue;
         }
         
-       if ($h1[$i] < $h2[$j]) {
+       if ($h1[$i] <= $h2[$j]) {
            $res[] = $h1[$i];
            $i++;
        } else {

@@ -15,5 +15,10 @@ Column-oriented OLAP-СУБД для аналитики. Считает агре
 
 ## Ограничения
 
-- Не OLTP: дорогие точечные UPDATE/DELETE, нет полноценных транзакций, eventual-семантика мутаций.
-- Слабые уникальные ограничения/констрейнты; модель «append-mostly» (см. [oltp-vs-olap](../../../data-modeling/oltp-vs-olap/index.md)).
+- Не OLTP: дорогие точечные UPDATE/DELETE через мутации (`ALTER TABLE … UPDATE/DELETE`), нет полноценных транзакций,
+  eventual-семантика мутаций.
+- Lightweight `DELETE` только помечает строки (`_row_exists`), физически они уходят при слияниях; lightweight `UPDATE`
+  на patch parts появился в 25.7 и остаётся beta.
+- Уникальных ограничений нет: PRIMARY KEY не гарантирует уникальность, дедупликация — отложенно при слияниях
+  (ReplacingMergeTree) или через `FINAL`.
+- Модель «append-mostly» (см. [oltp-vs-olap](../../../data-modeling/oltp-vs-olap/index.md)).

@@ -8,7 +8,8 @@ Open-source объектно-реляционная СУБД с акцентом
 - Полноценный ACID, MVCC для конкурентности без блокировок чтения.
 - Богатые типы: JSON/JSONB, arrays, ranges, hstore, custom types; full-text search; GIS через PostGIS.
 - Мощная индексация: B-tree, GiST, GIN, BRIN, SP-GiST; partial/expression/covering индексы.
-- Расширяемость: extensions (TimescaleDB, pg_stat_statements, pgvector), logical replication.
+- Расширяемость: extensions (TimescaleDB, pg_stat_statements, pgvector).
+- Репликация: встроенные потоковая (физическая) и логическая (с версии 10).
 
 ## Сильные стороны
 

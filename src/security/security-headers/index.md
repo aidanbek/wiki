@@ -1,13 +1,15 @@
 # Security Headers
 
-HTTP-заголовки ответа, повышающие безопасность на стороне браузера. Дешёвые wins: добавляются на уровне reverse
-proxy/CDN, без правок приложения.
+HTTP-заголовки ответа, повышающие безопасность на стороне браузера. Дешёвые wins: большинство добавляются на уровне
+reverse proxy/CDN, без правок приложения; исключение — CSP с nonce/hash, ему нужно участие приложения.
 
 ## Ключевые заголовки
 
-- `Strict-Transport-Security` (HSTS) — принудительный HTTPS.
-- `Content-Security-Policy` (CSP) — защита от XSS через whitelist ресурсов.
-- `X-Frame-Options` — защита от clickjacking.
+- `Strict-Transport-Security` (HSTS) — принудительный HTTPS; параметры `max-age`, `includeSubDomains`, `preload`.
+- `Content-Security-Policy` (CSP) — защита от XSS; strict CSP на nonce/hash надёжнее allowlist доменов.
+- `X-Frame-Options` — защита от clickjacking; заменён директивой CSP `frame-ancestors`, оставляют для старых
+  браузеров.
+- `X-XSS-Protection` — не выставлять или явно отключать.
 - `X-Content-Type-Options` — запрет MIME sniffing.
 - `Referrer-Policy` — контроль передачи referrer.
 

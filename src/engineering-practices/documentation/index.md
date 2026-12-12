@@ -1,13 +1,14 @@
 # Documentation
 
 Знание, вынесенное из голов в текст, чтобы команда не зависела от одного человека. Хорошая документация отвечает на
-вопросы «почему так», которые не виден из кода.
+вопросы «почему так», которые не видны из кода.
 
 ## Виды
 
 - **README** — что это, как запустить, как внести вклад.
 - **Reference** — API/конфиги; в идеале генерируется из кода/схемы ([OpenAPI](../../web-development/api-design/documentation/index.md)).
-- **How-to / tutorials** — пошаговые сценарии.
+- **Tutorials** — обучающие пошаговые уроки для новичка.
+- **How-to** — пошаговое решение конкретной задачи.
 - **Explanation / ADR** — обоснование решений (см. [ADR](../../operational-excellence/architecture-decisions/index.md)).
 - **Runbooks** — что делать при инциденте (см. [runbooks](../../operational-excellence/incident-management/runbooks/index.md)).
 

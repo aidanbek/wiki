@@ -16,8 +16,8 @@ standalone объект.
 ### Builder vs Abstract Factory
 
 Builder пошаговое конструирование, фокус на процессе создания сложного объекта. Abstract Factory одномоментное создание
-family of related objects. Builder разные представления одного объекта (Car, Manual от одного Builder), Abstract Factory
-разные семейства (WinFactory, MacFactory). Builder для объектов со сложной инициализацией, Abstract Factory для
+family of related objects. Builder разные представления при одном процессе конструирования (Car и Manual - разные
+ConcreteBuilder под одним Director), Abstract Factory разные семейства (WinFactory, MacFactory). Builder для объектов со сложной инициализацией, Abstract Factory для
 consistent family creation.
 
 ### Singleton как антипаттерн

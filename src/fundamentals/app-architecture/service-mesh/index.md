@@ -1,10 +1,13 @@
 # Service Mesh
 
-Инфраструктурный слой для управления service-to-service коммуникацией в микросервисах через sidecar-прокси.
+Инфраструктурный слой для управления service-to-service коммуникацией в микросервисах через прокси: классически —
+sidecar рядом с каждым сервисом, в Istio с версии 1.24 (ноябрь 2024, GA) — ещё и ambient mode без sidecar.
 
 ## Как работает
 
-- Рядом с каждым сервисом — sidecar proxy (Envoy), перехватывающий весь сетевой трафик.
+- Рядом с каждым сервисом — sidecar proxy (Envoy в Istio и Consul, linkerd2-proxy в Linkerd), перехватывающий весь
+  сетевой трафик; в ambient mode Istio вместо него — общий L4-прокси ztunnel на узле и L7 waypoint-прокси вне подов
+  приложения.
 - Data plane (прокси) реализует cross-cutting concerns: load balancing, retries, circuit breaking, metrics, tracing,
   mTLS.
 - Control plane (Istio, Linkerd, Consul) управляет конфигурацией всех прокси.

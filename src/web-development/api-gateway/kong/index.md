@@ -7,7 +7,7 @@ Open-source API gateway на базе Nginx. Функциональность н
 
 - Plugin architecture: auth (JWT, OAuth), rate limiting, логирование, трансформации.
 - Декларативная конфигурация + admin API для управления.
-- Хранилище: Kong DB (PostgreSQL/Cassandra) или DB-less mode.
+- Хранилище: PostgreSQL или DB-less mode; поддержка Cassandra удалена в Kong Gateway 3.4.
 
 ## Возможности
 

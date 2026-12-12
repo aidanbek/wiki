@@ -48,10 +48,11 @@ Memento для сложных состояний (snapshot entire state), Comman
 
 ### Chain of Responsibility vs Decorator
 
-Оба про chaining behaviour. CoR запрос проходит по цепи, один handler обрабатывает (может остановиться). Decorator
-каждый wrapper добавляет поведение, все выполняются. CoR про selecting handler (exclusive or), Decorator про stacking
-enhancements (additive). CoR динамическая цепочка с conditional processing, Decorator static wrapping с guaranteed
-execution.
+Оба про chaining behaviour. Классический CoR: запрос проходит по цепи, пока один handler его не обработает (на нём
+цепь останавливается). Decorator: каждый wrapper добавляет поведение и обычно делегирует дальше. CoR про selecting
+handler, Decorator про stacking enhancements (additive). Обе цепочки собираются в runtime; выполнение всех звеньев не
+гарантировано ни там, ни там (кэширующий декоратор может не делегировать). HTTP-middleware (в т. ч. Laravel Pipeline) -
+гибрид: структурно декоратор/pipeline, где отрабатывают все звенья, с возможностью short-circuit как в CoR.
 
 ### Visitor vs Strategy
 

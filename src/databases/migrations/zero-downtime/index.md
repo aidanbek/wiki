@@ -13,8 +13,11 @@
 ## Практики
 
 - Только backward-compatible изменения в одном релизе; деструктив — отдельным поздним шагом.
-- Online DDL современных СУБД (Postgres, MySQL 8, gh-ost/pt-osc) чтобы не блокировать таблицу.
-- Добавление NOT NULL/индексов — через nullable + backfill + constraint, либо CONCURRENTLY.
+- MySQL: online DDL (8.0) или внешние инструменты gh-ost/pt-osc, чтобы не блокировать таблицу.
+- PostgreSQL: online DDL нет, большинство `ALTER TABLE` берут ACCESS EXCLUSIVE — держать блокировку коротко
+  (`lock_timeout`), индексы создавать через `CREATE INDEX CONCURRENTLY`, ограничения — `NOT VALID` + `VALIDATE`.
+- NOT NULL в PostgreSQL: nullable + backfill → `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` →
+  `SET NOT NULL` (с PG 12 без скана таблицы) → `DROP CONSTRAINT`.
 
 ## Координация с деплоем
 

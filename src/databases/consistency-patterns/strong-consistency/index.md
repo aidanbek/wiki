@@ -6,7 +6,8 @@ Linearizability — самая строгая форма (есть единый 
 ## Свойства
 
 - Требует координации между узлами → выше latency и риск недоступности при network partition.
-- Реализуется через консенсус (Raft, Paxos), кворумы (R+W>N), distributed locks, single-leader запись.
+- Реализуется через консенсус (Raft, Paxos), distributed locks, single-leader запись с чтением с лидера.
+- Кворум `R+W>N` в Dynamo-style системах сам по себе линеаризуемости не даёт (sloppy quorum, last-write-wins).
 
 ## Когда использовать
 

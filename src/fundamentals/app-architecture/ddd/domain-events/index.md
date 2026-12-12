@@ -6,16 +6,17 @@ Immutable события, описывающие что-то значимое, �
 ## Свойства
 
 - First-class доменные понятия, названия из ubiquitous language, содержат относящиеся к событию данные.
-- Генерируются aggregates при изменении состояния, публикуются после commit транзакции.
+- Генерируются aggregates при изменении состояния, публикуются после commit транзакции; публикация в брокер после
+  commit не атомарна (dual write) — нужен transactional outbox.
 
 ## Зачем
 
 - Decoupling: другие aggregates/контексты подписываются и реагируют.
-- Eventual consistency между aggregates (`OrderPlaced` → уменьшить остаток), интеграция контекстов, audit trail,
-  фундамент event sourcing.
+- Eventual consistency между aggregates (`OrderPlaced` → уменьшить остаток), интеграция контекстов, audit trail.
 
 ## Эффект
 
 - Делают систему reactive и явной в бизнес-процессах, дают temporal decoupling.
-- Хранение в event store даёт полную историю (см. [fundamentals/design-patterns/architectural/event-sourcing](../../../design-patterns/architectural/event-sourcing/index.md),
+- Event store не требуют: хранение событий как источника состояния агрегата — уже event sourcing, отдельный механизм
+  персистентности (см. [fundamentals/design-patterns/architectural/event-sourcing](../../../design-patterns/architectural/event-sourcing/index.md),
   [aggregates](../aggregates/index.md)).

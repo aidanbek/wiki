@@ -5,7 +5,8 @@ PSR (PHP Standards Recommendations) — рекомендации от PHP-FIG, �
 
 ## Ключевые PSR
 
-- PSR-1 / PSR-12 — базовый стиль кода и его расширенное оформление (PSR-2 устарел).
+- PSR-1 / PER Coding Style — базовый стиль кода и его расширенное оформление (PER CS заменил PSR-12, актуальна
+  версия 3.x; PSR-2 устарел).
 - PSR-4 — автозагрузка классов по неймспейсам и структуре каталогов (основа Composer autoload).
 - PSR-3 — интерфейс логгера (`LoggerInterface`).
 - PSR-7 / PSR-15 / PSR-17 — HTTP-сообщения, middleware и фабрики (основа современных HTTP-стеков).
@@ -20,7 +21,8 @@ PSR (PHP Standards Recommendations) — рекомендации от PHP-FIG, �
 
 ## Инструменты
 
-- PHP_CodeSniffer (`phpcs`/`phpcbf`), PHP-CS-Fixer — проверка и автоисправление под PSR-12.
+- PHP_CodeSniffer (`phpcs`/`phpcbf`), PHP-CS-Fixer — проверка и автоисправление под PSR-12 / PER CS
+  (в PHP-CS-Fixer — набор `@PER-CS`).
 - Composer применяет PSR-4 для автозагрузки из `composer.json`.
 
 ## Подводные камни

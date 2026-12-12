@@ -12,6 +12,7 @@
 ## Защита
 
 - Output encoding (HTML entities) — главный приём.
-- Content Security Policy — whitelist источников скриптов.
+- Content Security Policy — strict CSP на nonce/hash + `strict-dynamic`; allowlist доменов считается обходимым.
+  Trusted Types дополняют strict CSP.
 - Input validation и sanitization-библиотеки (DOMPurify); template engines с авто-экранированием.
 - Никогда не вставлять недоверенные данные в JavaScript-контексты, HTML-атрибуты, CSS.

@@ -5,13 +5,14 @@
 
 ## Подлинность и целостность
 
-- Signature verification: HMAC-SHA256 в заголовке, вычисленная из payload + secret — защищает от подмены.
+- Signature verification: HMAC-SHA256 в заголовке от строки `timestamp + "." + raw body` с общим секретом — защищает от
+  подмены. Считать по сырым байтам тела до парсинга JSON, сравнивать за постоянное время (`hash_equals`).
 - HTTPS обязателен для конфиденциальности.
 - Mutual TLS для сценариев повышенной безопасности.
 
 ## Защита от атак
 
-- Timestamp validation — отклонять старые запросы (защита от replay).
+- Timestamp validation — отклонять старые запросы (защита от replay); работает, только если timestamp входит в подпись.
 - IP whitelisting ограничивает источники; rate limiting против злоупотреблений.
 - Secret rotation — процедуры ротации секрета.
 

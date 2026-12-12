@@ -8,7 +8,7 @@
 
 ## Алгоритмы
 
-- **O(n²)**: bubble, selection, insertion (плюс shell — O(n^1.5)).
+- **O(n²)**: bubble, selection, insertion (плюс shell — от O(n²) до субквадратичных, зависит от gap-последовательности).
 - **O(n log n)**: merge (стабильна, не in-place), quick (in-place, средний случай).
 
 ## Links

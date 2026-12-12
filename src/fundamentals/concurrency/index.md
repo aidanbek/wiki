@@ -29,9 +29,9 @@ blocks для monitor.
 
 ### Race Condition vs Data Race
 
-Data race - specific тип race condition: concurrent доступ к shared memory, хотя бы один write, без синхронизации. Это
-undefined behavior на уровне memory model. Race condition шире - любая зависимость от timing, включая логические ошибки
-даже при правильной синхронизации (например, check-then-act с lock, но logic gap). Data race всегда bug и undefined,
+Data race - specific тип race condition: concurrent доступ к shared memory, хотя бы один write, без синхронизации. В
+C и C++ это undefined behavior; в Java и Go поведение описано моделью памяти, но результат всё равно непредсказуем. Race condition шире - любая зависимость от timing, включая логические ошибки
+даже при правильной синхронизации (например, check-then-act с lock, но logic gap). Data race всегда bug,
 race condition может быть логической ошибкой при корректной синхронизации. Предотвращение data race - синхронизация всех
 доступов, race condition - правильная логика.
 
@@ -45,7 +45,9 @@ thread, restart), livelock может resolved сам (randomized backoff), star
 ### Threads vs Async/Await (модели конкурентности)
 
 Threads - OS-level, preemptive multitasking, параллельное выполнение на разных cores. Async/await - cooperative
-multitasking, single thread с переключением на I/O, не занимает thread пока ждёт. Threads для CPU-bound work (
+multitasking: задача отдаёт управление на ожидании I/O и не занимает thread пока ждёт. Один поток - частный случай
+(JavaScript, asyncio, PHP Fibers с event loop); в C#, Rust и Kotlin задачи выполняются на пуле потоков. Горутины Go -
+третья модель: код пишется как синхронный, а планировщик раскладывает горутины по потокам ОС. Threads для CPU-bound work (
 параллельные вычисления), async для I/O-bound (network, disk). Async scalable - тысячи connections без тысяч threads.
 Threads context switching overhead, async function coloring problem. Threads проще модель (sync код), async сложнее (
 callbacks/promises/await).
@@ -83,7 +85,8 @@ structures, locks для general-purpose synchronization.
 
 Pessimistic - захват lock до доступа к данным (assume conflict, prevent it). Optimistic - читай без lock, проверяй
 версию перед записью, retry если changed. Pessimistic для high contention, гарантирует exclusive access. Optimistic для
-low contention, higher throughput без блокировок. Pessimistic блокирует readers, optimistic позволяет concurrent reads.
+low contention, higher throughput без блокировок. Pessimistic блокирует других писателей и блокирующие чтения; обычные чтения он блокирует не везде: в PostgreSQL (MVCC)
+простой SELECT не ждёт строку, взятую через SELECT FOR UPDATE.
 Databases: pessimistic locking (SELECT FOR UPDATE), optimistic (version column, CAS). Optimistic может иметь livelock
 если continuous conflicts.
 

@@ -12,8 +12,10 @@
 ## Runtime
 
 - Запуск как non-root, read-only filesystem, resource limits.
-- Security contexts (AppArmor, SELinux), network policies ограничивают общение подов.
-- RBAC для доступа к K8s API; admission controllers (OPA, Kyverno) форсят политики.
+- Security contexts (seccomp, drop capabilities, `allowPrivilegeEscalation: false`, AppArmor, SELinux), network
+  policies ограничивают общение подов.
+- RBAC для доступа к K8s API; политики форсят встроенные Pod Security Admission (замена PodSecurityPolicy) и
+  ValidatingAdmissionPolicy (CEL, stable с 1.30) либо admission controllers (OPA, Kyverno).
 
 ## Supply chain
 

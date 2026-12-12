@@ -4,7 +4,8 @@
 
 ## Виды специализированных индексов
 
-- Covering index: включает все колонки SELECT (INCLUDE) → результат целиком из индекса, без table lookup.
+- Covering index: включает все колонки SELECT (INCLUDE) → результат целиком из индекса, без table lookup. В PostgreSQL
+  — только для страниц, помеченных all-visible в visibility map; иначе Heap Fetches (нужен свежий VACUUM).
 - Partial index: только подмножество строк (`WHERE` в `CREATE INDEX`) — меньше и быстрее (например, только активные
   записи).
 - Function-based/expression index: на вычисленном значении (`lower(email)`, выражения, JSON-поля).

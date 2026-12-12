@@ -6,7 +6,8 @@
 
 - Random drop (просто), priority-based (сохранить критичный трафик), adaptive (по latency/error rate), graceful
   degradation (урезать фичи, не доступность).
-- Реализация: rate limiting, circuit breakers, health checks балансировщика.
+- Реализация на стороне перегруженного сервера: concurrency limit, лимит глубины очереди, отказ по времени в очереди
+  (CoDel). Rate limiting (квота клиента) и circuit breaker (защита вызывающего) — смежные, но другие механизмы.
 
 ## Поведение
 

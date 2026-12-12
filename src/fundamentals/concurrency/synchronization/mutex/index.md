@@ -10,5 +10,5 @@
 
 ## Подводные камни
 
-- По сути binary semaphore (locked/unlocked).
+- Два состояния (locked/unlocked), как у binary semaphore, но с владельцем.
 - Риск deadlock при неправильном порядке захвата нескольких mutex'ов (см. [concurrency/concepts/deadlocks](../../concepts/deadlocks/index.md)).

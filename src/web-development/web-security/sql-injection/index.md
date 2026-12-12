@@ -6,7 +6,8 @@
 ## Защита
 
 - Parameterized queries / prepared statements — самое надёжное: SQL и данные разделены.
-- ORM — автоматическое экранирование.
+- ORM — привязка параметров под капотом, но только пока нет raw-вставок: `whereRaw`/`DB::raw`/`orderByRaw` и имена
+  колонок или направление сортировки из запроса остаются уязвимыми.
 - Input validation — whitelist допустимых символов.
 - Least privilege для учёток БД — ограничить blast radius при пробое.
 

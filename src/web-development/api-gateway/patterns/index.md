@@ -6,7 +6,7 @@
 ## Паттерны
 
 - Aggregation — fan-out запросов к сервисам и склейка ответов.
-- Orchestration — координация вызовов по бизнес-логике.
+- Orchestration — координация цепочки вызовов сервисов ради одного запроса клиента; бизнес-правила остаются в сервисах.
 - Offloading — вынос на шлюз SSL termination, сжатия.
 - Caching proxy — кеширование ответов.
 - BFF (Backend for Frontend) — отдельные шлюзы под mobile/web/partner с оптимизированными payload.

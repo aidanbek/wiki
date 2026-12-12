@@ -17,5 +17,6 @@ request, сервер отвечает response.
 ## Версии протокола
 
 - HTTP/1.1 — persistent connections, chunked transfer.
-- HTTP/2 — multiplexing, server push, сжатие заголовков.
+- HTTP/2 — multiplexing, сжатие заголовков; server push на практике мёртв (в Chrome выключен с версии 106),
+  вместо него — `103 Early Hints` и preload.
 - HTTP/3 — поверх QUIC (UDP), быстрее установка соединения.

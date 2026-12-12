@@ -6,7 +6,8 @@
 ## EXPLAIN / EXPLAIN ANALYZE
 
 - `EXPLAIN` — оценочный план (cost, rows estimate).
-- `EXPLAIN ANALYZE` — реальное выполнение с фактическими временами и количеством строк (buffers, loops).
+- `EXPLAIN ANALYZE` — реальное выполнение с фактическими временами и количеством строк (loops; buffers — с опцией
+  `BUFFERS`, с PostgreSQL 18 выводятся по умолчанию).
 
 ## Ключевые операции
 
@@ -15,5 +16,6 @@
 
 ## На что смотреть
 
-- Большое расхождение estimate vs actual rows → устаревшая статистика (ANALYZE/autovacuum).
+- Большое расхождение estimate vs actual rows → устаревшая статистика (ANALYZE/autovacuum), коррелированные колонки
+  (`CREATE STATISTICS`), выражения/функции в условиях, малый `default_statistics_target`, перекос данных.
 - Неожиданный Seq Scan, дорогие сорты, спиллы на диск, высокие loops в Nested Loop (см. [query-analysis](../query-analysis/index.md)).

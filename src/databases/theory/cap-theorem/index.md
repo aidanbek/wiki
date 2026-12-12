@@ -24,7 +24,8 @@ Partition tolerance.
 
 - CP: ZooKeeper, etcd, HBase, Spanner, RDBMS с синхронной репликацией — при partition меньшая часть кластера отказывает в записи.
 - AP: Cassandra, DynamoDB, Riak, CouchDB, DNS — отвечают всегда, разошедшиеся реплики сходятся позже.
-- Многие БД настраиваемы per-request: Cassandra/Dynamo через кворум (`R + W > N`) двигают точку между C и A.
+- Многие БД настраиваемы per-request: Cassandra/Dynamo через кворум (`R + W > N`) двигают точку между C и A, но
+  линеаризуемости кворум сам по себе не даёт (sloppy quorum, last-write-wins).
 
 ## Частые заблуждения
 

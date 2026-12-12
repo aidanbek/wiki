@@ -7,7 +7,8 @@
 
 - Pipeline делится на stages (build → test → deploy); джобы внутри стадии идут параллельно.
 - Runners исполняют джобы — shared (от GitLab) или self-hosted.
-- Variables хранят секреты; условия (`rules`/`only`) запускают джобы по ветке, тегу или расписанию.
+- Variables хранят секреты; условия (`rules`; `only`/`except` — deprecated) запускают джобы по ветке, тегу или
+  расписанию.
 
 ## Возможности
 

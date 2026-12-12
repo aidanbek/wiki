@@ -16,5 +16,7 @@
 ## Реализации и режимы
 
 - PgBouncer (session/transaction/statement pooling), ProxySQL, HikariCP, пулы в фреймворках/ORM.
-- Подводные камни: prepared statements и сессионные настройки ломаются в transaction-pooling; слишком большой пул вредит
-  БД.
+- Подводные камни: сессионные настройки и SQL-уровневые `PREPARE`/`EXECUTE` ломаются в transaction-pooling; слишком
+  большой пул вредит БД.
+- Протокольные prepared statements в transaction/statement pooling PgBouncer поддерживает с 1.21
+  (`max_prepared_statements`; с 1.24 включено по умолчанию, 200), в более старых версиях они ломаются.

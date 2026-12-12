@@ -1,7 +1,8 @@
 # Consul
 
-Решение HashiCorp, объединяющее service discovery, health checking, KV-стор и service mesh в одном продукте (
-см. [service-discovery](../index.md)).
+Решение HashiCorp (с февраля 2025 — часть IBM), объединяющее service discovery, health checking, KV-стор и service mesh в
+одном продукте (см. [service-discovery](../index.md)). С версии 1.17 (решение августа 2023) лицензия — BSL 1.1, не open
+source.
 
 ## Архитектура
 

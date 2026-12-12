@@ -6,7 +6,8 @@
 ## Методологии
 
 - STRIDE — Spoofing, Tampering, Repudiation, Info Disclosure, DoS, Elevation of Privilege.
-- PASTA, DREAD — альтернативные фреймворки оценки.
+- PASTA — альтернативная методология; LINDDUN — для угроз приватности.
+- DREAD — шкала оценки риска, а не методология; Microsoft от неё отказалась из-за субъективности оценок.
 
 ## Процесс
 

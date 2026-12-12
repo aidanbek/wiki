@@ -15,5 +15,5 @@
 
 ## Реализация
 
-- Proxy-based: HAProxy, ProxySQL, PgBouncer/Pgpool, Vitess.
+- Proxy-based: HAProxy, ProxySQL, Pgpool-II, Vitess (PgBouncer — пулер соединений, read/write не разделяет).
 - DNS-based балансировка (грубее, кэширование DNS мешает быстрому failover) (см. [replication](../replication/index.md), [connection-pooling](../../performance/connection-pooling/index.md)).

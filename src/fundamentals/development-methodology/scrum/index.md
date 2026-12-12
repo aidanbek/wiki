@@ -4,15 +4,18 @@ Agile-фреймворк с фиксированными итерациями (�
 
 ## Роли
 
-- Product Owner (приоритеты и ценность), Scrum Master (процесс), Dev Team (самоорганизация).
+- Product Owner (приоритеты и ценность), Scrum Master (процесс), Developers (создают Increment); с Scrum Guide 2020 это
+  не роли, а accountabilities, вместо Development Team — Developers, команда self-managing, а не self-organizing.
 
 ## События
 
-- Sprint Planning, Daily Scrum, Sprint Review, Retrospective; спринт 1-4 недели.
+- Sprint (контейнер для остальных событий), Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective; спринт —
+  месяц или меньше.
 
 ## Артефакты
 
-- Product Backlog → Sprint Backlog → Increment; прозрачность через burn-down/доску.
+- Product Backlog → Sprint Backlog → Increment; с Scrum Guide 2020 у каждого своё обязательство (commitment): Product
+  Goal, Sprint Goal, Definition of Done. Burn-down/доска — необязательные практики прогноза, не элементы Scrum.
 
 ## Trade-offs
 

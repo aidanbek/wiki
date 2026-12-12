@@ -13,4 +13,5 @@
 
 - Dynamic typing — не требует генерации кода.
 - Use cases: data pipelines, event streams, долгосрочное хранение.
-- В сравнении с [Protobuf](../protobuf/index.md): гибче schema evolution, но крупнее payload.
+- В сравнении с [Protobuf](../protobuf/index.md): гибче schema evolution и обычно компактнее payload (в данных
+  нет тегов полей), но читателю обязательно нужна схема писателя.

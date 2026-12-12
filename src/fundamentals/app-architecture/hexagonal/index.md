@@ -6,9 +6,11 @@
 ## Идея
 
 - Core domain в центре, не зависит от UI, БД, фреймворков.
-- Ports описывают, что нужно ядру (`IRepository`, `IEmailService`); adapters реализуют под конкретную технологию (
-  `PostgresRepository`, `SendGridAdapter`).
-- Dependency Inversion: ядро определяет интерфейсы, инфраструктура их реализует.
+- Driving (primary) ports — API ядра, через который его вызывают внешние акторы; их adapters — HTTP-контроллер, CLI,
+  consumer очереди, тест.
+- Driven (secondary) ports описывают, что нужно ядру (`IRepository`, `IEmailService`); adapters реализуют под
+  конкретную технологию (`PostgresRepository`, `SendGridAdapter`).
+- Dependency Inversion: ядро определяет интерфейсы, инфраструктура реализует driven ports и вызывает driving ports.
 
 ## Плюсы
 

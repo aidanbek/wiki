@@ -44,3 +44,5 @@
 
 | Книга | Автор | Статус | Оценка |
 |-------|-------|--------|--------|
+| [Путеводитель по базам данных](putevoditel-po-bd/index.md) | Владимир Комаров | 🔁 на интервальном повторении | — |
+| [Staff Engineer: Leadership Beyond the Management Track](staff-engineer/index.md) | Will Larson | 📖 читаю | — |

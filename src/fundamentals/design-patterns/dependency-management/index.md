@@ -14,16 +14,17 @@
 ### IoC vs DI (принцип vs реализация)
 
 IoC - абстрактный принцип инверсии контроля над потоком выполнения и созданием объектов. DI - конкретная реализация IoC
-через инъекцию зависимостей в конструктор/свойства. IoC шире - включает DI, Service Locator, Template Method, Events,
-Callbacks. DI - специфичная техника IoC для управления зависимостями. Когда говорят "IoC контейнер", обычно имеют ввиду
+через инъекцию зависимостей в конструктор/свойства. IoC шире - включает DI, Template Method, Events, Callbacks
+(Service Locator относят к IoC не все: класс сам запрашивает зависимость). DI - специфичная техника IoC для управления зависимостями. Когда говорят "IoC контейнер", обычно имеют ввиду
 DI контейнер - терминологическая путаница.
 
 ### DI vs Service Locator (оба решают одну проблему)
 
 DI: зависимости передаются извне, явно видны в сигнатуре, пассивный класс получает всё нужное. Service Locator: класс
 активно запрашивает зависимости у глобального реестра, скрытые зависимости. DI предпочтительнее - явность, testability (
-передал mock), нет скрытых связей. Service Locator - простота внедрения в legacy, работа в static контекстах. Fowler: "
-Service Locator не так плох, но DI чище". Критика SL: скрытые зависимости, runtime ошибки вместо compile-time.
+передал mock), нет скрытых связей. Service Locator - простота внедрения в legacy, работа в static контекстах. Fowler в «Inversion of Control Containers and the Dependency Injection pattern» считает главным отделение
+конфигурации от использования, а не выбор между ними: для классов одного приложения он отдаёт небольшое
+предпочтение Service Locator, для классов, используемых в нескольких приложениях, — DI. Критика SL: скрытые зависимости, runtime ошибки вместо compile-time.
 
 ### Service Container vs DI (инфраструктура vs паттерн)
 
@@ -51,7 +52,7 @@ parameterless constructor. Предпочитай constructor - fail-fast, immut
 
 Manual DI (Poor Man's): new UserService(new Repository(new DbContext(connectionString))) в main/composition root.
 Контейнер: container.Resolve<UserService>() автоматически создаёт граф. Manual простой для маленьких проектов, explicit
-control. Контейнер критичен при >20 классах, сложных графах, lifecycle management. Manual compile-time safety, контейнер
+control. Контейнер оправдан при больших и сложных графах, lifecycle management. Manual compile-time safety, контейнер
 runtime resolution (можно ошибиться в регистрации). Начинай с manual, переходи на контейнер при росте.
 
 ### Anti-pattern: Service Locator Problems
@@ -77,7 +78,7 @@ transient вместо singleton), проблемы concurrency. Контейн�
 
 ### Когда что применять
 
-Manual DI - маленькие проекты (<10 классов), консольные утилиты, максимальный контроль. DI Container - любое production
-приложение, web apps, сложные графы зависимостей. Service Locator - legacy код, static contexts, миграция с Service
+Manual DI - небольшие графы зависимостей, консольные утилиты, максимальный контроль; в Go ручной wiring в main (или
+кодогенерация wire) - норма и для production. DI Container - web apps на фреймворках, сложные графы зависимостей. Service Locator - legacy код, static contexts, миграция с Service
 Locator на DI (постепенно). Всегда начинай с DI паттерна (constructor injection), добавляй контейнер при необходимости,
 избегай Service Locator кроме forced scenarios.

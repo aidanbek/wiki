@@ -6,7 +6,8 @@
 ## Защита
 
 - CSRF-токены — непредсказуемое значение в форме/заголовке, проверяется на сервере.
-- SameSite cookie attribute (Strict/Lax) — не отправлять cookie на кросс-сайтовые запросы.
+- SameSite cookie attribute — `Strict` не отправляет cookie на кросс-сайтовые запросы, `Lax` отправляет при top-level
+  GET-навигации. Считается по site, а не origin (поддомены — same-site), поэтому токен не заменяет.
 - Double-submit cookie pattern.
 
 ## Правила

@@ -7,7 +7,8 @@
 
 - Cypher — декларативный язык pattern matching по графу.
 - ACID-совместимость; визуализация графа из коробки (Neo4j Browser/Bloom).
-- Кластеризация (causal cluster) для HA и масштабирования чтений.
+- Кластеризация для HA и масштабирования чтений: с Neo4j 5 — primary/secondary копии баз вместо causal cluster
+  (core/read replica); только в Enterprise Edition.
 
 ## Когда использовать
 

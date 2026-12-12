@@ -21,4 +21,5 @@
 
 - Небольшой или средний объём трейсов, важна простота развёртывания.
 - При больших масштабах и более богатом анализе чаще берут [jaeger](../jaeger/index.md).
-- Инструментировать код стоит через [opentelmetry](../opentelmetry/index.md), который умеет экспортировать в Zipkin.
+- Инструментировать код стоит через [opentelmetry](../opentelmetry/index.md) и слать OTLP: в Zipkin с включённым приёмом
+  OTLP (модуль zipkin-otel) или через Collector. Zipkin-экспортёры в SDK deprecated спецификацией OTel с декабря 2025.

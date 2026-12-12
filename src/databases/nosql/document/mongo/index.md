@@ -6,7 +6,7 @@
 
 - Гибкая схема, индексы (в т.ч. составные, текстовые, geo), aggregation pipeline для трансформаций.
 - Replica sets для HA и автоматического failover; sharding для горизонтального масштаба.
-- Multi-document транзакции с версии 4.0 (ACID в рамках replica set / sharded).
+- Multi-document ACID-транзакции: с версии 4.0 в рамках replica set, с 4.2 — в шардированном кластере.
 
 ## Когда использовать
 

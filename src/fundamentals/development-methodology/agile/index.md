@@ -15,5 +15,6 @@
 
 ## Контекст
 
-- Umbrella-термин для Scrum, Kanban, XP и др. (см. [scrum](../scrum/index.md), [kanban](../kanban/index.md)).
+- Манифест обобщил уже существовавшие «лёгкие» методы (Scrum, XP и др.); Kanban пришёл из Lean и реализацией Agile не
+  является, хотя часто применяется в agile-командах (см. [scrum](../scrum/index.md), [kanban](../kanban/index.md)).
 - Риск «карго-культа»: соблюдение ритуалов без изменения культуры.

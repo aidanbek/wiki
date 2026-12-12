@@ -11,7 +11,7 @@
 
 ## Разделы
 
-- [Task-Queues](task-queues/index.md) — очереди задач и воркеры (Celery, Sidekiq, Bull).
+- [Task-Queues](task-queues/index.md) — очереди задач и воркеры (Celery, Sidekiq, BullMQ).
 - [Background-Jobs](background-jobs/index.md) — долгие задачи вне запроса и хранение их результатов.
 - [Schedulers](schedulers/index.md) — запуск задач по расписанию (cron, systemd timers, Airflow).
 - [Patterns](patterns/index.md) — паттерны надёжности: idempotency, retry, dead-letter queue.

@@ -12,8 +12,9 @@ Standard PHP Library — встроенный набор структур дан
 
 ## Интерфейсы и итераторы
 
-- `Iterator`, `IteratorAggregate` — кастомная итерация в `foreach`.
-- `ArrayAccess`, `Countable` — доступ как к массиву и поддержка `count()`.
+- `OuterIterator`, `RecursiveIterator`, `SeekableIterator` и классы-итераторы (`ArrayIterator`, `LimitIterator`) —
+  надстройка над интерфейсами ядра `Iterator` и `IteratorAggregate`.
+- `Iterator`, `IteratorAggregate`, `ArrayAccess`, `Countable` — предопределённые интерфейсы ядра, в SPL не входят.
 - `SplObserver`/`SplSubject` — встроенная заготовка паттерна Observer.
 
 ## Когда использовать

@@ -14,5 +14,6 @@
 
 ## Trade-offs
 
-- Decoupling sender/receiver, легко добавлять новые команды; основа CQRS и async-операций.
-- Много мелких классов-команд (см. [fundamentals/design-patterns/architectural/cqrs](../../../architectural/cqrs/index.md)).
+- Decoupling sender/receiver, легко добавлять новые команды; основа очередей задач и async-операций.
+- Много мелких классов-команд. Команда в [CQRS](../../../architectural/cqrs/index.md) — другое: сообщение/DTO с
+  намерением, которое исполняет отдельный handler.

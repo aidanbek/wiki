@@ -12,7 +12,7 @@
 
 ## Когда использовать / подводные камни
 
-- Инструменты: Celery (Python), Sidekiq (Ruby), Bull (Node), брокеры Redis/RabbitMQ.
+- Инструменты: Celery (Python), Sidekiq (Ruby), BullMQ (Node; Bull — в maintenance mode), брокеры Redis/RabbitMQ.
 - Мониторить длину очереди, время обработки и долю ошибок — это индикаторы здоровья системы.
 - Задачи должны быть идемпотентны: при at-least-once доставке возможны повторы.
 - Растущая очередь = воркеры не успевают; нужен autoscaling или backpressure.

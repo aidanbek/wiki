@@ -11,7 +11,9 @@
 
 ## Что умеет
 
-- Равенство, диапазоны (`>`, `<`, BETWEEN), префиксный LIKE 'abc%', ORDER BY, MIN/MAX.
+- Равенство, диапазоны (`>`, `<`, BETWEEN), ORDER BY, MIN/MAX.
+- Префиксный LIKE 'abc%'; в PostgreSQL — только при collation `C` или индексе с классом операторов
+  `text_pattern_ops`/`varchar_pattern_ops`.
 - Работает для leftmost-prefix составного индекса.
 
 ## Когда не идеален

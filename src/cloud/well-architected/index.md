@@ -5,6 +5,8 @@
 
 ## Столпы (pillars)
 
+Ниже — шесть столпов AWS Well-Architected Framework; у Azure и Google Cloud свои, похожие наборы.
+
 - **Operational Excellence** — наблюдаемость, автоматизация, runbooks (см.
   [operational-excellence](../../operational-excellence/index.md)).
 - **Security** — least privilege, шифрование, защита по слоям (см. [security](../../security/index.md)).

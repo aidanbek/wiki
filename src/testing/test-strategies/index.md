@@ -12,8 +12,9 @@
 
 - Shift-left — тестировать раньше в цикле разработки, ловить дешевле.
 - Risk-based testing — приоритет на высокорисковые области.
-- Test quadrants (Agile): automated (unit, integration) vs manual (exploratory, usability), technology- vs
-  business-facing.
+- Test quadrants (Agile): две оси — technology- vs business-facing и supporting the team vs critiquing the product
+  (unit/integration — technology-facing в поддержку команды, exploratory/usability — business-facing с критикой
+  продукта).
 - Continuous Testing встроено в CI/CD.
 
 ## Метрики

@@ -7,7 +7,8 @@ service mesh на сетевом уровне, а API mesh расширяет и
 
 - Federated governance — управление без единой точки.
 - Schema stitching (GraphQL), policy enforcement на edge.
-- Примеры: Apollo Federation, Apigee API Hub.
+- Примеры: Apigee API Hub. Apollo Federation близка по идее (команды владеют подграфами), но у неё есть центральный
+  router.
 
 ## Плюсы и сложности
 

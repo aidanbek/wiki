@@ -5,8 +5,10 @@ Open-source бэкенд для distributed tracing, изначально соз
 
 ## Архитектура
 
-- **Agent/Collector** — принимают span'ы от приложений (нативно и через OpenTelemetry).
-- **Storage** — бэкенд хранения: Cassandra, Elasticsearch, OpenSearch или память для разработки.
+- **Collector** — принимает span'ы от приложений по OTLP. С v2 (ноябрь 2024) Jaeger — один бинарник на базе
+  OpenTelemetry Collector; отдельный agent из v1 deprecated, сам Jaeger v1 — EOL с 31.12.2025.
+- **Storage** — бэкенд хранения: Cassandra, Elasticsearch, OpenSearch; локально — Badger или память; ClickHouse —
+  экспериментальный (на v2.23); свои бэкенды подключаются через Remote Storage API (gRPC).
 - **Query + UI** — поиск трейсов по сервису, операции, тегам и времени.
 - Поддерживает adaptive sampling, чтобы балансировать полноту данных и нагрузку.
 

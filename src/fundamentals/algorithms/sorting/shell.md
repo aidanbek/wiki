@@ -5,7 +5,7 @@
 
 ## Сложность
 
-- Зависит от gap-последовательности: Worst O(n²) для простых, O(n^1.5) для Knuth `(3^k−1)/2`, O(n log² n) для Sedgewick.
+- Зависит от gap-последовательности: Worst O(n²) для простых, O(n^1.5) для Knuth `(3^k−1)/2`, O(n^(4/3)) для Sedgewick.
 - In-place, unstable, adaptive.
 
 ## Как работает

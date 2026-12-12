@@ -7,7 +7,7 @@
 
 - Key-Value — доступ по ключу, максимум скорости (Redis, Memcached, DynamoDB).
 - Document — JSON/BSON-документы, гибкая схема (MongoDB, CouchDB).
-- Column-Family — wide-column, огромный write-объём (Cassandra, ClickHouse).
+- Column-Family — wide-column, огромный write-объём (Cassandra, HBase).
 - Graph — узлы и связи, обход отношений (Neo4j).
 - Search — полнотекстовый поиск на inverted index (Elasticsearch, Solr, Sphinx).
 
