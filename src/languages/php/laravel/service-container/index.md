@@ -216,6 +216,73 @@ final class Rates extends Facade
 Real-time facades (`use Facades\App\Contracts\Publisher;`) превращают в фасад любой класс без объявления.
 Скрытая зависимость при этом ещё менее заметна; в коде, который проверяется статическим анализом, их избегают.
 
+## PSR-11
+
+PSR-11 — стандарт PHP-FIG на минимальный интерфейс контейнера для чтения (пакет `psr/container`). Как сервисы
+регистрируются, стандарт не описывает — только как их достать:
+
+```php
+namespace Psr\Container;
+
+interface ContainerInterface
+{
+    public function get(string $id);
+
+    public function has(string $id): bool;
+}
+```
+
+- `get()` возвращает запись по строковому идентификатору; для неизвестного идентификатора бросает
+  `NotFoundExceptionInterface`, при любой другой ошибке сборки — `ContainerExceptionInterface` (первый интерфейс
+  наследует второй).
+- `has()` отвечает, известен ли идентификатор. `true` не гарантирует, что `get()` отработает, — только что он не
+  бросит «не найдено».
+- Типы аргументов появились в `psr/container` 1.1, возвращаемый тип `has()` — в 2.0.
+
+Контейнер Laravel реализует этот интерфейс: `Illuminate\Contracts\Container\Container` наследует
+`Psr\Container\ContainerInterface`, а `Psr\Container\ContainerInterface` в подсказке типа разрешается в сам
+контейнер приложения.
+
+```php
+use Psr\Container\ContainerInterface;
+
+final class HandlerLocator
+{
+    /**
+     * @param array<class-string, class-string> $handlers
+     */
+    public function __construct(
+        private readonly ContainerInterface $container,
+        private readonly array $handlers,
+    ) {
+    }
+
+    public function handlerFor(object $command): object
+    {
+        return $this->container->get($this->handlers[$command::class]);
+    }
+}
+```
+
+Особенности реализации Laravel, о которые спотыкаются:
+
+- `has($id)` — это `bound($id)`: для класса без явной привязки он вернёт `false`, хотя `get()` и `make()` соберут
+  такой класс автосвязыванием. Библиотека, которая перед `get()` проверяет `has()`, с Laravel не увидит
+  автосвязываемые классы — их приходится привязывать явно.
+- `get()` не принимает параметры: аналог `makeWith()` в стандарте отсутствует.
+- Исключения: если идентификатор не привязан и собрать его не удалось, `get()` заворачивает любую ошибку сборки в
+  `Illuminate\Container\EntryNotFoundException` (реализует `NotFoundExceptionInterface`); если привязан —
+  пробрасывает исходное исключение, обычно `BindingResolutionException` (реализует
+  `ContainerExceptionInterface`). «Не найдено» от Laravel поэтому может означать «найдено, но не собралось».
+
+Зачем это нужно прикладному разработчику. Стандарт сам предупреждает: объект не должен получать контейнер, чтобы
+доставать из него свои зависимости, — это Service Locator, и зависимости перестают быть видны в конструкторе
+(см. раздел про фасады выше). `ContainerInterface` в конструкторе оправдан в инфраструктурном коде, который по
+своей сути выбирает сервис во время выполнения: шина команд, реестр обработчиков, фабрика стратегий, как в
+примере. Его выгода перед `Illuminate\Contracts\Container\Container` — такой класс не зависит от Laravel и
+переносится в пакет, работающий с Symfony DI или PHP-DI. Узкая альтернатива для одного отложенного сервиса —
+замыкание-фабрика или контекстная привязка, а не весь контейнер.
+
 ## Диагностика
 
 | Симптом | Причина |
@@ -239,3 +306,4 @@ Real-time facades (`use Facades\App\Contracts\Publisher;`) превращают 
 - [Laravel 13.x: Service Providers](https://laravel.com/docs/13.x/providers)
 - [Laravel 13.x: Facades](https://laravel.com/docs/13.x/facades)
 - [Laravel 13.x: Octane](https://laravel.com/docs/13.x/octane) — раздел Dependency Injection and Octane.
+- [PSR-11: Container interface](https://www.php-fig.org/psr/psr-11/)

@@ -18,4 +18,6 @@
 
 - Monitoring/observability, IoT, телеметрия, финансы.
 - Менее удобны для произвольных JOIN/реляционных связей (примеры: [InfluxDB](influxdb/index.md),
-  [TimescaleDB](timescaledb/index.md), Prometheus).
+  [TimescaleDB](timescaledb/index.md),
+  [Prometheus](../../infrastructure/observability/metrics/prometheus/index.md) — его TSDB, retention и remote write
+  разобраны там же).

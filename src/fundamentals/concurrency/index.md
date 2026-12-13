@@ -128,6 +128,16 @@ Thread pool для async task execution, bound parallelism. Producer-consumer д
 shared mutable state когда возможно (immutability, message passing). Start simple (mutex), optimize если proven
 bottleneck (RWLock, atomic, lock-free).
 
+## Конкурентность на уровне данных
+
+- [Блокировки PostgreSQL](../../databases/relational/postgres/locks/index.md) — `FOR UPDATE`, `SKIP LOCKED`, advisory
+  locks, deadlock (`deadlock_timeout`, 40P01) и оптимистичная блокировка колонкой версии.
+- [Уровни изоляции](../../databases/theory/isolation-level/index.md) — потерянное обновление и другие аномалии.
+- [Idempotent Consumer](../../distributed-systems/distributed-transactions/idempotent-consumer/index.md) — повторная
+  доставка сообщений как конкурентность между обработчиками очереди.
+- [Tactical DDD на практике](../app-architecture/ddd/tactical-in-practice/index.md) — версия агрегата и реакция на
+  конфликт на уровне application service.
+
 ## Links
 
 - https://habr.com/ru/articles/957954/

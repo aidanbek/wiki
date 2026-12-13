@@ -23,3 +23,13 @@
 - Транзитивные зависимости — главная слепая зона; глубина дерева важнее прямых зависимостей.
 - SBOM без процесса реагирования бесполезен — нужна автоматическая сверка с базами CVE и алерты.
 - Минимальные базовые образы (distroless) сокращают поверхность и шум сканеров.
+
+## См. также
+
+- [Сборка образов в GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/runners-and-image-builds/index.md#Базовые-образы-digest-и-dependency-proxy)
+  — pin базовых образов по digest, Dependency Proxy, `npm ci` и установка строго по lock-файлу.
+- [Composer](../../languages/php/composer/index.md) — `composer audit`, блок `policy`, cooldown, dependency
+  confusion.
+- [Пайплайн Laravel-сервиса](../../tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline/index.md#Уязвимости-пороги-исключения-образы)
+  — пороги блокировки, исключения со сроком, сканирование образов.
+- [Окружения и деплой](../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md) — деплой по digest.

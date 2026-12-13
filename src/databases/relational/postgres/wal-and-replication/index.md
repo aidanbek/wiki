@@ -94,6 +94,36 @@ flush_lag        | 00:00:00.000063
 replay_lag       | 00:00:00.000063
 ```
 
+### Каскадные реплики
+
+Реплика может сама раздавать WAL другим репликам: primary → реплика A → реплики B и C. Так снижают число
+подключений walsender к primary и трафик между площадками (через канал идёт один поток, а не по потоку на
+каждую реплику удалённого дата-центра). На промежуточной реплике должны быть включены `hot_standby` и
+`max_wal_senders` (оба включены по умолчанию) и разрешена репликация в `pg_hba.conf`; нижестоящая реплика
+указывает её в `primary_conninfo`:
+
+```bash
+psql -h replica-a -c "SELECT pg_create_physical_replication_slot('standby_b')"
+pg_basebackup -h replica-a -U replicator -D /var/lib/postgresql/data -R -X stream -S standby_b -c fast
+```
+
+- Каскадная репликация всегда асинхронная: `synchronous_standby_names` действует только на реплики, подключённые
+  напрямую к primary. Нижний уровень нельзя сделать синхронным.
+- Отставание складывается по цепочке. `pg_stat_replication` на primary показывает только прямые реплики;
+  нижестоящие видны в `pg_stat_replication` промежуточной. Сквозной lag измеряют на самой реплике
+  (`now() - pg_last_xact_replay_timestamp()`), а не на primary.
+- Промежуточная реплика передаёт дальше и WAL, полученный по потоку, и восстановленный из архива, поэтому обрыв
+  её соединения с primary не останавливает нижестоящие, пока есть архив.
+- `hot_standby_feedback` пробрасывается вверх по всей цепочке: долгий запрос на реплике третьего уровня держит
+  горизонт xmin на primary (см. [mvcc](../mvcc/index.md)).
+- Отказ промежуточной реплики отрезает всё, что под ней: нижестоящие нужно переключить на другой источник
+  (изменить `primary_conninfo` и выполнить reload). При повышении вышестоящей реплики до primary нижестоящие
+  продолжают получать поток с неё, если `recovery_target_timeline = 'latest'` (значение по умолчанию).
+- Слоты на промежуточной реплике создаются на ней самой и с primary не связаны.
+
+В Patroni цепочку задаёт тег узла `replicatefrom: <имя узла>`; каскадные узлы обычно помечают `nofailover: true`,
+чтобы кандидатом в primary не стала отстающая реплика.
+
 ## Lag: как измерять
 
 Отставание складывается из четырёх позиций: записано на primary → отправлено (`sent_lsn`) → записано на диск
@@ -187,6 +217,68 @@ SELECT subname, received_lsn, latest_end_lsn, latest_end_time FROM pg_stat_subsc
 - Ошибка применения (например, конфликт уникальности на приёмнике) останавливает подписку, а слот на источнике
   продолжает копить WAL. Счётчики ошибок — в `pg_stat_subscription_stats`.
 
+### Логическое декодирование для CDC: pgoutput, heartbeat, снапшоты
+
+Содержимое WAL в поток изменений строк превращает output plugin слота. `pgoutput` — встроенный плагин, которым
+пользуется сама логическая репликация (PostgreSQL 10+): ставить ничего не нужно, набор таблиц и операций задаёт
+publication. Альтернативы — внешние расширения (`decoderbufs` от Debezium, `wal2json`), которые нужно
+устанавливать на сервер; в управляемых БД их часто нет. У Debezium 3.7 значение `plugin.name` по умолчанию —
+`decoderbufs`, поэтому `pgoutput` указывают явно:
+
+```properties
+plugin.name=pgoutput
+slot.name=debezium_catalog
+publication.name=dbz_catalog
+publication.autocreate.mode=filtered
+table.include.list=public.outbox,public.debezium_heartbeat
+heartbeat.interval.ms=10000
+heartbeat.action.query=INSERT INTO public.debezium_heartbeat (id, ts) VALUES (1, now()) ON CONFLICT (id) DO UPDATE SET ts = excluded.ts
+signal.data.collection=public.debezium_signal
+slot.failover=true
+```
+
+- `publication.autocreate.mode`: `all_tables` (по умолчанию) создаёт publication `FOR ALL TABLES` — для этого
+  нужны права суперпользователя, а в поток попадают все таблицы; `filtered` — только таблицы из фильтров
+  коннектора; `disabled` — publication создаёт администратор заранее, коннектору хватает `REPLICATION` и
+  `SELECT`; `no_tables` — пустая publication, когда нужны только сообщения `pg_logical_emit_message`.
+- Посмотреть поток без коннектора: `SELECT * FROM pg_logical_slot_peek_binary_changes('slot', NULL, NULL,
+  'proto_version', '1', 'publication_names', 'dbz_catalog')` — `pgoutput` отдаёт двоичный протокол, читаемого
+  текста, как у `test_decoding`, не будет.
+
+**Heartbeat для малонагруженной базы.** Слот продвигает `restart_lsn`, только когда потребитель подтверждает
+полученные изменения. WAL общий на весь кластер, а слот привязан к одной базе: если в отслеживаемых таблицах
+тихо, а соседняя база или неотслеживаемые таблицы активно пишут, потребителю нечего подтверждать, слот стоит на
+месте и удерживает весь чужой WAL — `retained_wal` растёт при живом и подключённом коннекторе.
+`heartbeat.interval.ms` (по умолчанию 0 — выключено) заставляет коннектор периодически подтверждать позицию, а
+`heartbeat.action.query` — писать в служебную таблицу, чтобы в потоке гарантированно появлялось изменение из
+своей базы. Таблица heartbeat должна входить в publication, иначе запись до коннектора не дойдёт.
+
+```sql
+CREATE TABLE debezium_heartbeat (id int PRIMARY KEY, ts timestamptz NOT NULL);
+```
+
+**Снапшоты.** При первом запуске (`snapshot.mode=initial`, по умолчанию) коннектор читает все таблицы целиком в
+одной транзакции и только потом переходит к потоку. На большой таблице это часы: транзакция держит горизонт
+xmin, слот копит WAL, а прерванный снапшот начинается заново. Инкрементальный снапшот решает обе проблемы:
+таблица читается кусками по первичному ключу (`incremental.snapshot.chunk.size`, 1024 строки), параллельно с
+чтением WAL, с продолжением после рестарта; пересечения куска с потоковыми событиями коннектор устраняет сам.
+Его запускают сигналом — строкой в таблице, названной в `signal.data.collection`:
+
+```sql
+CREATE TABLE debezium_signal (id varchar(42) PRIMARY KEY, type varchar(32) NOT NULL, data varchar(2048));
+
+INSERT INTO debezium_signal (id, type, data)
+VALUES ('reindex-2026-12-13', 'execute-snapshot',
+        '{"data-collections": ["public.products"], "type": "incremental"}');
+```
+
+Так же перечитывают одну таблицу после добавления её в фильтр или после потери событий — без остановки потока и
+пересоздания слота. Таблица сигналов должна входить в publication. При `read.only=true` (PostgreSQL 13+)
+коннектор обходится без записи в неё и принимает сигналы по другим каналам, например из топика Kafka.
+
+Чтение потока со стороны приложения, включая сообщения `pg_logical_emit_message`, — в
+[outbox](../../../../distributed-systems/distributed-transactions/outbox/index.md).
+
 ## Слоты и переполнение диска
 
 Replication slot гарантирует, что primary не удалит WAL, который потребитель ещё не получил. Обратная сторона:
@@ -245,7 +337,8 @@ Patroni — самый распространённый такой инстру�
   мажорной версией нужно проверять до обновления.
 
 Резервные копии репликация не заменяет: ошибочный `DELETE` реплицируется так же быстро, как правильный. Нужны
-базовые копии и архив WAL для восстановления на момент времени (PITR).
+базовые копии и архив WAL для восстановления на момент времени (PITR) — см.
+[резервное копирование PostgreSQL](../../../../infrastructure/backup-recovery/postgresql/index.md).
 
 ## Источники
 
@@ -256,4 +349,7 @@ Patroni — самый распространённый такой инстру�
 - [Failover](https://www.postgresql.org/docs/current/warm-standby-failover.html)
 - [pg_replication_slots](https://www.postgresql.org/docs/current/view-pg-replication-slots.html)
 - [Logical Replication: Restrictions](https://www.postgresql.org/docs/current/logical-replication-restrictions.html)
+- [Logical Decoding Output Plugins](https://www.postgresql.org/docs/current/logicaldecoding-output-plugin.html)
+- [Debezium connector for PostgreSQL — Debezium 3.7](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)
+- [Patroni: Tags](https://patroni.readthedocs.io/en/latest/yaml_configuration.html#tags)
 - [Patroni: Replication modes](https://patroni.readthedocs.io/en/latest/replication_modes.html)

@@ -172,6 +172,102 @@ ORDER BY xmin_age DESC;
 не задеть миграции и аналитику. На стороне приложения правило одно: не держать транзакцию открытой, пока идёт
 HTTP-вызов, ожидание очереди или пользовательский ввод.
 
+### Savepoint и вложенные транзакции
+
+`SAVEPOINT` открывает подтранзакцию (subtransaction); то же делает блок `EXCEPTION` в PL/pgSQL. При первой
+записи подтранзакция получает собственный transaction ID (subxid), связь с родителем пишется в `pg_subtrans`.
+В разделяемой памяти на каждый backend кэшируется до 64 открытых subxid; дальше проверка видимости строк идёт
+через чтение `pg_subtrans`, и накладные расходы заметно растут. Каждый subxid расходует общий 32-битный счётчик
+transaction ID, как обычная транзакция.
+
+В Laravel вложенный `DB::transaction()` — это savepoint: внешний вызов выполняет `BEGIN`, вложенные —
+`SAVEPOINT trans2`, `SAVEPOINT trans3`; исключение во вложенном замыкании даёт `ROLLBACK TO SAVEPOINT`, внешняя
+транзакция продолжается. Что из этого следует:
+
+- После любой ошибки оператора транзакция PostgreSQL переходит в состояние aborted, и все следующие запросы
+  получают `25P02 current transaction is aborted` до `ROLLBACK`. Поймать `QueryException` (например,
+  нарушение уникальности) и продолжить работу можно только если запрос был обёрнут во вложенный
+  `DB::transaction()` — откат до savepoint возвращает транзакцию в рабочее состояние. Дешевле не доводить до
+  ошибки: `INSERT ... ON CONFLICT DO NOTHING`.
+- Savepoint на каждую строку в цикле из тысяч записей выводит транзакцию за предел в 64 subxid; пакет строк
+  оборачивают одним savepoint либо обходятся без него.
+- Повтор при deadlock (`attempts`) работает только на внешнем уровне: откат до savepoint не снимает блокировки,
+  взятые до него, а после `40P01` и `40001` повторять нужно всю транзакцию.
+- Колбэки `DB::afterCommit()` и события с `ShouldDispatchAfterCommit` срабатывают после `COMMIT` внешней
+  транзакции, а не после выхода из вложенной.
+- DDL в PostgreSQL транзакционный: `CREATE TABLE`, `ALTER TABLE` откатываются вместе с транзакцией (исключения —
+  `CREATE INDEX CONCURRENTLY`, `VACUUM`, `CREATE DATABASE`). В MySQL DDL делает неявный `COMMIT`, после которого
+  счётчик уровней транзакции в Laravel расходится с реальным состоянием соединения.
+
+## TOAST и JSONB
+
+Версия строки обязана поместиться в одну страницу 8 kB, поэтому длинные значения (`text`, `bytea`, `jsonb`,
+массивы) PostgreSQL хранит отдельно — механизм TOAST. Он включается, когда строка шире порога
+`TOAST_TUPLE_THRESHOLD` (около 2 kB): значения сначала сжимаются, затем выносятся в отдельную TOAST-таблицу
+кусками примерно по 2000 байт, пока строка не станет короче `toast_tuple_target` (те же 2 kB, меняется на
+таблицу: `ALTER TABLE t SET (toast_tuple_target = 4096)`). В основной строке остаётся указатель на 18 байт.
+Предел одного значения — 1 GB.
+
+| Стратегия (`SET STORAGE`) | Сжатие | Вынос из строки | Где встречается |
+|---|---|---|---|
+| `PLAIN` | нет | нет | типы фиксированной длины (`int`, `timestamptz`) |
+| `EXTENDED` | да | да | по умолчанию у `text`, `bytea`, `jsonb` |
+| `EXTERNAL` | нет | да | быстрый `substr` по длинному `text`/`bytea` ценой места |
+| `MAIN` | да | только в крайнем случае | `numeric` |
+
+Метод сжатия задаёт `default_toast_compression` или опция колонки `COMPRESSION`: `pglz` либо `lz4` (появился в
+PostgreSQL 14, сервер должен быть собран с `--with-lz4`). До PostgreSQL 18 включительно значение по умолчанию —
+`pglz`, с версии 19 — `lz4`. Смена метода действует только на новые значения, старые остаются как записаны.
+
+```sql
+ALTER TABLE products ALTER COLUMN attributes SET COMPRESSION lz4;
+
+SELECT c.relname, t.relname AS toast_table,
+       pg_size_pretty(pg_relation_size(c.oid)) AS heap_size,
+       pg_size_pretty(pg_total_relation_size(t.oid)) AS toast_size
+FROM pg_class c
+JOIN pg_class t ON t.oid = c.reltoastrelid
+WHERE c.relname = 'products';
+
+SELECT id, pg_column_size(attributes) AS stored_bytes, pg_column_compression(attributes) AS method
+FROM products
+ORDER BY stored_bytes DESC
+LIMIT 5;
+```
+
+Связь с MVCC:
+
+- `UPDATE`, не меняющий вынесенное значение, копирует в новую версию строки только указатель: TOAST-данные не
+  переписываются. Поэтому частое обновление статуса у строки с большим `jsonb` стоит дёшево, пока сам документ
+  не тронут.
+- Любое изменение вынесенного значения записывает его целиком заново: все куски, их индекс и WAL. Частичного
+  обновления нет — `jsonb_set(doc, '{a,b}', '1')` и `doc['a']['b'] = '1'` читают весь документ, распаковывают,
+  меняют и пишут новую копию. Старые куски становятся мёртвыми строками TOAST-таблицы.
+- TOAST-таблица — обычная таблица со своим bloat и своим возрастом transaction ID; autovacuum обрабатывает её
+  отдельно, параметры задаются с префиксом `toast.` (`ALTER TABLE t SET (toast.autovacuum_vacuum_scale_factor = 0.02)`).
+- Чтение вынесенного значения — дополнительные обращения к индексу и страницам TOAST-таблицы и распаковка.
+  `SELECT *` по таблице с большими документами платит за это на каждой строке; запрос без этой колонки в TOAST
+  не идёт вообще.
+- Значения между «не сжимается» и 2 kB остаются в строке. Таблица с документами по 1–1,5 kB получает широкие
+  строки, по несколько на страницу, и каждое обновление копирует документ вместе со строкой.
+
+`jsonb` хранит разобранное двоичное представление: ключи объекта отсортированы и без дублей (при повторе
+остаётся последнее значение), пробелы и исходный порядок ключей не сохраняются, числа хранятся как `numeric`.
+`json` хранит исходный текст и разбирает его при каждом обращении; он нужен только там, где важен точный вид
+входа. Имена ключей повторяются в каждом документе — статистики и словаря ключей на колонку нет, поэтому
+планировщик плохо оценивает условия по содержимому (помогает индекс или `CREATE STATISTICS` по выражению).
+
+Практические правила для `jsonb`:
+
+- Поля, по которым фильтруют, сортируют, соединяют или которые часто меняют, — в обычные колонки. В `jsonb`
+  остаются редко меняющиеся атрибуты с плавающим составом (характеристики товара, payload события).
+- Документ должен быть атомарной единицей изменения: обновление берёт блокировку всей строки, а счётчик внутри
+  большого документа превращает каждый инкремент в перезапись документа.
+- Часто обновляемые поля строки с большим документом не страдают, пока документ вынесен в TOAST; страдают при
+  документах до 2 kB. В этом случае документ выносят в отдельную таблицу 1:1.
+- Индексы по содержимому — в [index-types](../index-types/index.md) (GIN `jsonb_ops` и `jsonb_path_ops`,
+  B-tree по выражению `(attributes->>'brand')`).
+
 ## Что из этого следует на практике
 
 - Частый `UPDATE` широкой строки дорог: каждая версия — полная копия строки. Часто меняющиеся счётчики и статусы
@@ -187,6 +283,12 @@ HTTP-вызов, ожидание очереди или пользователь
 - [Concurrency Control: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
 - [System Columns](https://www.postgresql.org/docs/current/ddl-system-columns.html)
 - [Heap-Only Tuples (HOT)](https://www.postgresql.org/docs/current/storage-hot.html)
+- [TOAST](https://www.postgresql.org/docs/current/storage-toast.html)
+- [JSON Types](https://www.postgresql.org/docs/current/datatype-json.html)
+- [Client Connection Defaults: default_toast_compression](https://www.postgresql.org/docs/current/runtime-config-client.html)
+- [PostgreSQL 19 Release Notes](https://www.postgresql.org/docs/current/release-19.html)
+- [Subtransactions](https://www.postgresql.org/docs/current/subxacts.html)
+- [Database Transactions — Laravel 13](https://laravel.com/docs/13.x/database#database-transactions)
 - [pageinspect](https://www.postgresql.org/docs/current/pageinspect.html)
 - [System Information Functions: Transaction ID and Snapshot](https://www.postgresql.org/docs/current/functions-info.html)
 - [The Cumulative Statistics System](https://www.postgresql.org/docs/current/monitoring-stats.html)

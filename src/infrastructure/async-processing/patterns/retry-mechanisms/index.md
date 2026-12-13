@@ -18,4 +18,6 @@
 
 ## См. также
 
+- [Надёжная доставка в RabbitMQ](../../../message-queues/rabbitmq/reliability/index.md#Бюджет-повторов) — формула и
+  пример бюджета повторов, сопоставление повторов в обработчике, в приложении и в брокере.
 - [Webhook Retry Logic](../../../../web-development/webhooks/retry-logic/index.md) — повторная доставка webhook-событий.

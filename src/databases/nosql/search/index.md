@@ -22,3 +22,7 @@
 
 - [Elasticsearch](elasticsearch/index.md) — маппинг, релевантность, фасеты, синхронизация с БД и эксплуатация
   на примере каталога.
+- [TF-IDF и BM25](elasticsearch/queries-and-relevance/index.md#tf-idf-и-bm25) — чем различаются формулы и что
+  настраивают `k1` и `b`.
+- [Когда хватит полнотекстового поиска PostgreSQL](elasticsearch/queries-and-relevance/index.md#Когда-хватит-полнотекстового-поиска-postgresql)
+  — сравнение с `tsvector`/GIN и критерии, когда отдельный движок не нужен.

@@ -21,6 +21,10 @@
   [index-strategies](../../../performance/indexing/index-strategies/index.md).
 - Создание индекса без блокировки записи: `CREATE INDEX CONCURRENTLY ...` (не работает внутри транзакции; при сбое
   остаётся INVALID-индекс — удалить и создать заново).
+- Прогресс `CREATE INDEX` / `REINDEX`:
+  `SELECT pid, command, phase, blocks_done, blocks_total, tuples_done, tuples_total, current_locker_pid FROM pg_stat_progress_create_index;`
+  Расшифровка фаз — в [index-types](../index-types/index.md#Создание-и-обслуживание).
+- Размер TOAST-таблицы и метод сжатия значений — в [mvcc](../mvcc/index.md#toast-и-jsonb).
 
 ## Прочее
 

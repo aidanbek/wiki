@@ -18,4 +18,6 @@
   релизы.
 - «Откат вперёд» (быстрый фикс новой версией) иногда безопаснее отката назад — особенно когда схема уже изменилась.
 
-См. также: [откат в GitLab CI](../../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md).
+См. также: [откат в GitLab CI](../../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md#Откат) —
+способы отката и таблица условий
+[«откат или roll-forward»](../../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md#Откат-или-roll-forward).

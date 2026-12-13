@@ -228,6 +228,77 @@ kaniko: репозиторий `GoogleContainerTools/kaniko` заархивир�
 - Кэш-образ растёт: в registry на него вешают cleanup policy или периодически пересоздают тег.
 - Несколько источников: `--cache-from` повторяют — например, кэш ветки и кэш default-ветки.
 
+### Базовые образы: digest и Dependency Proxy
+
+Тег базового образа изменяем: `php:8.4-fpm-alpine` сегодня и через месяц — разные образы, и пересборка того же
+коммита даёт другой результат. Digest фиксирует содержимое:
+
+```dockerfile
+ARG REGISTRY_PREFIX=docker.io/library
+FROM ${REGISTRY_PREFIX}/php:8.4-fpm-alpine@sha256:<digest>
+```
+
+- Digest берут командой `docker buildx imagetools inspect php:8.4-fpm-alpine` — нужен digest индекса (manifest
+  list), а не образа одной платформы, иначе сборка под другую архитектуру сломается. Тег рядом с digest оставляют
+  для читаемости: при наличии digest он не участвует в выборе образа.
+- Pin без обновления — это замороженные уязвимости. Digest поднимает бот (Renovate, Dependabot) отдельным MR:
+  изменение базового образа становится видимым коммитом и проходит пайплайн, а не приезжает молча.
+- То же относится к `image:` джобов и `services:` в `.gitlab-ci.yml`: CI-образ с инструментами сборки — часть
+  цепочки поставки.
+- Ограничение: digest фиксирует базовый слой, но не `apk add` и `apt-get install` внутри Dockerfile — их
+  фиксируют версиями пакетов или выносят в собственный базовый образ, собираемый по расписанию.
+
+**Dependency Proxy** — pull-through кэш GitLab для образов с Docker Hub на уровне группы. Раннер авторизуется в нём
+сам, поэтому для `image:` достаточно префикса:
+
+```yaml
+tests:
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.4-cli
+  services:
+    - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/postgres:18
+      alias: postgres
+
+build_image:
+  before_script:
+    - AUTH=$(printf '%s:%s' "$CI_DEPENDENCY_PROXY_USER" "$CI_DEPENDENCY_PROXY_PASSWORD" | base64 | tr -d '\n')
+    - printf '{"auths":{"%s":{"auth":"%s"}}}' "$CI_DEPENDENCY_PROXY_SERVER" "$AUTH" > ~/.docker/config.json
+  script:
+    - >
+      buildctl-daemonless.sh build
+      --frontend dockerfile.v0
+      --local context=.
+      --local dockerfile=.
+      --opt build-arg:REGISTRY_PREFIX=$CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX
+      --output type=image,name=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA,push=true
+```
+
+- `CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX` ведёт через группу верхнего уровня,
+  `CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX` — через ближайшую группу проекта. Префикс раскрывается в
+  `<host>/<группа>/dependency_proxy/containers`, официальные образы идут без `library/`.
+- Внутри джоба (сборка образа с `FROM` через прокси) автоматического входа нет: логин и пароль берут из
+  `CI_DEPENDENCY_PROXY_USER` и `CI_DEPENDENCY_PROXY_PASSWORD`, сервер — из `CI_DEPENDENCY_PROXY_SERVER`. Если тот же
+  джоб пушит в registry проекта, в `config.json` нужны обе записи.
+- Источник — только Docker Hub. Слои отдаёт GitLab, а сведения о теге он каждый раз сверяет с Docker Hub; pull по
+  digest поддерживается.
+- Что это даёт: меньше обращений к Docker Hub (его лимиты на pull перестают ронять пайплайны), быстрее старт
+  джобов. Чего не даёт: прокси не проверяет содержимое и отдаёт то, что лежит в upstream, — неизменность
+  обеспечивает digest, а не кэш.
+- Кэш занимает место в хранилище группы: настраивают срок жизни (cleanup policy Dependency Proxy).
+
+### Зависимости в образе: установка строго по lock-файлу
+
+| Экосистема | Команда в CI и Dockerfile | Что гарантирует |
+|---|---|---|
+| Composer | `composer install --no-dev --prefer-dist --no-interaction` | ставит версии из `composer.lock`; его расхождение с `composer.json` ловит `composer validate` |
+| npm | `npm ci` | ставит строго по `package-lock.json`; при расхождении с `package.json` завершается ошибкой |
+| Go | `go build -mod=readonly` (режим по умолчанию) | не меняет `go.mod`; контрольные суммы модулей сверяются с `go.sum` |
+
+`npm ci` отличается от `npm install` тем, что требует lock-файл, перед установкой удаляет `node_modules` и никогда
+не переписывает `package.json` и lock. `npm install` в CI может молча обновить lock и поставить не те версии, что
+прошли ревью. Флаг `--ignore-scripts` отключает install-скрипты пакетов — основной способ исполнения кода при
+установке; с ним `npm ci --ignore-scripts` ставят там, где нативные модули не собираются. Для Composer
+подробности — в [Composer](../../../../languages/php/composer/index.md).
+
 ## Типичные ошибки
 
 | Симптом | Причина | Что делать |
@@ -260,5 +331,7 @@ kaniko: репозиторий `GoogleContainerTools/kaniko` заархивир�
 - [Use Docker-in-Docker](https://docs.gitlab.com/ci/docker/docker_in_docker/)
 - [Use BuildKit to build Docker images](https://docs.gitlab.com/ci/docker/using_buildkit/)
 - [Docker layer caching](https://docs.gitlab.com/ci/docker/docker_layer_caching/)
+- [Dependency proxy for container images](https://docs.gitlab.com/user/packages/dependency_proxy/)
+- [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci)
 - [Use kaniko to build Docker images](https://docs.gitlab.com/ci/docker/using_kaniko/)
 - [Chainguard: Fork Yeah, We're Bringing Kaniko Back](https://www.chainguard.dev/unchained/fork-yeah-were-bringing-kaniko-back)

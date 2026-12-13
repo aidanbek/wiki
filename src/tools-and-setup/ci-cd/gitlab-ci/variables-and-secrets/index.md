@@ -190,6 +190,55 @@ deploy_production:
 действий — отозвать, выпустить новый, потом чистить историю
 (см. [ротацию](../../../../infrastructure/secrets-management/rotation/index.md)).
 
+### Процедура при утечке
+
+1. **Отозвать — сразу.** Токен GitLab отзывают в настройках или через API, ключ облака деактивируют, пароль БД
+   меняют. Если мгновенный отзыв уронит production, сначала выпускают второй секрет, переключают сервис и отзывают
+   старый — счёт идёт на минуты, не на дни.
+2. **Определить окно.** Когда секрет попал в репозиторий и где он успел оказаться:
+
+   ```bash
+   git log --all -S"$LEAKED_VALUE" --format='%h %an %ad %s'
+   ```
+
+   Помимо истории это логи джобов, артефакты, диффы и комментарии MR, форки, зеркала, экспорт проекта, бэкапы,
+   локальные клоны. Публичный репозиторий или лог публичного пайплайна — считать, что секрет прочитан.
+3. **Проверить логи использования за окно.** У токенов GitLab — `last_used_at` и audit events; у облака — журнал
+   вызовов API (CloudTrail и аналоги); у PostgreSQL — `log_connections`; у Vault — audit device. Ищут обращения
+   с незнакомых адресов и нетипичные действия. Нашли — это уже инцидент безопасности со своим процессом, а не
+   ротация.
+4. **Выпустить новый секрет** с минимальными правами и сроком жизни, положить в переменную (protected, masked) или
+   внешнее хранилище, перевыкатить потребителей, убедиться, что старый нигде не используется: после отзыва ошибок
+   аутентификации быть не должно.
+5. **Вычистить историю** — последним шагом и не всегда. Варианты:
+   - GitLab: Settings → Repository → Repository maintenance → **Redact text** (замена точных строк на
+     `***REMOVED***`) или **Remove blobs**; нужна роль Owner, GA с 17.9. Затем Run housekeeping и через 30 минут
+     Prune unreachable objects.
+   - Локально, в свежем клоне:
+
+   ```bash
+   git filter-repo --replace-text replacements.txt
+   git filter-repo --invert-paths --path config/secrets.php
+   git push origin --force --all
+   git push origin --force --tags
+   ```
+
+   Строка `replacements.txt` имеет вид `значение==>***REMOVED***`. `filter-repo` удаляет remote `origin` — его
+   добавляют заново; на время force push с защищённых веток снимают запрет. Файл `filter-repo/commit-map` загружают
+   в Repository maintenance → Start cleanup, чтобы GitLab убрал старые объекты.
+6. **Разобрать причину**: почему секрет оказался в коде и почему его не остановила проверка; включить push protection
+   или pre-commit хук, заменить долгоживущий секрет на `id_tokens`.
+
+Почему чистка истории не заменяет отзыв:
+
+- Переписывание меняет SHA всех последующих коммитов, но не трогает копии: клоны и форки у людей, логи и
+  артефакты джобов, диффы MR, бэкапы, поисковый индекс. Старые объекты остаются на сервере до housekeeping и prune.
+- Автоматические сканеры находят секреты в публичных репозиториях за минуты — раньше, чем завершится чистка.
+- Цена переписывания высока: всем нужен новый клон, открытые MR требуют rebase, пайплайны и ссылки на старые SHA
+  ломаются, подписи коммитов теряются. Для отозванного секрета она часто не оправдана: мёртвый токен в истории
+  безвреден. Чистят, когда в истории остались данные, которые нельзя «отозвать»: персональные данные, внутренние
+  адреса, приватные ключи с долгой жизнью у третьих сторон.
+
 ## Типичные ошибки
 
 | Симптом | Причина | Что делать |
@@ -224,4 +273,6 @@ deploy_production:
 - [Connect to cloud services](https://docs.gitlab.com/ci/cloud_services/)
 - [Merge request pipelines: access to protected variables and runners](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/)
 - [Secret push protection](https://docs.gitlab.com/user/application_security/secret_detection/secret_push_protection/)
+- [Repository size: remove blobs, redact text](https://docs.gitlab.com/user/project/repository/repository_size/)
+- [git-filter-repo](https://github.com/newren/git-filter-repo)
 - [Deprecations and removals by version](https://docs.gitlab.com/update/deprecations/)

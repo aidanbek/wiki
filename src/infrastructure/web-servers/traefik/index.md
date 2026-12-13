@@ -187,6 +187,68 @@ spec:
   а маршрут не появляется. Причина видна в логах Traefik и на dashboard, у IngressRoute нет статуса.
 - Middlewares применяются в порядке перечисления: в примере сначала срезается `/v1`, потом считается лимит.
 
+### Взвешенная маршрутизация: TraefikService
+
+Веса между версиями сервиса задаёт отдельный ресурс `TraefikService` — в `services` самого IngressRoute поля `weight`
+нет. Так делают canary и blue-green без service mesh:
+
+```yaml
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: api-weighted
+  namespace: shop
+spec:
+  weighted:
+    services:
+      - name: api-stable
+        port: 80
+        weight: 95
+      - name: api-canary
+        port: 80
+        weight: 5
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api
+  namespace: shop
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`api.example.com`)
+      services:
+        - name: api-weighted
+          kind: TraefikService
+```
+
+- `api-stable` и `api-canary` — обычные Service над двумя Deployment (или ReplicaSet одной выкатки). Вес — доля
+  запросов, а не подов: 5 % трафика можно дать одной canary-реплике при двадцати стабильных.
+- Распределение — weighted round robin по запросам. Чтобы пользователь не прыгал между версиями, включают `sticky.cookie` — на
+  уровне `weighted` и на уровне каждого Service под ним, иначе закрепление работает только на одном этаже.
+- Смена весов — правка манифеста; Traefik применяет её без рестарта и разрыва соединений.
+- Тот же ресурс умеет `mirroring`: основной сервис получает весь трафик, а копия заданного процента запросов
+  уходит на новую версию, ответы копии отбрасываются. Тело запроса при этом буферизуется в памяти — задают
+  `maxBodySize`. Зеркалировать можно только идемпотентные запросы или сервис с отдельным хранилищем.
+- В Gateway API то же самое выражается полем `weight` у `backendRefs` (см.
+  [Kubernetes networking](../../containerization/k8s/networking/index.md)).
+
+Крутить веса вручную имеет смысл для разового эксперимента. Для регулярных выкаток шаги и откат по метрикам
+отдают контроллеру progressive delivery — оба работают поверх `TraefikService`:
+
+| | Argo Rollouts | Flagger |
+|---|---|---|
+| Что описывает выкатку | ресурс `Rollout` вместо `Deployment` | ресурс `Canary` рядом с обычным `Deployment` |
+| Связь с Traefik | `trafficRouting.traefik.weightedTraefikServiceName` указывает на готовый `TraefikService` | `provider: traefik`; сам создаёт `TraefikService`, primary/canary Deployment и Service |
+| Шаги | явные: `setWeight`, `pause`, анализ между шагами | `stepWeight` и `maxWeight` с интервалом `interval` |
+| Решение об откате | `AnalysisTemplate` (запросы к Prometheus и другим источникам) | `metrics` с порогами, `threshold` — допустимое число неудачных проверок |
+| Цена входа | манифесты переписываются на `Rollout` | манифесты остаются, но появляются объекты `-primary` |
+
+В обоих случаях IngressRoute ссылается на `TraefikService`, а не на Service, и веса в Git не хранят: их меняет
+контроллер, и GitOps-оператор иначе будет считать ресурс рассинхронизированным.
+
 ## Kubernetes: Gateway API
 
 Провайдер `kubernetesGateway` в v3.8 поддерживает Gateway API v1.7.0 (канал Standard): `HTTPRoute`,
@@ -377,6 +439,9 @@ spec:
 - [Traefik: EntryPoints](https://doc.traefik.io/traefik/reference/install-configuration/entrypoints/)
 - [Traefik: Docker provider](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/)
 - [Traefik: IngressRoute](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/http/ingressroute/)
+- [Traefik: TraefikService](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/http/traefikservice/)
+- [Argo Rollouts: Traefik](https://argo-rollouts.readthedocs.io/en/stable/features/traffic-management/traefik/) и
+  [Flagger: Traefik Canary Deployments](https://docs.flagger.app/tutorials/traefik-progressive-delivery)
 - [Traefik: Kubernetes Gateway API provider](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-gateway/)
 - [Traefik: ACME certificate resolvers](https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/)
 - [Traefik: RateLimit](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/ratelimit/)

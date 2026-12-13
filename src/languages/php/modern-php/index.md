@@ -268,6 +268,93 @@ $current = $counter->value;
 `array_any()`, `array_all()`, атрибут `#[\Deprecated]` для своего кода, lazy objects (отложенная инициализация
 объекта через Reflection — основа прокси в ORM и контейнерах), `PDO::connect()` с драйверными подклассами.
 
+### Lazy objects
+
+Lazy object — экземпляр обычного класса, инициализация которого отложена до первого обращения к состоянию. До
+8.4 то же делали сгенерированные классы-прокси (Doctrine, Symfony, ocramius/proxy-manager); теперь это умеет сам
+движок, без генерации кода и без наследования, поэтому работает и с `final`-классами. Создаются они только через
+Reflection, двумя стратегиями:
+
+| | Ghost — `newLazyGhost()` | Proxy — `newLazyProxy()` |
+| --- | --- | --- |
+| Что делает инициализатор | Заполняет сам объект на месте, ничего не возвращает | Возвращает готовый настоящий экземпляр |
+| После инициализации | Обычный объект, неотличим от созданного через `new` | Прокси остаётся и пересылает обращения к свойствам настоящему экземпляру |
+| Идентичность | Одна | Две: прокси и настоящий объект — разные экземпляры |
+| Когда брать | Создание и инициализацию контролируешь сам: сущность ORM, DTO из хранилища | Экземпляр создаёт кто-то другой: фабрика, контейнер |
+
+```php
+final class Product
+{
+    public function __construct(
+        public int $id,
+        public string $title,
+        public int $priceCents,
+    ) {
+    }
+
+    public function label(): string
+    {
+        return "#{$this->id}";
+    }
+}
+
+final class ProductRepository
+{
+    public int $queries = 0;
+
+    public function reference(int $id): Product
+    {
+        $reflector = new ReflectionClass(Product::class);
+
+        $product = $reflector->newLazyGhost(function (Product $product) use ($id): void {
+            $this->queries++;
+            $row = ['title' => 'Brake pad', 'price_cents' => 12_500];
+            $product->__construct($id, $row['title'], $row['price_cents']);
+        });
+
+        $reflector->getProperty('id')->setRawValueWithoutLazyInitialization($product, $id);
+
+        return $product;
+    }
+}
+
+$repository = new ProductRepository();
+$product = $repository->reference(42);
+
+$label = $product->label();
+$queriesBefore = $repository->queries;
+
+$title = $product->title;
+$queriesAfter = $repository->queries;
+```
+
+На PHP 8.5: `$label === '#42'` и `$queriesBefore === 0` — свойство `id` выставлено заранее и чтение его
+инициализацию не запускает; обращение к `title` вызывает инициализатор, `$queriesAfter === 1`.
+`$product instanceof Product` истинно с самого начала. В настоящем репозитории на месте массива `$row` стоит
+запрос к хранилищу.
+
+- Инициализацию запускают чтение и запись свойства, `isset()`/`unset()` на нём, `foreach` по объекту,
+  `clone`, `serialize()`, `json_encode()`, `get_object_vars()`. Не запускают: вызов метода, который не трогает
+  состояние, `var_dump()`, приведение к массиву, `instanceof`, сравнение идентичности.
+- Если инициализатор бросил исключение, объект остаётся ленивым и попробует снова при следующем обращении;
+  побочные эффекты на другие объекты не откатываются.
+- Поддерживаются пользовательские классы и `stdClass`; остальные встроенные классы — нет.
+- Ghost с `readonly`-свойством, выставленным заранее через `setRawValueWithoutLazyInitialization()`, нельзя
+  инициализировать вызовом конструктора, который пишет в это же свойство: будет `Cannot modify readonly
+  property`. Такие свойства инициализатор пропускает.
+- У прокси сравнение `===` с настоящим экземпляром ложно, а `spl_object_id()` разные — это ломает код, который
+  кладёт объекты в `SplObjectStorage` или `WeakMap` до и после инициализации.
+- `ReflectionClass::isUninitializedLazyObject()` показывает, ленив ли объект; `initializeLazyObject()` запускает
+  инициализацию явно; `resetAsLazyGhost()`/`resetAsLazyProxy()` делают ленивым существующий экземпляр.
+
+Где это встречается на практике: ленивые сервисы в контейнерах (Symfony — атрибут `#[Lazy]` и
+`#[Autowire(lazy: true)]`), ссылки на сущности в Doctrine ORM. В Eloquent отложенная загрузка связей устроена
+иначе — через `__get` модели, и защищаются от неё `Model::preventLazyLoading()` (см.
+[Eloquent](../laravel/eloquent/index.md) и
+[Lazy Loading](../../../fundamentals/performance/resource-optimization/lazy-loading/index.md)). В прикладном коде
+писать `newLazyGhost()` приходится редко: это инструмент для авторов ORM, контейнеров и сериализаторов. Цена та
+же, что у любой ленивой загрузки: запрос уходит в момент первого обращения, в цикле это N+1.
+
 ## 8.5: pipe operator, clone with, `#[\NoDiscard]`
 
 Оператор `|>` передаёт значение слева как единственный аргумент вызываемому справа. Стрелочную функцию в
@@ -354,6 +441,108 @@ $percent = clamp(110, 0, 100);
 - Сессии безопаснее по умолчанию: включены `session.use_strict_mode` и `session.cookie_httponly`,
   `session.cookie_samesite=Lax`.
 
+## Вариантность типов и LSP
+
+[Принцип подстановки Лисков](../../../fundamentals/design-principles/solid/liskov-substitution/index.md) требует,
+чтобы подтип можно было подставить вместо базового типа. Часть этого контракта — сигнатуры методов — PHP проверяет
+сам при объявлении класса. Полная вариантность работает с PHP 7.4 (в 7.2 разрешили только убирать тип параметра
+в потомке):
+
+| Позиция | Правило | Что можно в потомке |
+| --- | --- | --- |
+| Возвращаемый тип | Ковариантен | Сузить: `Money` → `Tenge`, `?Foo` → `Foo`, `A\|B` → `A`, `iterable` → `array`, `self` → `static` |
+| Тип параметра | Контравариантен | Расширить: `OrderPaid` → `Event`, `int` → `int\|string`, `Foo` → `?Foo`, убрать тип |
+| Свойство | Инвариантно | Тип менять нельзя: свойство и читают, и пишут |
+| Свойство только с `get` (8.4) | Ковариантно | Сузить тип; только с `set` — расширить |
+
+Логика одна: вызывающий код знает только базовый тип. Он передаст то, что разрешал базовый метод, — значит,
+потомок обязан принимать не меньше; он ждёт результат базового типа — значит, потомок обязан вернуть не больше.
+
+```php
+interface Money
+{
+}
+
+final class Tenge implements Money
+{
+}
+
+interface Event
+{
+}
+
+final class OrderPaid implements Event
+{
+}
+
+interface PriceSource
+{
+    public function priceFor(int $productId): Money;
+}
+
+final class TengePriceSource implements PriceSource
+{
+    public function priceFor(int|string $productId): Tenge
+    {
+        return new Tenge();
+    }
+}
+
+abstract class Handler
+{
+    abstract public function handle(OrderPaid $event): void;
+}
+
+final class AuditHandler extends Handler
+{
+    public function handle(Event $event): void
+    {
+    }
+}
+```
+
+Этот код объявляется без ошибок. Обратное — сузить параметр — движок не пропустит:
+
+```php
+interface Listener
+{
+    public function handle(Event $event): void;
+}
+
+final class PaidListener implements Listener
+{
+    public function handle(OrderPaid $event): void
+    {
+    }
+}
+```
+
+```text
+Fatal error: Declaration of PaidListener::handle(OrderPaid $event): void must be compatible with
+Listener::handle(Event $event): void
+```
+
+Это самая частая форма нарушения в прикладном коде: общий интерфейс `Listener`/`Handler` с параметром базового
+типа и реализации, каждая из которых умеет работать только со своим событием. Варианты: generic-интерфейс в PHPDoc
+(`@template T of Event`, `@param T $event` — проверяет PHPStan, см.
+[Static Analysis](../static-analysis/index.md)) или отказ от общего метода в пользу диспетчеризации по типу
+параметра, как делает Laravel для слушателей.
+
+Что язык не проверяет, хотя LSP этого требует:
+
+- Конструкторы исключены из проверки совместимости: потомок может объявить `__construct` с любой сигнатурой.
+  Поэтому `new static(...)` в родителе небезопасен, если класс не `final`; PHPStan сообщает об этом отдельно.
+- Приватные методы тоже не проверяются — они не часть контракта.
+- Исключения: потомок может бросать то, чего не обещал базовый тип. Пред- и постусловия, инварианты и диапазоны
+  значений (`Square extends Rectangle`) в сигнатуре не выражаются вовсе.
+- Имена параметров: потомок может переименовать параметр, и вызов с именованным аргументом через базовый тип
+  упадёт с `Unknown named parameter`. Переименование параметра в публичном методе — несовместимое изменение.
+- Типы в PHPDoc (`array<int, Order>`, generics, `non-empty-string`) движок не видит; их вариантность проверяет
+  только статический анализ.
+
+В Go этой темы почти нет: наследования нет, интерфейс реализуется неявно, и сигнатура метода должна совпадать с
+интерфейсной точно (см. [Types and Interfaces](../../go/types-and-interfaces/index.md)).
+
 ## Deprecated: что чистить заранее
 
 Deprecation в PHP — это предупреждение сейчас и ошибка в следующей мажорной версии. Список того, что чаще
@@ -394,3 +583,5 @@ Deprecation в PHP — это предупреждение сейчас и ош�
 - [PHP 8.4 Released](https://www.php.net/releases/8.4/en.php)
 - [PHP 8.5 Released](https://www.php.net/releases/8.5/en.php)
 - [PHP 8.6 Released](https://www.php.net/releases/8.6/en.php)
+- [PHP Manual: Lazy Objects](https://www.php.net/manual/en/language.oop5.lazy-objects.php)
+- [PHP Manual: Covariance and Contravariance](https://www.php.net/manual/en/language.oop5.variance.php)

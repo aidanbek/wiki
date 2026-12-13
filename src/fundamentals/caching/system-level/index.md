@@ -1,14 +1,50 @@
-# System-Level Caching
+# Кэши вне приложения
 
-Кэширование на уровне инфраструктуры и сети — прозрачное для приложения, управляется HTTP-заголовками и конфигурацией.
+Браузер, CDN и reverse proxy кэшируют HTTP-ответы, не зная ничего о приложении: всё, что им известно, — метод,
+URL, заголовки запроса и ответа. Приложение управляет ими через `Cache-Control` и валидаторы, а не через вызовы
+API, поэтому первая страница подраздела — про сам протокол.
 
-## Иерархия
+## Цепочка
 
-- [browser](browser-cache/index.md) → [CDN](cdn/index.md) → [reverse proxy](reverse-proxy/index.md) →
-  origin server; у каждого уровня свои размер, latency и управление.
+```text
+браузер → CDN → reverse proxy (nginx, Varnish) → приложение (PHP-FPM, Octane)
+приватный   общий   общий
+```
 
-## Зачем
+| Уровень | Тип кэша по RFC 9111 | Кто видит значение | Сброс по событию | Страница |
+|---|---|---|---|---|
+| браузер | приватный | один пользователь | нет: только новый URL или `Clear-Site-Data` | [browser cache](browser-cache/index.md) |
+| CDN | общий | все пользователи региона | API, surrogate keys | [CDN](cdn/index.md) |
+| reverse proxy | общий | все пользователи | purge, ban, обход по условию | [reverse proxy](reverse-proxy/index.md) |
 
-- Снижает нагрузку на backend, уменьшает latency для пользователей, экономит bandwidth.
-- Требует правильных cache headers (Cache-Control, ETag, Expires) для баланса freshness и hit rate (см.
-  [system-level/http-caching](http-caching/index.md)).
+Чем дальше уровень от приложения, тем дешевле попадание и тем труднее отозвать значение. Отсюда правило
+распределения времени жизни: браузеру — короткое время или обязательная проверка, общим кэшам — длинное
+(`s-maxage`) при наличии сброса по событию.
+
+## Что прочитать
+
+- [HTTP-кэширование](http-caching/index.md) — директивы `Cache-Control`, свежесть, валидаторы, `Vary`,
+  `stale-while-revalidate`, готовые наборы заголовков для статики, API и личных страниц.
+- [Кэш браузера](browser-cache/index.md) — что делает перезагрузка, эвристика, bfcache, разделение кэша по
+  сайтам, Service Worker.
+- [CDN](cdn/index.md) — что кэшируется по умолчанию, ключ кэша, `CDN-Cache-Control`, сброс, защита origin.
+- [Reverse proxy](reverse-proxy/index.md) — `proxy_cache` и `fastcgi_cache` в nginx, Varnish, обход по cookie,
+  purge.
+
+## Три ошибки, общие для всех уровней
+
+- **Личный ответ в общем кэше.** Ответ, зависящий от cookie или `Authorization`, сохранён под ключом без них и
+  отдан другому пользователю. Защита — `Cache-Control: private` или `no-store` на таких ответах и обход кэша на
+  прокси; подробности — в [HTTP-кэшировании](http-caching/index.md).
+- **Долгий `max-age` на неизменяемом URL.** HTML или `app.js` без хеша в имени с `max-age=31536000` нельзя
+  отозвать из браузеров. Долгое время жизни дают только URL, содержащим версию.
+- **Ответ с ошибкой в кэше.** 500 или пустой листинг, сохранённые на час. Время жизни ошибок задают отдельно и
+  коротким.
+
+## См. также
+
+- [Surrogate keys](../keys-and-tags/index.md) — групповой сброс ответов на CDN и прокси.
+- [Многоуровневый кэш](../multi-level/index.md) — как складывается устарелость уровней.
+- [Понятия](../concepts/index.md) — стратегии, инвалидация, вытеснение.
+- [HTTP](../../../web-development/http/index.md), [nginx](../../../infrastructure/web-servers/nginx/index.md),
+  [Traefik](../../../infrastructure/web-servers/traefik/index.md).

@@ -254,6 +254,35 @@ FROM pg_index
 WHERE NOT indisvalid;
 ```
 
+- Ход построения показывает `pg_stat_progress_create_index` — по строке на каждый backend, выполняющий
+  `CREATE INDEX` или `REINDEX` (в том числе `CONCURRENTLY`):
+
+```sql
+SELECT p.pid, p.command, p.phase, p.relid::regclass AS table_name, p.index_relid::regclass AS index_name,
+       round(100.0 * p.blocks_done / nullif(p.blocks_total, 0), 1) AS blocks_pct,
+       round(100.0 * p.tuples_done / nullif(p.tuples_total, 0), 1) AS tuples_pct,
+       p.lockers_done, p.lockers_total, p.current_locker_pid,
+       now() - a.query_start AS running
+FROM pg_stat_progress_create_index p
+JOIN pg_stat_activity a ON a.pid = p.pid;
+```
+
+| Фаза | Что происходит | На что смотреть |
+|---|---|---|
+| `initializing` | подготовка, очень короткая | — |
+| `waiting for writers before build` | `CONCURRENTLY`: ожидание транзакций, пишущих в таблицу | `current_locker_pid` |
+| `building index` | построение; метод доступа сообщает свои подфазы | `blocks_done`/`blocks_total`, `tuples_*` |
+| `waiting for writers before validation` | `CONCURRENTLY`: снова ожидание пишущих транзакций | `current_locker_pid` |
+| `index validation: scanning index`, `sorting tuples`, `scanning table` | `CONCURRENTLY`: второй проход, добавление строк, появившихся за время построения | `blocks_*`, `tuples_*` |
+| `waiting for old snapshots` | `CONCURRENTLY`: ожидание транзакций со старыми снимками | `current_locker_pid` |
+| `waiting for readers before marking dead`, `before dropping` | `REINDEX CONCURRENTLY`: ожидание читателей старого индекса | `current_locker_pid` |
+
+Если построение стоит в одной из фаз `waiting`, его держит чужая транзакция: `current_locker_pid` — её `pid`,
+дальше `pg_stat_activity` и решение, ждать или завершать (см. [mvcc](../mvcc/index.md) про длинные транзакции).
+В фазе `building index` метод доступа сам решает, что считать в `blocks_*` и `tuples_*`, поэтому процент по
+блокам может стоять на месте, пока растёт `tuples_done`. На партиционированной таблице прогресс по партициям —
+в `partitions_done`/`partitions_total`.
+
 - На партиционированной таблице `CONCURRENTLY` не поддерживается: индекс строят конкурентно на каждой партиции,
   затем создают на родителе `CREATE INDEX ... ON ONLY` и присоединяют через `ALTER INDEX ... ATTACH PARTITION`.
 - Параллельное построение есть у B-tree, GIN и BRIN; скорость зависит от `maintenance_work_mem`.
@@ -267,6 +296,7 @@ WHERE NOT indisvalid;
 - [Multicolumn Indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
 - [Index-Only Scans and Covering Indexes](https://www.postgresql.org/docs/current/indexes-index-only-scans.html)
 - [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html)
+- [Progress Reporting: CREATE INDEX](https://www.postgresql.org/docs/current/progress-reporting.html)
 - [JSON Types: jsonb Indexing](https://www.postgresql.org/docs/current/datatype-json.html)
 - [Heap-Only Tuples (HOT)](https://www.postgresql.org/docs/current/storage-hot.html)
 - [gin_pending_list_limit](https://www.postgresql.org/docs/current/runtime-config-client.html)

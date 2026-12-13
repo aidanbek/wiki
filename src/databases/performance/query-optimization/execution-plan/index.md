@@ -13,6 +13,11 @@
 
 - Seq Scan (полный скан — плохо на больших таблицах), Index Scan / Index Only Scan, Bitmap Scan.
 - JOIN-алгоритмы: Nested Loop (мало строк), Hash Join (равенство, большие наборы), Merge Join (отсортированные входы).
+- Seq Scan сам по себе не ошибка: когда запросу нужна заметная доля таблицы или таблица мала, последовательное
+  чтение дешевле индексного. Признак проблемы — не имя узла, а `Rows Removed by Filter`, на порядки превышающее
+  число возвращённых строк (см. [таблицу узлов](../../../relational/postgres/explain/index.md#Узлы-и-на-что-в-них-смотреть)).
+- Memoize (PostgreSQL 14+) — кэш результатов внутренней стороны Nested Loop по значению параметра; разбор полей
+  `Hits`/`Misses`/`Evictions` — в [PostgreSQL: EXPLAIN](../../../relational/postgres/explain/index.md#memoize).
 
 ## На что смотреть
 

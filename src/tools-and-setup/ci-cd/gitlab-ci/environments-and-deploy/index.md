@@ -204,6 +204,32 @@ deploy_staging:
   [откат](../../../../infrastructure/deployment/rollback/index.md) и
   [zero-downtime migrations](../../../../databases/migrations/zero-downtime/index.md)).
 
+### Откат или roll-forward
+
+Roll-forward — исправление новым релизом вместо возврата старого. Выбор делают по тому, что релиз уже успел
+изменить за пределами кода:
+
+| Условие | Откат | Roll-forward |
+|---|---|---|
+| миграций нет или они только расширяют схему (expand) | да: старый код работает на новой схеме | не обязателен |
+| миграция разрушительная: удалена колонка, сменён тип, данные перенесены | нет: старому коду нечего читать | да |
+| новая версия уже записала данные, которые старая не понимает (новый статус, формат JSON, значение enum) | нет, пока старый код не научен их читать | да, либо откат вместе с починкой данных |
+| в шину ушли события новой схемы, потребители их обработали | не отменяет уже отправленного | да, плюс компенсирующие события |
+| причина неизвестна, пользователи видят ошибки | да: сначала вернуть сервис, потом разбираться | нет |
+| причина понятна, исправление в одну-две строки, пайплайн короче времени разбора | возможен | да |
+| изменение под feature flag | не нужен: выключить флаг | не нужен |
+| предыдущего образа нет в registry, истёк `dotenv` с digest | невозможен | да |
+
+- По умолчанию — откат: он возвращает известное рабочее состояние и не требует писать код во время инцидента.
+  Roll-forward выбирают, когда откат невозможен или опаснее самой поломки.
+- Время считают целиком: Re-deploy прошлого развёртывания — один джоб, roll-forward — полный пайплайн с проверками
+  и сборкой. Если пайплайн идёт 25 минут, «быстрый фикс» быстрым не будет; пропуск проверок ради скорости — способ
+  получить второй инцидент.
+- Откат остаётся возможным, пока релизы следуют expand → migrate → contract: разрушительная часть миграции
+  уезжает в отдельный релиз, когда прошлая версия кода уже не понадобится.
+- Решение принимают до выката, а не во время инцидента: в описании релиза с миграцией данных прямо пишут «откат
+  невозможен после шага N, план — roll-forward».
+
 Сам способ выката подов (rolling, blue-green, canary) задаётся манифестами и контроллером, а не пайплайном — см.
 [стратегии деплоя](../../../../infrastructure/deployment/strategies/index.md).
 
@@ -265,6 +291,88 @@ GitLab хранит state как HTTP-backend проекта: адрес
 содержит секреты в открытом виде — доступ к проекту с ним равен доступу к инфраструктуре (см.
 [Terraform](../../../../infrastructure-as-code/terraform/index.md)).
 
+**Backend.** В коде остаётся пустой блок, параметры приходят из окружения джоба — так один и тот же код работает
+с разными state (`staging`, `production`) и локально:
+
+```hcl
+terraform {
+  backend "http" {
+  }
+}
+```
+
+```yaml
+variables:
+  TF_STATE_NAME: production
+  TF_HTTP_ADDRESS: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}
+  TF_HTTP_LOCK_ADDRESS: ${TF_HTTP_ADDRESS}/lock
+  TF_HTTP_UNLOCK_ADDRESS: ${TF_HTTP_ADDRESS}/lock
+  TF_HTTP_LOCK_METHOD: POST
+  TF_HTTP_UNLOCK_METHOD: DELETE
+  TF_HTTP_USERNAME: gitlab-ci-token
+  TF_HTTP_PASSWORD: ${CI_JOB_TOKEN}
+  TF_HTTP_RETRY_WAIT_MIN: "5"
+```
+
+- Блокировка — отдельный адрес `<state>/lock` с методами `POST` и `DELETE`; без `lock_address` два пайплайна могут
+  писать state одновременно. Джобам `plan` и `apply` одного state дают общий `resource_group`.
+- Те же параметры можно передать через `tofu init -backend-config=address=...`; локально вместо `CI_JOB_TOKEN` —
+  personal access token.
+- Компонент `components/opentofu` (`validate-plan-apply`) делает то же через обёртку `gitlab-tofu`: имя state
+  задаётся input'ом `state_name`.
+
+**Plan как артефакт MR.** Ревью инфраструктурного MR — это ревью плана, а не диффа HCL. Джоб `plan` сохраняет
+бинарный план для `apply` и отдаёт GitLab сводку, которую виджет MR показывает как «N to add, N to change,
+N to delete»:
+
+```yaml
+plan:
+  stage: build
+  resource_group: tofu/$TF_STATE_NAME
+  script:
+    - tofu init
+    - tofu plan -out=plan.cache
+    - >
+      tofu show -json plan.cache
+      | jq -r '([.resource_changes[]?.change.actions?] | flatten)
+      | {"create": (map(select(. == "create")) | length),
+      "update": (map(select(. == "update")) | length),
+      "delete": (map(select(. == "delete")) | length)}'
+      > plan.json
+  artifacts:
+    access: developer
+    expire_in: 7 days
+    paths:
+      - plan.cache
+    reports:
+      terraform: plan.json
+
+apply:
+  stage: deploy
+  resource_group: tofu/$TF_STATE_NAME
+  environment:
+    name: production
+  needs:
+    - job: plan
+      artifacts: true
+  script:
+    - tofu init
+    - tofu apply plan.cache
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+```
+
+- Отчёт `artifacts:reports:terraform` — JSON с числом `create`/`update`/`delete`; подробности виджет не показывает,
+  а ведёт в лог джоба. Доступно на Free.
+- `apply` получает тот же `plan.cache`, который смотрели на ревью: применяется ровно показанное. Если state с тех
+  пор изменился, OpenTofu откажется применять устаревший план — это защита, а не поломка: план пересоздают.
+- Файл плана содержит значения переменных и атрибутов, включая секреты. Поэтому `artifacts:access` ограничен,
+  срок жизни короткий, а проект не публичный. С 19.5 виджет показывает только те отчёты, которые пользователь
+  вправе скачать.
+- План в MR-пайплайне и план в пайплайне default-ветки — разные планы: первый для ревью, второй для `apply`.
+  Применять артефакт из MR-пайплайна после merge нельзя — state мог уйти вперёд.
+
 ## DORA-метрики из пайплайна
 
 | Метрика | Что должно быть в пайплайне |
@@ -305,5 +413,7 @@ GitLab хранит state как HTTP-backend проекта: адрес
 - [Using GitLab CI/CD with a Kubernetes cluster](https://docs.gitlab.com/user/clusters/agent/ci_cd_workflow/)
 - [Using GitOps with a Kubernetes cluster](https://docs.gitlab.com/user/clusters/agent/gitops/)
 - [GitLab-managed Terraform/OpenTofu state](https://docs.gitlab.com/user/infrastructure/iac/terraform_state/)
+- [OpenTofu integration in merge requests](https://docs.gitlab.com/user/infrastructure/iac/mr_integration/)
+- [OpenTofu CI/CD component](https://gitlab.com/components/opentofu)
 - [DORA metrics](https://docs.gitlab.com/user/analytics/dora_metrics/)
 - [CI/CD YAML syntax reference: environment, resource_group](https://docs.gitlab.com/ci/yaml/)

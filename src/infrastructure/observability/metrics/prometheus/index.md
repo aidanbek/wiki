@@ -115,6 +115,58 @@ scrape_configs:
 
 Проверка перед выкаткой: `promtool check config prometheus.yml`.
 
+### Prometheus Operator: ServiceMonitor и PodMonitor
+
+В Kubernetes `scrape_configs` обычно не пишут руками: Prometheus Operator (его ставит чарт `kube-prometheus-stack`)
+собирает конфигурацию из CRD. Команда сервиса кладёт рядом с Deployment свой объект, общий конфиг не трогает.
+
+```yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api
+  namespace: shop
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: queue-worker
+  namespace: shop
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: queue-worker
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s
+```
+
+- `ServiceMonitor` выбирает Service по labels и опрашивает стоящие за ним поды; `PodMonitor` выбирает поды напрямую
+  — для того, у чего Service нет (воркеры очереди, CronJob). `PrometheusRule` тем же способом доставляет правила.
+- `port` — имя порта (в Service или в контейнере), а не номер. Безымянный порт — частая причина «монитор есть,
+  target нет».
+- Какие мониторы подхватывать, решает ресурс `Prometheus`: `serviceMonitorSelector`, `podMonitorSelector` и парные
+  `...NamespaceSelector`. Пустой селектор `{}` выбирает все объекты, незаданный — ни одного; для namespace-селектора
+  незаданное значение означает «только namespace самого Prometheus».
+- Label `release` в примере — соглашение чарта `kube-prometheus-stack`: по умолчанию он подхватывает только
+  мониторы с label своего релиза. Не совпал label — монитор молча игнорируется.
+- Отладка: Status → Targets и Status → Service Discovery в UI Prometheus; итоговый конфиг лежит в Secret
+  `prometheus-<имя>` в виде `prometheus.yaml.gz`.
+- Retention и remote write в этом случае задаются полями ресурса `Prometheus` (`retention`, `retentionSize`,
+  `remoteWrite`), а не флагами.
+
 ## Кардинальность
 
 Рекомендации из документации по инструментированию: у большинства метрик labels нет вообще, кардинальность одной
@@ -240,6 +292,97 @@ echo (new RenderTextFormat())->render($registry->getMetricFamilySamples());
 - Первое, что стоит снять без кода: exporter PHP-FPM (активные и простаивающие процессы, очередь на accept) и access
   log веб-сервера. Это даёт RED на уровне сервиса; код инструментируют ради бизнес-метрик и разбивки по маршрутам.
 
+## Экспортеры стека
+
+Экспортер — отдельный процесс, который переводит внутреннюю статистику системы в формат экспозиции. Порты — значения
+по умолчанию.
+
+| Что | Экспортер | Порт | Что смотреть первым |
+|---|---|---|---|
+| узел | `node_exporter` | 9100 | CPU, память, диск, сеть, давление (PSI) |
+| PostgreSQL | `postgres_exporter` (prometheus-community) | 9187 | соединения, транзакции, отставание реплик, блокировки |
+| Redis | `redis_exporter` (oliver006) | 9121 | память, вытеснения, hit ratio, подключённые клиенты |
+| RabbitMQ | встроенный плагин `rabbitmq_prometheus` | 15692 | длина очередей, unacked, alarms, состояние consumer'ов |
+| PHP-FPM | `php-fpm_exporter` (hipages) | 9253 | активные и простаивающие процессы, `listen queue`, `max children reached` |
+| Elasticsearch | `elasticsearch_exporter` (prometheus-community) | 9114 | состояние кластера, heap, очереди thread pool |
+| объекты Kubernetes | `kube-state-metrics` | 8080 | реплики, рестарты, состояние подов и Job |
+| контейнеры | cAdvisor в составе kubelet | — | CPU и память контейнеров, throttling |
+
+- У RabbitMQ экспортер не нужен: плагин отдаёт `/metrics` (агрегаты по узлу), `/metrics/per-object` и
+  `/metrics/detailed` с фильтрами. Пообъектные метрики на тысячах очередей — источник кардинальности.
+- Экспортер PHP-FPM читает `pm.status_path` пула, поэтому статус должен быть включён и доступен sidecar'у.
+- Экспортер БД ходит под отдельной ролью с правами на чтение статистики (в PostgreSQL — `pg_monitor`), а не под
+  ролью приложения.
+- Метрики экспортера описывают систему, а не пользователя: соединения и очереди — это USE; RED сервиса всё равно
+  считают по запросам на входе.
+
+## Хранение: TSDB, retention и remote write
+
+Локальная TSDB устроена как набор блоков по времени:
+
+- **Head** — данные последних часов в памяти. Каждый принятый sample сначала пишется в WAL (каталог `wal`, сегменты
+  по 128 МБ), чтобы пережить рестарт; при старте WAL проигрывается заново — отсюда долгий запуск большого сервера.
+- **Блоки** — каждые два часа head сбрасывается на диск неизменяемым блоком: каталог с chunks, индексом и
+  `meta.json`.
+- **Compaction** сливает блоки в более крупные — до 10 % от времени хранения, но не больше 31 дня.
+- Удаление через API только ставит tombstone; место освобождает compaction.
+
+Retention задаётся флагами запуска:
+
+| Флаг | По умолчанию | Смысл |
+|---|---|---|
+| `--storage.tsdb.retention.time` | `15d`, если не задан ни один из двух | удалять блоки старше срока |
+| `--storage.tsdb.retention.size` | `0` — выключен | удалять старейшие блоки при превышении объёма; WAL и chunks head учитываются в размере |
+
+Если заданы оба, срабатывает тот, что наступил раньше. Удаляются только целые блоки, поэтому данные живут чуть дольше
+срока. Размер диска оценивают так:
+
+```text
+диск ≈ retention_в_секундах × samples_в_секунду × байт_на_sample
+```
+
+На sample уходит в среднем 1–2 байта; `samples_в_секунду` — это `rate(prometheus_tsdb_head_samples_appended_total[1h])`.
+Пример: 100 000 активных series при scrape раз в 30 секунд — около 3 300 samples/с; за 15 дней при 2 байтах выйдет
+примерно 8,6 ГБ. `retention.size` документация советует держать не выше 80–85 % диска.
+
+Локальное хранилище не кластеризуется и не реплицируется: один сервер, один диск. Отсюда три типовых шага роста.
+
+1. **Два одинаковых Prometheus** опрашивают одни и те же targets — отказоустойчивость алертов, но не хранения:
+   данные у реплик расходятся, после потери диска истории нет.
+2. **Remote write** — Prometheus параллельно отправляет принятые samples во внешнее хранилище:
+
+   ```yaml
+   remote_write:
+     - url: https://metrics.example.com/api/v1/write
+       queue_config:
+         capacity: 10000
+         max_samples_per_send: 2000
+         max_shards: 50
+         min_backoff: 30ms
+         max_backoff: 5s
+       write_relabel_configs:
+         - source_labels: [__name__]
+           regex: "go_gc_.*"
+           action: drop
+   ```
+
+   Очередь на каждый endpoint читает WAL и раскладывает samples по шардам. Неудачные отправки повторяются без
+   потерь, пока endpoint недоступен меньше двух часов: дальше WAL уплотняется, и неотправленное пропадает. Память
+   сервера с remote write вырастает примерно на четверть. Здоровье очереди —
+   `prometheus_remote_storage_samples_pending` и отставание
+   `prometheus_remote_storage_highest_timestamp_in_seconds` от
+   `prometheus_remote_storage_queue_highest_sent_timestamp_seconds`.
+3. **Долгое хранилище** с глобальным запросом поверх нескольких Prometheus:
+
+| Система | Как получает данные | Хранит | Когда выбирать |
+|---|---|---|---|
+| VictoriaMetrics | remote write или собственный `vmagent` | локальный диск, свой формат | нужен долгий срок и экономия ресурсов при минимуме компонентов |
+| Thanos | sidecar рядом с Prometheus выгружает готовые блоки; есть и приём remote write | объектное хранилище (S3) | Prometheus уже много, нужен общий запрос и дедупликация HA-пар без смены схемы сбора |
+| Grafana Mimir | remote write | объектное хранилище (S3) | много команд или кластеров, нужны изоляция tenants и горизонтальное масштабирование |
+
+Для одного кластера и срока в недели хватает локальной TSDB с `retention.size`; внешнее хранилище оправдано, когда
+нужны месяцы истории, единый запрос по нескольким кластерам или переживание потери узла мониторинга.
+
 ## См. также
 
 - [PromQL](../promql/index.md) — запросы, recording rules, типичные ошибки.
@@ -255,6 +398,11 @@ echo (new RenderTextFormat())->render($registry->getMetricFamilySamples());
 - [Prometheus: Native histograms specification](https://prometheus.io/docs/specs/native_histograms/)
 - [Prometheus: Histograms and summaries](https://prometheus.io/docs/practices/histograms/)
 - [Prometheus: Configuration](https://prometheus.io/docs/prometheus/latest/configuration/configuration/)
+- [Prometheus: Storage](https://prometheus.io/docs/prometheus/latest/storage/) и
+  [Remote write tuning](https://prometheus.io/docs/practices/remote_write/)
+- [Prometheus Operator: API reference](https://prometheus-operator.dev/docs/api-reference/api/)
+- [Prometheus: Exporters and integrations](https://prometheus.io/docs/instrumenting/exporters/) и
+  [RabbitMQ: Monitoring with Prometheus](https://www.rabbitmq.com/docs/prometheus)
 - [Prometheus: Exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/)
 - [Prometheus: Instrumentation](https://prometheus.io/docs/practices/instrumentation/) и
   [Metric and label naming](https://prometheus.io/docs/practices/naming/)

@@ -167,6 +167,7 @@ ANALYZE customers;
 | `Nested Loop` | внешняя сторона мала, по внутренней есть индекс | `loops` у внутреннего узла; расхождение оценки на внешней стороне |
 | `Hash Join` | соединение по равенству больших наборов | `Batches` больше 1 — хеш-таблица не поместилась в память и ушла на диск |
 | `Merge Join` | обе стороны уже отсортированы по ключу соединения | узлы `Sort` под ним и их `Sort Method` |
+| `Memoize` | над внутренней стороной `Nested Loop`, когда значения параметра повторяются | `Hits` против `Misses`; `Evictions` больше нуля — кэш не помещается в память |
 | `Sort` | `ORDER BY`, `Merge Join`, `GroupAggregate` | `Sort Method: external merge  Disk: 16976kB` — сортировка на диске |
 | `Gather`, `Gather Merge` | параллельное выполнение | `Workers Launched` меньше `Workers Planned` |
 
@@ -185,6 +186,43 @@ ANALYZE customers;
   Это не ошибка оценки.
 - Блок `JIT` в конце плана: компиляция выражений. На PostgreSQL 18 включена по умолчанию и срабатывает на дорогих
   запросах; в PostgreSQL 19 по умолчанию выключена.
+
+### Memoize
+
+Узел появился в PostgreSQL 14. Он стоит между `Nested Loop` и параметризованным сканом внутренней стороны и
+кэширует результат скана по значению параметра: если внешняя сторона снова приносит тот же ключ, внутренний скан
+не выполняется. Выгоден, когда внешних строк много, а разных значений ключа мало (заказы → покупатели, позиции →
+товары). Вид узла в `EXPLAIN (ANALYZE)` (формат строк по документации и исходному выводу PostgreSQL, числа
+условные):
+
+```text
+Nested Loop  (cost=0.44..2412.50 rows=10000 width=48) (actual time=0.031..9.214 rows=10000.00 loops=1)
+  ->  Seq Scan on orders o  (cost=0.00..1887.00 rows=10000 width=24) (actual time=0.012..3.105 rows=10000.00 loops=1)
+        Filter: (created_at >= '2026-12-01'::date)
+  ->  Memoize  (cost=0.44..0.52 rows=1 width=24) (actual time=0.000..0.000 rows=1.00 loops=10000)
+        Cache Key: o.customer_id
+        Cache Mode: logical
+        Hits: 9500  Misses: 500  Evictions: 0  Overflows: 0  Memory Usage: 62kB
+        ->  Index Scan using customers_pkey on customers c  (cost=0.43..0.51 rows=1 width=24) (actual time=0.004..0.004 rows=1.00 loops=500)
+              Index Cond: (id = o.customer_id)
+```
+
+- `loops=10000` у `Memoize` и `loops=500` у скана под ним: внутренний скан выполнялся только при промахах.
+  `Hits + Misses` равно числу обращений, `Misses` — числу реальных выполнений дочернего узла.
+- `Cache Key` — выражения внешней стороны, по которым строится хеш-таблица. `Cache Mode: logical` сравнивает
+  ключи оператором равенства типа, `binary` — побайтно (нужен, когда условие соединения не сводится к
+  равенству).
+- `Evictions` — записи, вытесненные по LRU: кэш ограничен `work_mem × hash_mem_multiplier`. Много вытеснений
+  при малом числе попаданий — кэш работает вхолостую, узел только добавляет накладные расходы.
+- `Overflows` — случаи, когда результат для одного ключа целиком не поместился в отведённую память и не был
+  сохранён.
+- С PostgreSQL 19 `EXPLAIN` показывает и оценки планировщика, по которым узел был выбран (ожидаемая ёмкость
+  кэша, число разных ключей, число обращений, доля попаданий), — их сравнивают с фактическими `Hits`/`Misses`.
+
+Планировщик выбирает `Memoize` по оценке числа разных значений ключа (`n_distinct`). Если она занижена, кэш
+создаётся там, где почти все обращения — промахи; лечится так же, как любая ошибка оценки: `ANALYZE`, расширенная
+статистика `ndistinct`, ручное `ALTER TABLE ... ALTER COLUMN ... SET (n_distinct = ...)`. Проверить гипотезу
+«без кэша быстрее» — `SET enable_memoize = off` в сессии.
 
 ## Причины плохого плана и что делать
 
@@ -217,4 +255,5 @@ ANALYZE customers;
 - [Multicolumn Indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
 - [The Cumulative Statistics System](https://www.postgresql.org/docs/current/monitoring-stats.html)
 - [Query Planning: configuration](https://www.postgresql.org/docs/current/runtime-config-query.html)
+- [PostgreSQL 14 Release Notes: Memoize](https://www.postgresql.org/docs/release/14.0/)
 - [PostgreSQL 19 Release Notes](https://www.postgresql.org/docs/current/release-19.html)

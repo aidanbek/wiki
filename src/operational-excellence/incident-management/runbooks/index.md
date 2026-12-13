@@ -25,3 +25,6 @@
 ## См. также
 
 - [Post-Mortems](../post-mortems/index.md) — разбор инцидента, после которого правят runbook.
+- [Правила алертов и Alertmanager](../../../infrastructure/observability/alerting/alertmanager/index.md) —
+  привязка runbook к алерту через аннотацию `runbook_url` и пример runbook целиком (раздел «Runbook к алерту:
+  пример»).

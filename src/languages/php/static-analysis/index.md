@@ -100,6 +100,36 @@ function legacyTotal(array $rows): int
 - Регулярное выражение по `message` — хрупко: ломается при изменении текста сообщения.
 - `@phpstan-ignore-line` и `@phpstan-ignore-next-line` глушат все ошибки строки, включая будущие.
 
+### Bleeding edge
+
+По обещанию обратной совместимости PHPStan не добавляет новые правила и не меняет смысл уровней в минорных и
+патч-версиях: новые категории ошибок появляются только в мажорной. Чтобы правила, написанные между мажорными
+версиями, не лежали без дела, они выходят в минорных релизах выключенными, а включает их один файл:
+
+```neon
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - phpstan-baseline.neon
+```
+
+- Bleeding edge — предварительная версия следующего мажорного релиза: всё, что в нём есть, станет поведением по
+  умолчанию в следующей мажорной версии.
+- Содержимое — набор флагов `featureToggles` в `conf/bleedingEdge.neon` репозитория phpstan-src. В ветке 2.1.x
+  это, например, `checkPrintfParameterTypes`, `reportTooWideBool`, `checkGenericIterableClasses`, `internalTag`,
+  `reportMethodPurityOverride`, `unusedLabel`. Каждый новый флаг упоминается в release notes минорной версии.
+- Гарантия «минорная версия не приносит новых ошибок» с этим файлом не действует: `composer update` может
+  добавить ошибки в CI. Версия PHPStan при этом всё равно закреплена в `composer.lock`, поэтому ошибки приходят
+  вместе с осознанным обновлением, а не сами.
+- Отдельный флаг, который мешает, выключается в своём конфиге: `parameters.featureToggles.<имя>: false`.
+- Без bleeding edge вывод типов тоже не заморожен: исправления в нём выходят в минорных версиях и могут как
+  убрать старые ошибки, так и показать новые.
+
+Когда включать: в новом проекте — сразу, вместе с высоким уровнем; в существующем — когда baseline под контролем.
+Выигрыш в том, что переход на следующую мажорную версию перестаёт быть событием: новые правила приходят
+порциями по несколько ошибок, а не одним списком на сотни строк. Не включать стоит там, где обновление
+зависимостей автоматизировано и красный CI из-за нового правила некому разбирать.
+
 ## Baseline и как от него уходить
 
 Baseline — файл со списком существующих ошибок, которые PHPStan перестаёт показывать. Он позволяет включить
@@ -367,6 +397,9 @@ vendor/bin/pint --diff=main
 - [PHPStan: Config Reference](https://phpstan.org/config-reference)
 - [PHPStan: The Baseline](https://phpstan.org/user-guide/baseline)
 - [PHPStan: Ignoring Errors](https://phpstan.org/user-guide/ignoring-errors)
+- [PHPStan: What is Bleeding Edge?](https://phpstan.org/blog/what-is-bleeding-edge),
+  [Backward Compatibility Promise](https://phpstan.org/user-guide/backward-compatibility-promise) и
+  [conf/bleedingEdge.neon](https://github.com/phpstan/phpstan-src/blob/2.1.x/conf/bleedingEdge.neon)
 - [PHPStan: PHPDoc Types](https://phpstan.org/writing-php-code/phpdoc-types) и
   [Generics in PHP using PHPDocs](https://phpstan.org/blog/generics-in-php-using-phpdocs)
 - [Larastan](https://github.com/larastan/larastan)

@@ -25,3 +25,5 @@
 ## См. также
 
 - [Consistency](../distributed-systems/consistency/index.md) — модели согласованности: strong/eventual/causal.
+- [Backup & Recovery](../infrastructure/backup-recovery/index.md) — резервные копии и восстановление PostgreSQL,
+  Elasticsearch, Redis; PITR и проверка восстановления.

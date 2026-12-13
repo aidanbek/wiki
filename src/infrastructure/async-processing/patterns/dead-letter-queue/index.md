@@ -19,3 +19,5 @@
 
 - [Надёжная доставка в RabbitMQ](../../../message-queues/rabbitmq/reliability/index.md) — DLX, причины
   dead-lettering, заголовок `x-death`, схемы повторов с задержкой и delivery limit.
+- [Redrive: возврат сообщений из DLQ](../../../message-queues/rabbitmq/reliability/index.md#redrive-возврат-сообщений-из-dlq)
+  — процедура с dynamic shovel в RabbitMQ и redrive policy в SQS.

@@ -30,3 +30,7 @@ change streams, чтение oplog убрано в Debezium 2.0) и публик
 ## См. также
 
 - [Change Data Capture](../index.md) — обзор подходов, включая triggers и polling.
+- [PostgreSQL: логическое декодирование для CDC](../../relational/postgres/wal-and-replication/index.md#Логическое-декодирование-для-cdc-pgoutput-heartbeat-снапшоты)
+  — настройки PostgreSQL и коннектора: `pgoutput`, publication, heartbeat, инкрементальные снапшоты, слоты.
+- [Outbox](../../../distributed-systems/distributed-transactions/outbox/index.md) — Outbox Event Router,
+  `pg_logical_emit_message` и Debezium Server с приёмником RabbitMQ.

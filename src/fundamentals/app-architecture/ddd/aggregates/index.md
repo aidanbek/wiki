@@ -21,3 +21,6 @@ boundary.
   [entities-value-objects](../entities-value-objects/index.md)).
 - Правила проектирования, пример агрегата на PHP 8 и варианты работы с Active Record ORM —
   [Tactical DDD на практике](../tactical-in-practice/index.md).
+- Конкурентные изменения одного агрегата: блокировка строки корня или версия агрегата (optimistic
+  concurrency) — раздел «Версия агрегата» на той же странице; постоянные конфликты версии означают, что
+  граница агрегата слишком широка.

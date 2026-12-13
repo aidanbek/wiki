@@ -97,6 +97,37 @@ spec:
   это заметная нагрузка на узел.
 - Readiness работает всю жизнь контейнера, а не только при старте — ею можно временно снять под с трафика.
 
+### Readiness gate
+
+Probes отвечают только за контейнеры. Readiness gate добавляет к готовности пода внешнее условие, которое
+выставляет не kubelet, а сторонний контроллер:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gate-demo
+spec:
+  readinessGates:
+    - conditionType: "lb.example.com/registered"
+  containers:
+    - name: app
+      image: registry.example.com/shop/api:1.4.2
+```
+
+- Под получает `Ready=True`, только когда готовы все контейнеры (`ContainersReady=True`) и каждое условие из
+  `readinessGates` равно `True`. Условие, которого в `status.conditions` ещё нет, считается `False`.
+- Условие пишет контроллер через PATCH подресурса `status`; `kubectl patch` статус объекта не меняет. Имя условия
+  подчиняется формату ключа label.
+- Основное применение — балансировщики вне кластера, которые шлют трафик прямо на IP подов (AWS Load Balancer
+  Controller, GKE NEG): контроллер открывает gate после того, как под зарегистрирован в target group и прошёл её
+  health check. Без gate rolling update считает новый под готовым и гасит старый раньше, чем балансировщик начал
+  слать трафик на новый.
+- Симптом зависшего gate: `READY 1/1`, а в `kubectl get pod -o wide` колонка `READINESS GATES` показывает `0/1`,
+  выкат стоит. Причину ищут в контроллере, который должен был выставить условие, а не в приложении.
+- Для Traefik или nginx внутри кластера gate не нужен: они читают EndpointSlice, а туда под попадает по обычной
+  readiness.
+
 ## Завершение пода
 
 `kubectl delete pod`, выкат, drain узла, scale down — всё идёт по одной схеме:
@@ -144,6 +175,53 @@ spec:
   закрывает само приложение после `SIGTERM`.
 - `kubectl delete pod --grace-period=0 --force` удаляет объект из API, не дожидаясь подтверждения от узла.
   Процесс может продолжать работать; для StatefulSet это риск двух экземпляров с одним identity.
+
+## PID 1, зомби-процессы и init
+
+Процесс с PID 1 в контейнере получает две обязанности, которых у обычного процесса нет:
+
+- **Сигналы.** Ядро не применяет к PID 1 действие по умолчанию: если приложение не установило обработчик `SIGTERM`,
+  сигнал игнорируется, и под ждёт `SIGKILL` весь grace period.
+- **Усыновление.** Завершившийся процесс остаётся в таблице процессов как зомби (`Z`, `<defunct>`), пока родитель
+  не заберёт код возврата через `wait()`. Если родитель умер раньше, потомка усыновляет PID 1 пространства имён.
+  Приложение, которое не вызывает `wait()` для чужих потомков, зомби копит.
+
+Зомби не занимает память и CPU, но держит PID. Когда счёт доходит до лимита PID пода (`podPidsLimit` kubelet) или
+узла, `fork` начинает возвращать `EAGAIN`: не запускаются exec-probes, `kubectl exec`, новые воркеры. Диагностика —
+`ps -eo pid,ppid,stat,comm | awk '$3 ~ /Z/'` в контейнере.
+
+Откуда берутся осиротевшие процессы: entrypoint на shell, запускающий что-то в фоне; PHP-код с `proc_open`/`exec`
+утилит, которые сами порождают потомков (headless Chrome, `wkhtmltopdf`, `ffmpeg`), убитый по таймауту раньше
+них; exec-probe, прерванный по `timeoutSeconds`. Мастер-процессы PHP-FPM и nginx своих воркеров собирают сами,
+поэтому в типовом поде «nginx + FPM» проблемы нет, пока код не запускает внешние программы.
+
+Варианты решения:
+
+| Способ | Как включить | Что даёт | Цена |
+|---|---|---|---|
+| `tini` | `ENTRYPOINT ["/sbin/tini", "--"]` + `CMD` приложения | PID 1 пересылает сигналы потомку и собирает зомби | ещё один бинарник в образе |
+| `dumb-init` | `ENTRYPOINT ["dumb-init", "--"]` | то же; сигнал уходит всей группе процессов | то же |
+| `docker run --init`, `init: true` в Compose | флаг запуска | Docker подставляет `docker-init` (сборка tini) как PID 1 | в Kubernetes флага нет |
+| `shareProcessNamespace: true` | поле `spec` пода | PID 1 пода — `/pause`, он собирает зомби всех контейнеров | процессы и `/proc/<pid>/root` контейнеров видны друг другу, `kill 1` попадает в `/pause` |
+
+`tini -g` шлёт сигнал всей группе процессов — нужно, когда под tini стоит shell-скрипт. Init не заменяет
+exec-форму `CMD` и не превращает «тяжёлую» остановку в мягкую: он лишь доставляет сигнал.
+
+**Один процесс на контейнер или supervisor внутри.** Под «одним процессом» понимают одну заботу: мастер FPM с
+воркерами — это один сервис.
+
+| | Отдельные контейнеры в поде | Supervisor в одном контейнере |
+|---|---|---|
+| Перезапуск упавшего процесса | kubelet, виден в `RESTARTS` и событиях | supervisor, снаружи не виден |
+| Probes и ресурсы | свои у каждого контейнера | одни на всё; OOM-killer выбирает жертву сам |
+| Логи | поток на контейнер | смешаны или уходят в файлы |
+| Остановка | порядок задаёт kubelet (sidecar, `preStop`) | зависит от `stopwaitsecs` и `stopsignal` supervisor |
+| Масштабирование | веб и воркеры — разные Deployment, разные реплики | только вместе |
+| Когда оправдан | по умолчанию | перенос легаси, локальная разработка, платформа с одним контейнером на сервис |
+
+Supervisor внутри контейнера прячет от Kubernetes ровно то, чем Kubernetes управляет: падения, готовность и
+потребление ресурсов. Если он всё же есть — он должен быть PID 1 или стоять под tini, завершаться при падении
+ключевого процесса и останавливать потомков по `SIGTERM` в пределах grace period.
 
 ## Init- и sidecar-контейнеры
 
@@ -202,6 +280,9 @@ PHP-FPM с nginx в одном поде:
 
 - [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
 - [Pod Termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)
+- [Share Process Namespace between Containers in a Pod](https://kubernetes.io/docs/tasks/configure-pod-container/share-process-namespace/)
+- [docker container run: --init](https://docs.docker.com/reference/cli/docker/container/run/)
+- [tini](https://github.com/krallin/tini) и [dumb-init](https://github.com/Yelp/dumb-init)
 - [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 - [Container Lifecycle Hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)
 - [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)

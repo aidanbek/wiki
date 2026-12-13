@@ -124,6 +124,87 @@ GET /products/_search
 - При равных оценках порядок не определён. В сортировку добавляют детерминированное поле:
   `"sort": ["_score", {"id": "asc"}]`.
 
+### TF-IDF и BM25
+
+Обе формулы перемножают частоту терма в документе (TF) и его редкость в коллекции (IDF); различаются тем, как
+растёт вклад TF и как учитывается длина поля.
+
+| | TF-IDF (классическая формула Lucene) | BM25 |
+|---|---|---|
+| Вклад частоты терма | растёт без предела (в Lucene — как корень из числа вхождений) | насыщается: стремится к пределу `k1 + 1` |
+| Длина поля | норма `1/√длина` — короткое поле всегда выигрывает | длина сравнивается со средней по полю; силу задаёт `b` |
+| Настройка | параметров нет | `k1` (скорость насыщения), `b` (нормализация длины) |
+| Статус в Elasticsearch | убрана: в списке similarity её нет, воспроизводится только через `scripted` | по умолчанию |
+
+Вклад одного терма в BM25:
+
+```text
+score(t, d) = IDF(t) × tf × (k1 + 1) / (tf + k1 × (1 − b + b × len(d) / avg_len))
+```
+
+Практическая разница на каталоге: в TF-IDF описание, где слово «фильтр» повторено двадцать раз, обгоняет товар
+с одним вхождением в названии — «набивка» ключевых слов работает. В BM25 при `k1 = 1.2` второе вхождение
+добавляет заметно меньше первого, а после пяти-шести оценка почти не меняется. Значения `k1` и `b` трогают
+редко и только с набором эталонных запросов: для коротких однородных полей (название, артикул) уместно
+`b` ближе к 0 — длина названия не говорит о релевантности.
+
+```json
+PUT /products
+{
+  "settings": {
+    "index": {
+      "similarity": {
+        "title_bm25": { "type": "BM25", "k1": 1.2, "b": 0.3 }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": { "type": "text", "similarity": "title_bm25" }
+    }
+  }
+}
+```
+
+### Когда хватит полнотекстового поиска PostgreSQL
+
+В PostgreSQL есть свой полнотекст: `tsvector`/`tsquery`, словари со стеммингом (в том числе `russian`),
+GIN-индекс, `websearch_to_tsquery` для пользовательского ввода, `pg_trgm` для опечаток и поиска подстроки
+(см. [типы индексов](../../../../relational/postgres/index-types/index.md)).
+
+```sql
+ALTER TABLE products ADD COLUMN search tsvector
+    GENERATED ALWAYS AS (
+        setweight(to_tsvector('russian', coalesce(title, '')), 'A') ||
+        setweight(to_tsvector('russian', coalesce(description, '')), 'D')
+    ) STORED;
+CREATE INDEX products_search_idx ON products USING gin (search);
+
+SELECT id, title, ts_rank_cd(search, q) AS rank
+FROM products, websearch_to_tsquery('russian', 'масляный фильтр') AS q
+WHERE search @@ q
+ORDER BY rank DESC, id
+LIMIT 20;
+```
+
+| | PostgreSQL FTS | Elasticsearch |
+|---|---|---|
+| Согласованность | индекс обновляется в той же транзакции, рассинхрона нет | отдельное хранилище, eventual consistency, нужна [синхронизация](../indexing-and-sync/index.md) |
+| Ранжирование | `ts_rank`/`ts_rank_cd`: частота, близость, веса A–D; глобальной статистики (IDF) нет | BM25 с IDF, бусты полей, `function_score`, `rank_feature` |
+| Цена ранжирования | для каждой найденной строки читается её `tsvector`; при десятках тысяч совпадений сортировка по рангу медленная | top-N по оценке — штатный режим инвертированного индекса |
+| Анализ текста | словари и конфигурации; синонимы и морфология — через словари на сервере | анализаторы на поле, синонимы, n-граммы, разные анализаторы при индексации и поиске |
+| Фасеты | `GROUP BY` по найденному множеству, каждый фасет — отдельный проход | агрегации в том же запросе |
+| Опечатки, автодополнение | `pg_trgm`, отдельные индексы и запросы | `fuzziness`, `search_as_you_type`, completion suggester |
+| Эксплуатация | ничего нового | кластер, маппинги, переиндексация, мониторинг |
+
+PostgreSQL достаточно, когда поиск — вспомогательная функция: админка, поиск по заказам и клиентам, документы
+одного тенанта, сотни тысяч — единицы миллионов строк, результат фильтруется обычными условиями SQL, а порядок
+«сначала новые» или грубый ранг всех устраивает. Отдельный движок оправдан, когда качество ранжирования —
+продуктовая метрика, нужны фасеты с подсчётами по всей выборке, подсказки и исправление опечаток, морфология и
+синонимы под управлением контент-команды, либо поисковая нагрузка не должна делить ресурсы с транзакционной.
+Промежуточный вариант — начать с PostgreSQL и вынести поиск, когда появится хотя бы два пункта из второго списка:
+цена ошибки — одна таблица и индекс, а не кластер.
+
 ## Точное совпадение артикула поверх текста
 
 Пользователь вводит в одну строку и «колодки камри», и `04465-33450`. Рабочая схема — искать во всех смыслах
@@ -290,6 +371,8 @@ GET /products/_explain/184467
 - [Node query cache settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)
 - [Shard request cache settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/shard-request-cache-settings)
 - [Similarity settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/similarity)
+- [Controlling Text Search: ranking — PostgreSQL](https://www.postgresql.org/docs/current/textsearch-controls.html)
+- [Tables and Indexes for Text Search — PostgreSQL](https://www.postgresql.org/docs/current/textsearch-tables.html)
 - [Function score query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-function-score-query)
 - [Rank feature field type](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/rank-feature)
 - [Explain API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-explain)

@@ -134,6 +134,116 @@ PostgreSQL умеет писать сообщение в WAL и без табл�
 с `transactional = true` делает сообщение частью текущей транзакции. Таблицу чистить не нужно, но читать такие
 сообщения может только потребитель logical decoding, который их понимает.
 
+Запись и проверка через SQL-интерфейс слота (плагин `test_decoding` печатает текст; `peek` читает без сдвига
+позиции слота, `get` — со сдвигом):
+
+```sql
+SELECT pg_create_logical_replication_slot('outbox_peek', 'test_decoding');
+
+BEGIN;
+UPDATE orders SET status = 'paid' WHERE id = 42;
+SELECT pg_logical_emit_message(true, 'outbox', '{"id":"0193b2c4","type":"order.paid","order_id":42}');
+COMMIT;
+
+SELECT lsn, xid, data
+FROM pg_logical_slot_peek_changes('outbox_peek', NULL, NULL)
+WHERE data LIKE 'message:%';
+
+SELECT pg_drop_replication_slot('outbox_peek');
+```
+
+Сообщение приходит строкой вида `message: transactional: 1 prefix: outbox, sz: 51 content:{...}` между `BEGIN` и
+`COMMIT` своей транзакции; при откате транзакции его в потоке нет. С `transactional = false` сообщение пишется
+сразу и переживает откат — для outbox это не подходит. Слот `outbox_peek` нужен только для проверки: забытый, он
+копит WAL, как любой другой (см.
+[слоты](../../../databases/relational/postgres/wal-and-replication/index.md#Слоты-и-переполнение-диска)).
+
+Debezium (3.7) читает такие сообщения только через плагин `pgoutput` и на PostgreSQL 14+. Событие имеет
+`op: "m"`, ключ — `prefix`, а тело лежит в `message.content` в base64 (кодирование задаёт
+`binary.handling.mode`); у транзакционного сообщения в `source` есть `txId` и `lsn`:
+
+```json
+{
+  "op": "m",
+  "ts_ms": 1765612800123,
+  "source": {"connector": "postgresql", "db": "shop", "schema": "", "table": "", "txId": 556, "lsn": 46523128},
+  "message": {
+    "prefix": "outbox",
+    "content": "eyJpZCI6IjAxOTNiMmM0IiwidHlwZSI6Im9yZGVyLnBhaWQiLCJvcmRlcl9pZCI6NDJ9"
+  }
+}
+```
+
+На стороне коннектора нужны `plugin.name=pgoutput`, `message.prefix.include.list=outbox` (иначе придут сообщения
+всех префиксов, включая чужие расширения) и, если таблицы не отслеживаются вовсе,
+`publication.autocreate.mode=no_tables`. Преобразование
+`io.debezium.connector.postgresql.transforms.DecodeLogicalDecodingMessageContent` разворачивает JSON из `content`
+в поле `after` и меняет `op` на `c` — после него событие выглядит как вставка строки, и к нему применим тот же
+Outbox Event Router. Переход с таблицы на сообщения меняет главное в эксплуатации: пропущенное событие нельзя
+перечитать запросом к таблице, единственная копия — в WAL до тех пор, пока его удерживает слот.
+
+### Debezium Server и RabbitMQ
+
+Kafka для CDC не обязательна. Debezium Server — отдельное приложение, которое запускает тот же коннектор и
+отдаёт события в один из приёмников (sink), в том числе в RabbitMQ: `rabbitmq` публикует по AMQP 0-9-1 в
+exchange, `rabbitmqstream` — в stream по собственному протоколу (порт 5552). Конфигурация —
+`application.properties`:
+
+```properties
+debezium.source.connector.class=io.debezium.connector.postgresql.PostgresConnector
+debezium.source.database.hostname=postgres
+debezium.source.database.port=5432
+debezium.source.database.user=debezium
+debezium.source.database.password=${DB_PASSWORD}
+debezium.source.database.dbname=shop
+debezium.source.topic.prefix=shop
+debezium.source.plugin.name=pgoutput
+debezium.source.slot.name=debezium_outbox
+debezium.source.publication.name=dbz_outbox
+debezium.source.publication.autocreate.mode=filtered
+debezium.source.table.include.list=public.outbox
+debezium.source.heartbeat.interval.ms=10000
+debezium.source.offset.storage.file.filename=data/offsets.dat
+debezium.source.offset.flush.interval.ms=0
+
+debezium.transforms=outbox
+debezium.transforms.outbox.type=io.debezium.transforms.outbox.EventRouter
+debezium.transforms.outbox.route.by.field=aggregatetype
+debezium.transforms.outbox.route.topic.replacement=events.${routedByValue}
+
+debezium.sink.type=rabbitmq
+debezium.sink.rabbitmq.connection.host=rabbitmq
+debezium.sink.rabbitmq.connection.port=5672
+debezium.sink.rabbitmq.connection.username=debezium
+debezium.sink.rabbitmq.connection.password=${RABBITMQ_PASSWORD}
+debezium.sink.rabbitmq.connection.virtual.host=/
+debezium.sink.rabbitmq.routingKey.source=key
+debezium.sink.rabbitmq.deliveryMode=2
+debezium.sink.rabbitmq.ackTimeout=30000
+```
+
+Как событие попадает в брокер:
+
+- Exchange по умолчанию — имя топика, то есть результат маршрутизации Router: `events.order`, `events.payment`.
+  Фиксированный exchange задаёт `debezium.sink.rabbitmq.exchange`. Exchange, очереди и привязки должны
+  существовать заранее (definitions брокера): `autoCreateRoutingKey` по умолчанию `false`, а сообщение в
+  несуществующий exchange закрывает канал.
+- Routing key выбирает `routingKey.source`: `static` (по умолчанию; значение из `routingKey`, пустая строка),
+  `topic` (совпадает с именем exchange) или `key` (ключ записи — у Router это `aggregateid`). Маршрутизации по
+  типу события из коробки нет: её получают, разводя типы по exchange через `route.topic.replacement`, либо
+  кладут в `aggregatetype` то, по чему маршрутизируют.
+- `deliveryMode=2` — persistent-сообщения; приёмник ждёт publisher confirm до `ackTimeout` и только после
+  подтверждения пачки коннектор сохраняет offset (LSN). Падение между подтверждением и записью offset даёт
+  повторную публикацию: гарантия та же at-least-once, потребитель обязан быть идемпотентным.
+- Offset хранится вне PostgreSQL: по умолчанию в файле `offset.storage.file.filename`. В Kubernetes это
+  persistent volume и один экземпляр (StatefulSet с одной репликой либо Deployment со стратегией `Recreate`):
+  два экземпляра на одном слоте работать не могут, слот отдаёт поток одному потребителю.
+- Потеря файла offset при живом слоте приводит к повторному снапшоту таблицы и дублям; потеря слота при живом
+  offset — к пропуску событий, записанных за время простоя. Оба случая проверяют на стенде до продакшена.
+
+По сравнению с polling relay это ещё один stateful-процесс и слот, за которым нужно следить; взамен исчезают
+запросы опроса и `UPDATE` каждой строки, а порядок публикации равен порядку коммитов.
+
 ## Порядок и повторы
 
 - Доставка — **at-least-once**. Relay может упасть после публикации, но до `UPDATE`; после рестарта он опубликует те
@@ -204,5 +314,9 @@ Outbox решает сторону отправителя. Принимающа�
 - [Outbox Event Router — Debezium 3.7](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html)
 - [SELECT, The Locking Clause — PostgreSQL](https://www.postgresql.org/docs/current/sql-select.html)
 - [System Administration Functions: pg_logical_emit_message — PostgreSQL](https://www.postgresql.org/docs/current/functions-admin.html)
+- [Logical Decoding: SQL Interface — PostgreSQL](https://www.postgresql.org/docs/current/logicaldecoding-example.html)
+- [Debezium connector for PostgreSQL: message events — Debezium 3.7](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)
+- [Decode logical decoding message content — Debezium 3.7](https://debezium.io/documentation/reference/stable/transformations/decode-logical-decoding-message-content.html)
+- [Debezium Server: RabbitMQ sink — Debezium 3.7](https://debezium.io/documentation/reference/stable/operations/debezium-server.html)
 - [Producer Configs — Apache Kafka 4.4](https://kafka.apache.org/44/configuration/producer-configs/)
 - [Consumer Acknowledgements and Publisher Confirms — RabbitMQ](https://www.rabbitmq.com/docs/confirms)

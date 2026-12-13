@@ -278,6 +278,97 @@ deploy_production:
 review apps, сканеры безопасности. Настройки анализаторов — в
 [статическом анализе](../../../../languages/php/static-analysis/index.md).
 
+### Уязвимости: пороги, исключения, образы
+
+Джоб `audit` из примера блокирует сборку при любой находке. На живом проекте это быстро приводит к
+`allow_failure: true` и к тому, что джоб никто не читает. Рабочая схема — явный порог и исключения с владельцем.
+
+**Порог.** Блокируют то, что реально чинят в этот же день, остальное — отчётом:
+
+| Уровень | MR-пайплайн | Пайплайн default-ветки | Scheduled |
+|---|---|---|---|
+| critical, high с доступным исправлением | блокирует | блокирует | блокирует, уведомление |
+| medium, low | не блокирует | не блокирует | отчёт, задача в бэклог |
+| без исправления (unfixed) | не блокирует | не блокирует | отчёт; пересмотр при выходе патча |
+| abandoned-пакет | не блокирует | не блокирует | отчёт |
+
+Для Composer порог и исключения живут в `composer.json` (блок `config.policy`, см.
+[Composer](../../../../languages/php/composer/index.md)); `composer audit` возвращает 0, если нарушений нет, и 1,
+если есть:
+
+```json
+{
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-severity": ["low", "medium"],
+                "ignore-id": {
+                    "GHSA-xxxx-xxxx-xxxx": {
+                        "on-block": false,
+                        "reason": "SHOP-1234 до 2027-01-31: уязвимый компонент не используется, обновление требует PHP 8.5"
+                    }
+                }
+            },
+            "abandoned": {
+                "audit": "report"
+            }
+        }
+    }
+}
+```
+
+**Исключения.** Каждое — с причиной, задачей и датой пересмотра; без даты исключение становится вечным.
+
+- У Composer поля срока нет: дату пишут в `reason`, а пересмотр обеспечивает ревью `composer.json` и
+  scheduled-джоб. `on-block: false` снимает запрет на установку версии, но оставляет находку в отчёте `audit`;
+  `on-audit: false` — наоборот.
+- Trivy поддерживает срок прямо в `.trivyignore`: после даты исключение перестаёт действовать, и джоб снова падает.
+
+```text
+CVE-2026-12345 exp:2027-01-31
+```
+
+- Исключение — это коммит: он проходит ревью, а в `git blame` видно, кто и когда принял риск. Глобальные
+  `--ignore-severity high` в команде джоба или `allow_failure: true` такого следа не оставляют.
+
+**Образы.** `composer audit` видит только PHP-зависимости. Пакеты ОС базового образа, расширения и бинарники
+проверяет сканер образов — после сборки, по digest, до деплоя:
+
+```yaml
+image_scan:
+  stage: build
+  image:
+    name: aquasec/trivy:0.67.2
+    entrypoint: [""]
+  needs:
+    - job: build_image
+      artifacts: true
+  variables:
+    TRIVY_USERNAME: $CI_REGISTRY_USER
+    TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
+  script:
+    - >
+      trivy image
+      --severity HIGH,CRITICAL
+      --ignore-unfixed
+      --exit-code 1
+      --ignorefile .trivyignore
+      "$CI_REGISTRY_IMAGE@$IMAGE_DIGEST"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+- `--ignore-unfixed` убирает уязвимости, для которых дистрибутив ещё не выпустил исправление: блокировать по ним
+  бессмысленно, действие невозможно. `--severity` задаёт порог, `--exit-code 1` делает джоб красным.
+- Джобы деплоя получают `needs` на `image_scan`: непроверенный образ в окружение не уходит.
+- Образ стареет без коммитов: тот же джоб в scheduled-пайплайне сканирует образ, который сейчас в production.
+- Встроенный вариант GitLab — шаблон `Jobs/Container-Scanning.gitlab-ci.yml` (тоже Trivy): переменные `CS_IMAGE`,
+  `CS_SEVERITY_THRESHOLD`, `CS_IGNORE_UNFIXED`, отчёт `gl-container-scanning-report.json`. На Free и Premium это
+  джоб с отчётом-артефактом; находки в MR и на вкладке Security, а также allowlist (`vulnerability-allowlist.yml`)
+  — Ultimate.
+- Меньше пакетов в образе — меньше находок и шума: минимальный базовый образ и multi-stage сборка без
+  dev-инструментов в финальной стадии.
+
 ## Composer-пакет
 
 У пакета нет `composer.lock` в репозитории и нет деплоя; его задача — доказать совместимость с диапазоном версий PHP
@@ -447,6 +538,10 @@ publish:
   [Code coverage](https://docs.gitlab.com/ci/testing/code_coverage/)
 - [Use BuildKit to build Docker images](https://docs.gitlab.com/ci/docker/using_buildkit/)
 - [Composer packages in the package registry](https://docs.gitlab.com/user/packages/composer_repository/)
+- [Composer: Config — policy](https://getcomposer.org/doc/06-config.md#policy) и
+  [Composer: audit](https://getcomposer.org/doc/03-cli.md#audit)
+- [Trivy: Filtering](https://trivy.dev/latest/docs/configuration/filtering/)
+- [Container scanning](https://docs.gitlab.com/user/application_security/container_scanning/)
 - [Pipeline efficiency](https://docs.gitlab.com/ci/pipelines/pipeline_efficiency/)
 - [Debugging CI/CD pipelines](https://docs.gitlab.com/ci/debugging/)
 - [CI Lint API](https://docs.gitlab.com/api/lint/)

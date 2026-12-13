@@ -160,6 +160,56 @@ workspace "Online Shop" "Модель условного интернет-маг
 но не запускался: Structurizr локально не установлен. Перед использованием стоит прогнать команду `validate`
 из состава Structurizr.
 
+### Разбиение на файлы: `!include`
+
+Один `workspace.dsl` на систему из десятка containers разрастается до сотен строк, и любые две ветки
+конфликтуют в нём при merge. Директива `!include <file|directory|url>` подставляет в это место текст другого
+источника:
+
+| Аргумент | Что подключается | Ограничение |
+|----------|------------------|-------------|
+| файл | один DSL-фрагмент | путь относительный; файл лежит в каталоге родительского файла или глубже |
+| каталог | все DSL-файлы каталога | то же правило пути; порядок — «как файлы обнаружены», сортировка не обещана |
+| URL | один DSL-файл | только HTTPS |
+
+```text
+workspace "Online Shop" "Модель условного интернет-магазина" {
+
+    !identifiers hierarchical
+
+    model {
+        !include model/people.dsl
+        !include model/external-systems.dsl
+        !include model/shop.dsl
+        !include model/relationships.dsl
+    }
+
+    views {
+        !include views/shop.dsl
+        !include https://example.com/structurizr/styles.dsl
+    }
+}
+```
+
+Что из этого следует:
+
+- Содержимое подставляется как текст, а не как модуль. Фрагмент — не самостоятельный workspace: в
+  `model/shop.dsl` лежит только блок `shop = softwareSystem ... { ... }`, без обёрток `workspace` и `model`.
+  Отдельно такой файл не валидируется — проверяют корневой `workspace.dsl`.
+- Область видимости общая. Идентификатор, объявленный в `people.dsl`, доступен в `relationships.dsl`, и
+  порядок подключения значим: элемент должен быть объявлен раньше связи, которая на него ссылается. Поэтому
+  файлы перечисляют явно, а каталогом подключают только независимые друг от друга фрагменты (например, по
+  файлу на view).
+- Выйти из каталога родительского файла (`../shared/styles.dsl`) нельзя. Общие для нескольких репозиториев
+  стили и темы подключают по HTTPS-URL либо копируют; сборка при этом начинает зависеть от доступности URL.
+- Типичное деление: люди и внешние системы; по файлу на software system; связи между системами; views; стили.
+  Связи внутри системы удобнее держать в её файле — тогда команда правит один файл.
+
+`!include` решает задачу «один workspace, много файлов». Когда нужно несколько workspace поверх общей модели
+(landscape всей компании и детальные workspace команд), используют `workspace extends <файл|url> { ... }`:
+дочерний workspace видит идентификаторы родителя и дополняет существующий элемент через `!element <id> { ... }`.
+Пример с `!include` сверен со справочником и тоже не запускался.
+
 ## C4 и ADR
 
 Диаграмма отвечает на вопрос «как устроено», [ADR](../architecture-decisions/index.md) — «почему так». Связки,
@@ -211,3 +261,5 @@ workspace "Online Shop" "Модель условного интернет-маг
 - [C4 model, Queues and topics](https://c4model.com/abstractions/queues-and-topics)
 - [Structurizr DSL, Language reference](https://docs.structurizr.com/dsl/language)
 - [Structurizr DSL, Implied relationships](https://docs.structurizr.com/dsl/cookbook/implied-relationships/)
+- [Structurizr DSL, Includes](https://docs.structurizr.com/dsl/includes)
+- [Structurizr DSL, Workspace extension](https://docs.structurizr.com/dsl/cookbook/workspace-extension/)

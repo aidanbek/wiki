@@ -298,6 +298,60 @@ stdout_logfile=/var/log/worker.log
 stopwaitsecs=90
 ```
 
+Параметры Supervisor, от которых зависит остановка и перезапуск (значения по умолчанию — из документации
+Supervisor 4):
+
+| Параметр | По умолчанию | Что делает и что ставить воркеру |
+| --- | --- | --- |
+| `stopsignal` | `TERM` | Сигнал остановки. `queue:work` и Horizon корректно завершаются по `TERM`, менять не нужно. Другим программам нужен свой: PHP-FPM и nginx завершают запросы по `QUIT`, а по `TERM` обрывают их |
+| `stopwaitsecs` | 10 | Сколько ждать выхода после `stopsignal`, прежде чем послать `KILL`. Больше самой долгой задачи |
+| `stopasgroup` / `killasgroup` | `false` | Слать сигнал всей группе процессов. Нужно, если команда запущена через shell или задача порождает дочерние процессы; `stopasgroup=true` включает и `killasgroup` |
+| `startsecs` | 1 | Сколько секунд процесс должен прожить, чтобы старт считался успешным (переход из `STARTING` в `RUNNING`). Выход раньше — неудачный старт, даже с кодом 0 |
+| `startretries` | 3 | Число неудачных стартов подряд, после которого процесс получает состояние `FATAL` и Supervisor перестаёт его поднимать |
+| `autorestart` | `unexpected` | `unexpected` перезапускает только при коде выхода не из `exitcodes` (по умолчанию `0`); `true` — всегда |
+
+Два следствия для воркеров Laravel:
+
+- `autorestart=true`, а не значение по умолчанию: воркер, завершившийся по `--max-time`, `--max-jobs` или
+  `queue:restart`, выходит с кодом 0, и при `unexpected` Supervisor его не поднимет — пул воркеров молча
+  уменьшается.
+- Воркер, который падает сразу после запуска (нет соединения с Redis, ошибка в конфиге после выкладки), за три
+  попытки уходит в `FATAL` и остаётся лежать, когда зависимость уже вернулась. `startsecs` оставляют небольшим,
+  `startretries` увеличивают, а на состояние `FATAL` ставят алерт (`supervisorctl status`). По той же причине
+  под Supervisor не запускают `queue:work --once` и `--stop-when-empty`: быстрый выход засчитывается как
+  неудачный старт.
+
+То же под systemd — шаблонный unit `laravel-worker@.service`, экземпляры `laravel-worker@1` … `@4`:
+
+```ini
+[Unit]
+Description=Laravel queue worker %i
+After=network-online.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/app
+ExecStart=/usr/bin/php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+KillMode=mixed
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target
+```
+
+- `TimeoutStopSec` — аналог `stopwaitsecs`: сколько ждать после `KillSignal`, прежде чем послать `SIGKILL`. Без
+  явного значения берётся `DefaultTimeoutStopSec` менеджера (в стандартной сборке 90 секунд).
+- `KillMode` определяет, кому идут сигналы. `control-group` (по умолчанию) шлёт `SIGTERM` сразу всем процессам
+  cgroup юнита: дочерний процесс задачи (`ffmpeg`, `pg_dump`, `Process::run()`) погибнет одновременно с тем, как
+  воркер начнёт дорабатывать задачу. `mixed` шлёт `SIGTERM` только главному процессу, а `SIGKILL` по истечении
+  таймаута — всем оставшимся; для воркеров это правильный режим. `process` и `none` оставляют осиротевшие
+  процессы, документация systemd их не рекомендует.
+- `Restart=always`, а не `on-failure`, по той же причине, что `autorestart=true`: штатный выход с кодом 0
+  `on-failure` не перезапускает.
+
 Правила, из-за нарушения которых задачи обрываются посреди работы:
 
 - Время ожидания перед принудительным убийством (`stopwaitsecs` в Supervisor, `terminationGracePeriodSeconds`
@@ -314,6 +368,81 @@ stopwaitsecs=90
   изменение конструктора ломает уже поставленные задачи — такие изменения выкладывают в два шага.
 - `queue:pause` и `queue:continue` приостанавливают выборку из очереди, не останавливая процессы, — на время
   работ с зависимостью.
+
+## Планировщик: schedule:run
+
+Планировщик Laravel — не демон: cron (или Kubernetes CronJob) раз в минуту запускает `php artisan schedule:run`,
+команда сравнивает текущее время с расписанием из `routes/console.php` и запускает то, что пора. Отсюда три
+вопроса, которые фреймворк сам не решает: что делать, если прошлый запуск ещё идёт, если `schedule:run`
+выполняется на нескольких серверах и что такое «02:30» в день перевода часов.
+
+```php
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('feeds:export')
+    ->everyFiveMinutes()
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->runInBackground();
+
+Schedule::command('reports:daily')
+    ->dailyAt('03:15')
+    ->timezone('Asia/Almaty')
+    ->onOneServer();
+
+Schedule::call(fn () => Cache::forget('rates'))
+    ->name('rates:flush')
+    ->hourly()
+    ->onOneServer();
+```
+
+| Метод | От чего защищает | На чём основан | Срок блокировки |
+| --- | --- | --- | --- |
+| `withoutOverlapping($minutes)` | Новый запуск, пока предыдущий не закончился | Блокировка в кэше приложения, снимается по завершении задачи | 1440 минут (24 часа), если не задано иное |
+| `onOneServer()` | Один и тот же запуск на нескольких серверах | Атомарная блокировка в кэше с ключом «имя задачи + время `Hi`»; выигрывает первый сервер | 3600 секунд |
+
+- Это разные защиты, и обычно нужны обе: `onOneServer` не мешает задаче, стартовавшей в 10:00, пересечься с
+  запуском в 10:05, а `withoutOverlapping` без общего кэша действует только в пределах одного сервера.
+- `onOneServer` требует, чтобы кэш по умолчанию был `database`, `memcached`, `dynamodb` или `redis` и чтобы все
+  серверы ходили в один и тот же экземпляр; хранилище для блокировок меняется через `Schedule::useCache()`.
+  Замыканию обязательно нужно имя (`name()`), иначе оно выполнится на каждом сервере.
+- Блокировка `withoutOverlapping` снимается при завершении задачи. Если процесс убит (`SIGKILL`, OOM, выселение
+  пода), она остаётся до истечения срока, и задача молча пропускается — при значении по умолчанию до суток.
+  Поэтому срок задают явно, немного больше максимальной длительности задачи; снять зависшие блокировки вручную —
+  `php artisan schedule:clear-cache`.
+- Ключ `onOneServer` содержит часы и минуты, поэтому часы серверов должны совпадать с точностью до минуты.
+- Задачи одной минуты выполняются последовательно в порядке объявления: долгая задача задерживает остальные.
+  `runInBackground()` (только для `command` и `exec`) запускает их параллельно.
+- В Kubernetes `schedule:run` запускают одним CronJob с `concurrencyPolicy: Forbid` (см.
+  [Workloads](../../../../infrastructure/containerization/k8s/workloads/index.md)): под один, и `onOneServer`
+  нужен лишь как страховка. Кэш блокировок при этом обязан быть общим (Redis, БД): `file`-кэш живёт в файловой
+  системе пода и исчезает вместе с ним. Тяжёлую работу из пода планировщика выносят в очередь
+  (`Schedule::job(...)`), чтобы минутный под не жил дольше минуты.
+- Реализация блокировок — та же `Cache::lock`, что описана в
+  [распределённых блокировках на Redis](../../../../databases/nosql/key-value/redis/distributed-locks/index.md),
+  со всеми её ограничениями: это защита от дублей, а не гарантия единственности.
+
+Часовые пояса и перевод часов. По умолчанию время расписания — это `app.timezone`; `timezone()` задаёт пояс
+задаче, `app.schedule_timezone` — всем задачам. Если пояс переводит часы, локальное время дважды в год ведёт
+себя не так, как ждёт расписание:
+
+- Весной час пропадает (в Европе 02:00–03:00 в ночь перевода): задача на 02:30 в этот день не запустится вовсе.
+- Осенью час повторяется (01:00–02:00 или 02:00–03:00 в зависимости от пояса): задача на 02:30 запустится
+  дважды, с интервалом в час.
+- Интервальные задачи (`everyFiveMinutes`, `hourly`) перевод часов не ломает; страдают привязанные к времени
+  суток.
+
+Документация Laravel по этой причине советует не привязывать расписание к поясам с переводом часов. Практика:
+`app.timezone = UTC` и расписание в UTC; если отчёт должен выходить «в девять утра по местному» в поясе с DST —
+не ставить запуск на интервал с 01:00 до 03:00 местного времени и делать задачу идемпотентной (отчёт за дату, а
+не «за последние 24 часа»), тогда повторный запуск безвреден, а пропущенный восстанавливается ручным запуском с
+параметром даты. Пояс `Asia/Almaty` часы не переводит, для него проблема не возникает. Та же логика действует
+для `timeZone` в Kubernetes CronJob и для системного cron.
+
+После выкладки долгоживущий `schedule:run` (он живёт всю минуту, если есть задачи чаще раза в минуту)
+прерывают командой `php artisan schedule:interrupt`; `schedule:list` показывает расписание и время следующего
+запуска — им удобно проверять выражения после изменения.
 
 ## Диагностика
 
@@ -340,5 +469,12 @@ stopwaitsecs=90
 - [Laravel 13.x: Queues](https://laravel.com/docs/13.x/queues)
 - [Laravel 13.x: Horizon](https://laravel.com/docs/13.x/horizon)
 - [Laravel 13.x: Deployment](https://laravel.com/docs/13.x/deployment)
+- [Laravel 13.x: Task Scheduling](https://laravel.com/docs/13.x/scheduling) и
+  [CacheSchedulingMutex](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Console/Scheduling/CacheSchedulingMutex.php)
+  — ключ и срок блокировки `onOneServer`.
+- [Supervisor: Configuration File](https://supervisord.org/configuration.html) — параметры секции `[program:x]`.
+- [systemd.kill](https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html) и
+  [systemd.service](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html) — `KillMode`,
+  `KillSignal`, `TimeoutStopSec`, `Restart`.
 - [laravel/framework 13.x: Queue\Worker](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Queue/Worker.php)
   — обработка сигналов и условия остановки.

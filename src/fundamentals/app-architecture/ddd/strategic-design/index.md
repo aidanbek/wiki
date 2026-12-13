@@ -98,6 +98,125 @@ Core здесь — Ordering и Offers (то, чем площадка отлич
 Identity, Payments, Notifications. Механика доставки событий между контекстами —
 [Domain Events](../domain-events/index.md).
 
+### Anticorruption Layer в коде
+
+ACL — единственный паттерн карты, который целиком пишет downstream-команда, поэтому его стоит разобрать до
+кода. По Эвансу, слой говорит с чужой системой на её языке, а своему контексту отдаёт объекты его
+собственной модели. Внутри три роли:
+
+| Роль | Что делает | В примере ниже |
+|------|-----------|----------------|
+| Интерфейс в терминах своей модели | то, что видит домен; о провайдере он не знает | `PaymentGateway`, `PaymentResult`, `PaymentOutcome` |
+| Adapter | вызывает чужой API, знает его транспорт, ошибки и авторизацию | `AcmePayGateway` |
+| Translator | переводит чужие структуры и статусы в свои; без ввода-вывода | `AcmePayTranslator` |
+
+Четвёртую роль, Facade, вводят, когда чужой интерфейс слишком широк: фасад сужает его до нужных операций,
+оставаясь в чужой модели, а перевод по-прежнему делает translator.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Shop\Payments\Domain;
+
+enum PaymentOutcome: string
+{
+    case Paid = 'paid';
+    case Declined = 'declined';
+    case Pending = 'pending';
+}
+
+final readonly class PaymentResult
+{
+    public function __construct(
+        public string $paymentId,
+        public PaymentOutcome $outcome,
+        public ?string $declineReason,
+    ) {
+    }
+}
+
+interface PaymentGateway
+{
+    public function statusOf(string $paymentId): PaymentResult;
+}
+```
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Shop\Payments\Infrastructure\AcmePay;
+
+use Shop\Payments\Domain\PaymentGateway;
+use Shop\Payments\Domain\PaymentOutcome;
+use Shop\Payments\Domain\PaymentResult;
+
+final readonly class AcmePayTranslator
+{
+    /**
+     * @param array{invoice: string, state: string, rc?: string} $payload
+     */
+    public function toResult(array $payload): PaymentResult
+    {
+        $outcome = match ($payload['state']) {
+            'CHARGED', 'SETTLED' => PaymentOutcome::Paid,
+            'AUTH', 'NEW', '3DS_WAIT' => PaymentOutcome::Pending,
+            'REJECTED', 'EXPIRED', 'REVERSED' => PaymentOutcome::Declined,
+            default => throw new UnknownProviderState($payload['state']),
+        };
+
+        return new PaymentResult(
+            $payload['invoice'],
+            $outcome,
+            $outcome === PaymentOutcome::Declined ? ($payload['rc'] ?? null) : null,
+        );
+    }
+}
+
+final readonly class AcmePayGateway implements PaymentGateway
+{
+    public function __construct(
+        private AcmePayClient $client,
+        private AcmePayTranslator $translator,
+    ) {
+    }
+
+    public function statusOf(string $paymentId): PaymentResult
+    {
+        return $this->translator->toResult($this->client->getInvoice($paymentId));
+    }
+}
+```
+
+`AcmePayClient` (HTTP-клиент провайдера) и исключение `UnknownProviderState` в листинг не включены; пример не
+запускался.
+
+Правила, по которым слой остаётся слоем:
+
+- Семь статусов провайдера сведены к трём исходам, которые различает заказ. Неизвестный статус — исключение,
+  а не `Pending` по умолчанию: новое значение на стороне upstream должно быть замечено, а не молча
+  истолковано.
+- Имена провайдера (`invoice`, `rc`, `3DS_WAIT`) не выходят за пределы каталога `Infrastructure\AcmePay`.
+  Проверка: поиск по этим именам вне каталога ничего не находит; правило закрепляют архитектурным тестом
+  или запретом зависимостей в статанализе.
+- Translator — чистая функция, её тестируют таблицей «чужой payload → свой объект» на записанных ответах
+  провайдера. Adapter проверяют контрактным тестом против песочницы.
+- Слой работает в обе стороны: вебхук провайдера проходит через тот же translator, прежде чем станет
+  командой или событием своего контекста. Для входящих событий шины роль ACL выполняет потребитель —
+  он переводит published language соседа в команды своей модели (про дубли и порядок —
+  [Idempotent Consumer](../../../../distributed-systems/distributed-transactions/idempotent-consumer/index.md)).
+- Бизнес-правил в слое нет. Решение «отклонённый платёж отменяет заказ» принимает домен; слой лишь сообщает,
+  что платёж отклонён.
+
+Когда ACL не нужен: upstream — generic-контекст с пригодной моделью (тогда conformist дешевле), либо
+интеграция сводится к передаче идентификатора. Когда недостаточен: чужая система диктует не только
+структуры, но и процесс (порядок шагов, свои таймауты и повторы) — тогда между контекстами появляется
+отдельный контекст интеграции со своим состоянием, а не слой трансляции. При миграции с legacy ACL ставят
+между новой и старой системой, чтобы новая модель не унаследовала старую схему.
+
 ## Event Storming
 
 Event Storming (Alberto Brandolini) — воркшоп, на котором домен выкладывают стикерами событий на длинной

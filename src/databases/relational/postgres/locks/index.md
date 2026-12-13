@@ -139,6 +139,93 @@ RETURNING j.id, j.payload;
 есть нагрузка на [vacuum](../vacuum/index.md); длинная транзакция в соседнем сервисе быстро раздувает её. Оба
 модификатора действуют только на блокировки строк: табличную `ROW SHARE` запрос всё равно ждёт.
 
+## Оптимистичная блокировка
+
+`FOR UPDATE` держит строку всё время между чтением и записью. Когда между ними HTTP-запрос к внешней системе,
+экран редактирования у пользователя или просто редкие конфликты, блокировку не берут вовсе, а конфликт
+обнаруживают при записи: строка хранит номер версии, `UPDATE` проверяет, что версия не изменилась, и
+увеличивает её.
+
+```sql
+ALTER TABLE orders ADD COLUMN version integer NOT NULL DEFAULT 0;
+
+SELECT id, status, total, version FROM orders WHERE id = 42;
+
+UPDATE orders
+SET status = 'paid', version = version + 1
+WHERE id = 42 AND version = 7;
+```
+
+Признак конфликта — не ошибка, а число затронутых строк: `UPDATE 0` значит, что кто-то успел изменить строку (или
+удалить её), и свои изменения на прочитанных данных применять нельзя. На Read Committed это работает без
+дополнительных условий: второй `UPDATE` ждёт завершения первого, после его коммита перепроверяет `WHERE` на
+новой версии строки (см. [mvcc](../mvcc/index.md)), условие `version = 7` уже ложно — строка не обновляется.
+На Repeatable Read тот же конфликт приходит ошибкой `40001`.
+
+```php
+final class OrderRepository
+{
+    public function save(Order $order): void
+    {
+        $affected = DB::table('orders')
+            ->where('id', $order->id)
+            ->where('version', $order->version)
+            ->update([
+                'status' => $order->status->value,
+                'total' => $order->total,
+                'version' => $order->version + 1,
+                'updated_at' => now(),
+            ]);
+
+        if ($affected === 0) {
+            throw new ConcurrentModificationException("Order {$order->id} was modified concurrently");
+        }
+
+        $order->version++;
+    }
+}
+```
+
+В Eloquent встроенной поддержки нет: `$model->save()` строит `UPDATE ... WHERE id = ?` без версии, поэтому
+условие добавляют через query builder, как выше, и проверяют возвращённое число строк. `updated_at` в роли
+версии ненадёжен: два изменения в пределах точности колонки (по умолчанию секунда) неразличимы. Системная
+колонка `xmin` меняется при каждом обновлении и подходит как версия без изменения схемы, но значение не
+переживает `pg_dump`/restore и логическую репликацию и неудобно для передачи клиенту.
+
+| | `SELECT ... FOR UPDATE` | Версия строки |
+|---|---|---|
+| Конфликт | второй ждёт, затем работает с новыми данными | второй получает отказ и решает сам: перечитать и повторить либо вернуть ошибку |
+| Блокировка между чтением и записью | держится, нужна одна транзакция на весь цикл | нет, чтение и запись могут быть в разных транзакциях и запросах |
+| Частые конфликты | очередь на строке, пропускная способность предсказуема | много повторов, полезная работа выбрасывается |
+| Риски | длинные транзакции, deadlock при разном порядке, очередь за `idle in transaction` | забытая проверка числа строк; обход версии массовым `UPDATE` |
+| Где уместно | остатки, балансы, счётчики — горячие строки с короткой транзакцией | редактирование в админке, агрегат DDD, `If-Match`/ETag в API |
+
+Версия защищает одну строку. Если инвариант охватывает несколько строк (сумма позиций заказа), версию держат на
+корне агрегата и увеличивают при любом изменении его частей — тогда конкурентные правки разных позиций одного
+заказа тоже конфликтуют. В HTTP API версия уходит клиенту как `ETag`, возвращается в `If-Match`, а конфликт
+отдаётся кодом `412` или `409`.
+
+### Какие ошибки повторять
+
+Повторять нужно транзакцию целиком, начиная с чтения: решение, принятое на старых данных, после конфликта
+недействительно.
+
+| Сигнал | Когда возникает | Действие |
+|---|---|---|
+| `40001 serialization_failure` | Repeatable Read и Serializable: конкурентное изменение прочитанных данных | повторить транзакцию |
+| `40P01 deadlock_detected` | любой уровень: цикл ожидания блокировок | повторить транзакцию; при частых — чинить порядок блокировок |
+| 0 строк при проверке версии | оптимистичная блокировка | перечитать и повторить либо вернуть конфликт вызывающему |
+| `55P03 lock_not_available` | `NOWAIT` или истёк `lock_timeout` | повторить с паузой; для DDL — см. очередь блокировок выше |
+| `23505 unique_violation` | гонка двух вставок с одним ключом | не повторять вслепую: `ON CONFLICT` либо обработка как «уже существует» |
+
+Правила повтора: ограниченное число попыток (3–5) с растущей паузой и случайным разбросом; внутри повторяемого
+блока не должно быть необратимых внешних эффектов (отправка письма, HTTP-вызов, публикация в брокер) — их
+выносят после коммита или делают идемпотентными (см.
+[idempotent-consumer](../../../../distributed-systems/distributed-transactions/idempotent-consumer/index.md)).
+В Laravel `DB::transaction($callback, attempts: 3)` повторяет замыкание при ошибках конкурентного доступа
+(deadlock, serialization failure) и только на внешнем уровне транзакции; ожидания между попытками в нём нет, а
+исключение о конфликте версии он не повторяет — этот цикл пишут сами.
+
 ## Advisory locks
 
 Блокировки по произвольному числовому ключу, смысл которого задаёт приложение: «только один экземпляр cron-задачи»,
@@ -226,6 +313,9 @@ ORDER BY l.granted DESC, l.waitstart;
 - [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 - [ALTER TABLE](https://www.postgresql.org/docs/current/sql-altertable.html)
 - [SELECT: The Locking Clause](https://www.postgresql.org/docs/current/sql-select.html)
+- [Transaction Isolation: Read Committed, Repeatable Read](https://www.postgresql.org/docs/current/transaction-iso.html)
+- [PostgreSQL Error Codes](https://www.postgresql.org/docs/current/errcodes-appendix.html)
+- [Database Transactions: Handling Deadlocks — Laravel 13](https://laravel.com/docs/13.x/database#database-transactions)
 - [Lock Management](https://www.postgresql.org/docs/current/runtime-config-locks.html)
 - [Client Connection Defaults: lock_timeout](https://www.postgresql.org/docs/current/runtime-config-client.html)
 - [System Information Functions: pg_blocking_pids](https://www.postgresql.org/docs/current/functions-info.html)
