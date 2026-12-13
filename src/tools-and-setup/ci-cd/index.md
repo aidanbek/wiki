@@ -22,6 +22,8 @@ Continuous Integration / Continuous Delivery — автоматизация сб
 - [GitLab CI](gitlab-ci/index.md) — встроенный в GitLab pipeline через `.gitlab-ci.yml`.
 - [Jenkins](jenkins/index.md) — гибкий self-hosted сервер-ветеран с плагинами.
 
+См. также рабочий пример: [пайплайн Laravel-сервиса в GitLab CI](gitlab-ci/laravel-pipeline/index.md).
+
 ## Подводные камни
 
 - Медленные/флакающие тесты обесценивают весь pipeline — следить за временем и стабильностью.

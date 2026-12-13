@@ -20,3 +20,4 @@
 
 - [Rate Limiting в API](../../../web-development/api-design/rate-limiting/index.md) — лимиты как часть контракта API.
 - [Rate Limiter](../../../system-design/case-studies/rate-limiter/index.md) — разбор распределённого дизайна лимитера.
+- [Redis: команды и атомарность](../../../databases/nosql/key-value/redis/commands-and-atomicity/index.md) — атомарный счётчик на Lua и `INCREX`, скользящее окно.

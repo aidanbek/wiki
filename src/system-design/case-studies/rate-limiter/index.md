@@ -28,3 +28,4 @@
 ## См. также
 
 - [rate limiting](../../../web-development/api-design/rate-limiting/index.md) — лимиты со стороны дизайна API.
+- [Redis: команды и атомарность](../../../databases/nosql/key-value/redis/commands-and-atomicity/index.md) — почему `INCR` + `EXPIRE` не атомарны, Lua-варианты.

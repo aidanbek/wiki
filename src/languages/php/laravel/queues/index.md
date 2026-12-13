@@ -333,6 +333,7 @@ stopwaitsecs=90
 - [Supervisor](../../../../infrastructure/process-management/supervisor/index.md) — процесс-менеджер для воркеров.
 - [Octane](../octane/index.md) — те же правила про состояние в долгоживущем процессе.
 - [PHP Testing](../../../../testing/php-testing/index.md) — `Queue::fake()` и тесты задач.
+- [Redis в Laravel](../../../../databases/nosql/key-value/redis/laravel/index.md) — ключи очереди в Redis, память, политика вытеснения, Horizon и Cluster.
 
 ## Источники
 

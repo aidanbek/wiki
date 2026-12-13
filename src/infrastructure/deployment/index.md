@@ -25,3 +25,5 @@
 ## См. также
 
 - [GitOps](../../infrastructure-as-code/gitops/index.md) — доставка через Git: деплой = merge, откат = revert.
+- [Окружения и деплой в GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md) —
+  `environment`, `resource_group`, продвижение одного образа по средам.

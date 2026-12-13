@@ -12,3 +12,7 @@
 - Проблема: старые записи накапливают высокий count и душат новых популярных → Window-LFU, TinyLFU (time windows /
   sketch).
 - Сложнее в реализации, больше метаданных.
+
+## См. также
+
+- [Redis: память и вытеснение](../../../../../databases/nosql/key-value/redis/memory-and-eviction/index.md) — LFU на счётчике Морриса с затуханием.

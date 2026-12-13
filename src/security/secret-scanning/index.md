@@ -23,3 +23,6 @@
   Manager), см. [secrets-management](../../infrastructure/secrets-management/index.md).
 - [Env vars](../../infrastructure/secrets-management/env-variables/index.md) лучше хардкода, но легко утекают
   (логи, дампы, child-процессы) — подходят для несекретной конфигурации.
+
+См. также: [переменные и секреты GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/variables-and-secrets/index.md)
+— secret push protection и pipeline secret detection.

@@ -21,3 +21,6 @@
 - Сложность и eventual consistency между write и read; часто комбинируется с Event Sourcing, но независим от него (см.
   [event-sourcing](../event-sourcing/index.md)). Команда здесь — сообщение с намерением, которое исполняет отдельный
   handler, а не GoF-[command](../../design-patterns/gof/behavioral/command/index.md) с `execute()`.
+
+См. также: [Elasticsearch: индексация и синхронизация](../../../databases/nosql/search/elasticsearch/indexing-and-sync/index.md)
+— поисковый индекс как модель чтения поверх PostgreSQL.

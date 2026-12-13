@@ -24,3 +24,5 @@
 - Версии: в Helm 4 (ноябрь 2025) новые релизы ставятся через server-side apply, `--atomic` стал `--rollback-on-failure`;
   Helm 3 получает только security-фиксы до 10.02.2027.
 - Часто ставят в связке с [GitOps](../gitops/index.md): чарт + values в Git, выкат через Argo CD/Flux.
+
+См. также: [`helm upgrade` из джоба GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md).

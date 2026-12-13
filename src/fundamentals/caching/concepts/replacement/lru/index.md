@@ -17,3 +17,4 @@
 
 - [algorithms/data-structures/advanced/lru-cache](../../../../algorithms/data-structures/advanced/lru-cache.md) — LRU
   как структура данных.
+- [Redis: память и вытеснение](../../../../../databases/nosql/key-value/redis/memory-and-eviction/index.md) — приближённый LRU, `maxmemory-samples`, выбор политики.

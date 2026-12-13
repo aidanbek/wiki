@@ -27,3 +27,4 @@
   бэкенда от перегрузки.
 - [Rate limiter (case study)](../../../system-design/case-studies/rate-limiter/index.md) — распределённый дизайн сервиса
   лимитов.
+- [Redis: команды и атомарность](../../../databases/nosql/key-value/redis/commands-and-atomicity/index.md) — реализация счётчиков лимита на Redis.

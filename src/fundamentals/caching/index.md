@@ -18,3 +18,4 @@
 - [resilience/thundering-herd](../../infrastructure/resilience/thundering-herd/index.md) — cache stampede и его митигации.
 - [databases/performance/caching](../../databases/performance/caching/index.md) — кэширование результатов запросов
   БД.
+- [Redis: память и вытеснение](../../databases/nosql/key-value/redis/memory-and-eviction/index.md) — политики `maxmemory-policy`, приближённые LRU/LFU, hit ratio.

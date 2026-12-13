@@ -13,3 +13,6 @@
 
 - Небольшие данные, админки → offset/page (нужен прыжок на страницу).
 - Большие данные, ленты, infinite scroll → cursor (производительность и консистентность).
+
+См. также: [фасеты и пагинация в Elasticsearch](../../../databases/nosql/search/elasticsearch/facets-and-pagination/index.md)
+— предел `from + size`, `search_after` и point in time.

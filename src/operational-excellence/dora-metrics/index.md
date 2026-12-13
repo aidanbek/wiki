@@ -91,6 +91,7 @@ rate в этом API нет.
 analytics (стадия Staging — от merge до первого развёртывания в production, доступна и на Free).
 Настройка окружений и job развёртывания —
 [GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/index.md).
+См. также: [DORA-метрики из пайплайна](../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md).
 
 ## Уровни производительности
 

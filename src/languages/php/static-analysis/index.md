@@ -358,6 +358,8 @@ vendor/bin/pint --diff=main
 - [Standards](../standards/index.md) — PSR и PER Coding Style.
 - [Система типов](../basics/type-system.md) — нативные типы PHP.
 - [Code Review](../../../engineering-practices/code-review/index.md) — что оставить автоматике, а что людям.
+- [Пайплайн Laravel-сервиса в GitLab CI](../../../tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline/index.md) —
+  PHPStan и PHP-CS-Fixer как джобы.
 
 ## Источники
 

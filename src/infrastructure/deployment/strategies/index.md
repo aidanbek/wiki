@@ -16,3 +16,5 @@
 - Нужен мгновенный откат и есть бюджет на двойную инфраструктуру → blue-green.
 - Нужно ограничить взрыв от плохой версии и есть хорошие метрики → canary.
 - Ограничены ресурсы, важна простота → rolling (дефолт в [Kubernetes](../../containerization/k8s/index.md)).
+
+См. также: [окружения и деплой в GitLab CI](../../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md).

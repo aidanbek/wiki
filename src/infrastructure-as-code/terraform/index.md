@@ -27,3 +27,5 @@
 - Удаление ресурса из конфига = его уничтожение при apply — внимательно читать plan.
 - Альтернатива на знакомых языках — [Pulumi](../pulumi/index.md); OpenTofu — открытый форк Terraform
   (MPL 2.0, Linux Foundation): сам Terraform с версии 1.6 (август 2023) под BSL 1.1, не open source.
+
+См. также: [GitLab-managed Terraform/OpenTofu state](../../tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md).

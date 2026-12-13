@@ -288,6 +288,8 @@ composer why-not php 8.6
 - [Standards](../standards/index.md) — PSR-4 и остальные PSR.
 - [Static Analysis](../static-analysis/index.md) — инструменты, которые ставятся через Composer.
 - [Supply Chain Security](../../../security/supply-chain/index.md) — атаки на цепочку поставки.
+- [GitLab CI](../../../tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline/index.md) — пайплайн Composer-пакета,
+  [кэш Composer](../../../tools-and-setup/ci-cd/gitlab-ci/cache-and-artifacts/index.md).
 
 ## Источники
 

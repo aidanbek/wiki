@@ -23,3 +23,7 @@
 - Без fencing возможны **два лидера** одновременно (см. [split-brain](../split-brain/index.md)) — старый ещё не понял, что
   его заменили.
 - Слишком короткий lease → лишние перевыборы при сетевых дрожаниях; слишком длинный → долгий простой при реальном отказе.
+
+## См. также
+
+- [Распределённые блокировки на Redis](../../databases/nosql/key-value/redis/distributed-locks/index.md) — lease на `SET NX PX`, Redlock, fencing token на практике.

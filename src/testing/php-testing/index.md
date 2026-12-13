@@ -392,6 +392,8 @@ vendor/bin/infection --git-diff-lines --git-diff-base=origin/main --min-covered-
   [Integration Testing](../integration-testing/index.md), [Mutation Testing](../mutation-testing/index.md).
 - [Laravel](../../languages/php/laravel/index.md) — контейнер, Eloquent, очереди.
 - [Static Analysis](../../languages/php/static-analysis/index.md) — PHPStan как дополнение к тестам.
+- [Пайплайн Laravel-сервиса в GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline/index.md) —
+  тесты с PostgreSQL и Redis в `services`, junit и покрытие.
 
 ## Источники
 

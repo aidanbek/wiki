@@ -27,3 +27,5 @@
 
 - [Debezium](debezium/index.md) — конкретный инструмент log-based CDC.
 - [CDC Patterns](patterns/index.md) — outbox, snapshot, эволюция схемы.
+- [Синхронизация PostgreSQL → Elasticsearch](../nosql/search/elasticsearch/indexing-and-sync/index.md) — версии,
+  удаления и переиндексация на стороне поискового индекса.

@@ -21,3 +21,5 @@
 
 - [Kubernetes configuration](../containerization/k8s/configuration/index.md) — ConfigMap и Secret, почему Secret
   не шифрование и что ставят поверх.
+- [Переменные и секреты GitLab CI](../../tools-and-setup/ci-cd/gitlab-ci/variables-and-secrets/index.md) —
+  protected и masked переменные, `id_tokens` (OIDC), job token.

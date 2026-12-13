@@ -195,7 +195,8 @@ WHERE published_at IS NULL;
 
 Outbox решает сторону отправителя. Принимающая сторона — [idempotent consumer](../idempotent-consumer/index.md),
 многошаговые процессы поверх обоих — [saga](../saga-pattern/index.md), общая картина гарантий —
-[семантики доставки](../delivery-semantics/index.md).
+[семантики доставки](../delivery-semantics/index.md). Пример потребителя outbox —
+[синхронизация каталога в Elasticsearch](../../../databases/nosql/search/elasticsearch/indexing-and-sync/index.md).
 
 ## Источники
 

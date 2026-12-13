@@ -13,3 +13,7 @@
 - Страницы: [mutex](mutex/index.md), [semaphore](semaphore/index.md); в соседних разделах —
   [reader-writer lock](../patterns/reader-writer/index.md) и
   [atomic operations](../concepts/atomic-operations/index.md).
+
+## См. также
+
+- [Распределённые блокировки на Redis](../../../databases/nosql/key-value/redis/distributed-locks/index.md) — блокировка между процессами и узлами, lease и fencing token.

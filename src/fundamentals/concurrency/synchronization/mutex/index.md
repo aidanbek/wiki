@@ -12,3 +12,7 @@
 
 - Два состояния (locked/unlocked), как у binary semaphore, но с владельцем.
 - Риск deadlock при неправильном порядке захвата нескольких mutex'ов (см. [concurrency/concepts/deadlocks](../../concepts/deadlocks/index.md)).
+
+## См. также
+
+- [Распределённые блокировки на Redis](../../../../databases/nosql/key-value/redis/distributed-locks/index.md) — мьютекс между узлами: lease с TTL вместо владения.
