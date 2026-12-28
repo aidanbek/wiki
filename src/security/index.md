@@ -5,10 +5,11 @@
 
 ## Разделы
 
-- [OWASP Top 10](owasp-top-10/index.md) — самые распространённые классы веб-уязвимостей.
+- [OWASP Top 10](owasp-top-10/index.md) — самые распространённые классы веб-уязвимостей; отдельно —
+  [список для API](owasp-top-10/api-security/index.md).
 - [Application Security](application-security/index.md) — аутентификация, авторизация, XSS, CSRF, SQL injection,
-  CORS, SSRF, JWT, OAuth.
-- [Access Control](access-control/index.md) — RBAC/ABAC, least privilege.
+  CORS, SSRF, JWT, OAuth, загрузка файлов.
+- [Access Control](access-control/index.md) — RBAC/ABAC/ReBAC, RLS, least privilege.
 - [Encryption](encryption/index.md) — шифрование at rest / in transit, управление ключами.
 - [Certificates](certificates/index.md) — TLS/SSL и управление сертификатами.
 - [mTLS](mtls/index.md) — взаимная аутентификация сервисов.

@@ -7,11 +7,13 @@
 
 - [RBAC](rbac/index.md) — доступ по ролям; роли назначаются пользователям.
 - [ABAC](abac/index.md) — доступ по атрибутам (пользователя, ресурса, окружения); более гибко и динамично.
+- [ReBAC](rebac/index.md) — доступ по связям между объектами (Zanzibar, OpenFGA).
 - ACL — список доступа на самом ресурсе: кому и какие операции разрешены.
 
 ## Принципы
 
 - [Least Privilege](least-privilege/index.md) — выдавать минимум прав, необходимых для задачи.
+- [Row-Level Security](row-level-security/index.md) — изоляция строк на уровне PostgreSQL.
 - Default deny — по умолчанию запрещено, доступ выдаётся явно.
 - Separation of duties — ни один человек не контролирует процесс end-to-end.
 - Регулярные access reviews и audit logs — кто, к чему и когда обращался.
