@@ -10,6 +10,7 @@
 - [Application Security](application-security/index.md) — аутентификация, авторизация, XSS, CSRF, SQL injection,
   CORS, SSRF, JWT, OAuth, загрузка файлов.
 - [Access Control](access-control/index.md) — RBAC/ABAC/ReBAC, RLS, least privilege.
+- [Криптография для бэкенда](cryptography/index.md) — какой примитив для какой задачи, nonce, подписи.
 - [Encryption](encryption/index.md) — шифрование at rest / in transit, управление ключами.
 - [Certificates](certificates/index.md) — TLS/SSL и управление сертификатами.
 - [mTLS](mtls/index.md) — взаимная аутентификация сервисов.
