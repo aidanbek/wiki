@@ -33,7 +33,7 @@
 Копирование вытесняет полезные данные из страничного кэша ОС и занимает диск. Меры:
 
 - снимать копию с реплики (в pgBackRest — `backup-standby`), см.
-  [копию с реплики](../../postgresql/index.md#копия-с-реплики);
+  [копию с реплики](../../postgresql/index.md#Копия-с-реплики);
 - ограничивать скорость (`pg_basebackup --max-rate`) или число параллельных процессов (`process-max`);
 - ставить копию на часы минимальной нагрузки и следить, чтобы она укладывалась в окно.
 
@@ -76,7 +76,7 @@ pg_verifybackup /backup/full
 
 - [Стратегии бэкапа](../index.md)
 - [Incremental backup](../incremental/index.md), [Differential backup](../differential/index.md)
-- [Бэкапы PostgreSQL: pg_basebackup](../../postgresql/index.md#физическая-копия-pg_basebackup)
+- [Бэкапы PostgreSQL: pg_basebackup](../../postgresql/index.md#Физическая-копия-pg_basebackup)
 - [Проверка восстановления](../../restore-testing/index.md)
 
 ## Источники

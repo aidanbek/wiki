@@ -26,8 +26,8 @@
   Так работают `pg_basebackup`, pgBackRest, snapshot API Elasticsearch, `BGSAVE` в Redis.
 
 Для баз данных из этого следует правило: копию снимает инструмент самой базы, снапшот тома — дополнение.
-Подробности — в [таблице логической и физической копии PostgreSQL](../postgresql/index.md#логическая-и-физическая-копия)
-и в разделе про [снапшоты PVC](../kubernetes-and-object-storage/index.md#снапшоты-pvc).
+Подробности — в [таблице логической и физической копии PostgreSQL](../postgresql/index.md#Логическая-и-физическая-копия)
+и в разделе про [снапшоты PVC](../kubernetes-and-object-storage/index.md#Снапшоты-pvc).
 
 ## Full, incremental, differential
 

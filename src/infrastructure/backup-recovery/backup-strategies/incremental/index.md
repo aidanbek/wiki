@@ -40,7 +40,7 @@ FULL <--- INCR <-- INCR <-- INCR <-- INCR
 
 Длину ограничивают тремя способами: полная копия по расписанию; лимит в инструменте (`WALG_DELTA_MAX_STEPS`
 в WAL-G); синтетическая полная копия, которая собирается из цепочки без чтения источника
-(`pg_combinebackup`, см. [синтетическую полную копию](../index.md#синтетическая-полная-копия-и-incremental-forever)).
+(`pg_combinebackup`, см. [синтетическую полную копию](../index.md#Синтетическая-полная-копия-и-incremental-forever)).
 
 ## Инкрементальная копия и архив журнала
 
@@ -72,7 +72,7 @@ pg_combinebackup -o /var/lib/postgresql/19/restore /backup/full /backup/incr1
 
 Штатные средства PostgreSQL: опорная копия задаётся её манифестом, восстановление идёт через сборку
 синтетической полной копии. Требования (`summarize_wal`, срок хранения сводок) и ограничения — в разделе
-[инкрементальные копии PostgreSQL](../../postgresql/index.md#инкрементальные-копии-postgresql-17).
+[инкрементальные копии PostgreSQL](../../postgresql/index.md#Инкрементальные-копии-postgresql-17).
 
 ## Подводные камни
 
@@ -92,8 +92,8 @@ pg_combinebackup -o /var/lib/postgresql/19/restore /backup/full /backup/incr1
 - [Стратегии бэкапа](../index.md)
 - [Full backup](../full-backup/index.md), [Differential backup](../differential/index.md)
 - [Point-in-Time Recovery](../../point-in-time-recovery/index.md)
-- [Бэкапы PostgreSQL: инструменты](../../postgresql/index.md#инструменты-pgbackrest-wal-g-barman)
-- [Бэкапы Elasticsearch: как устроен snapshot](../../elasticsearch/index.md#как-устроен-snapshot)
+- [Бэкапы PostgreSQL: инструменты](../../postgresql/index.md#Инструменты-pgbackrest-wal-g-barman)
+- [Бэкапы Elasticsearch: как устроен snapshot](../../elasticsearch/index.md#Как-устроен-snapshot)
 
 ## Источники
 

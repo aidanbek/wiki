@@ -129,7 +129,7 @@ DNS как механизм failover имеет известные слабос�
 |---|---|---|---|
 | PostgreSQL | Patroni: ключ лидера в DCS, повышение реплики | неподтверждённое репликой при асинхронном режиме | [WAL и репликация](../../../../databases/relational/postgres/wal-and-replication/index.md#failover-и-patroni) |
 | Redis | Sentinel либо Cluster: голосование и повышение реплики | записи, не дошедшие до реплики | [репликация и кластер Redis](../../../../databases/nosql/key-value/redis/replication-and-cluster/index.md) |
-| RabbitMQ | quorum-очереди: выбор нового лидера очереди по Raft | ничего при потере меньшинства узлов | [бэкапы Redis и RabbitMQ](../../redis-and-rabbitmq/index.md#почему-сообщения-не-бэкапят) |
+| RabbitMQ | quorum-очереди: выбор нового лидера очереди по Raft | ничего при потере меньшинства узлов | [бэкапы Redis и RabbitMQ](../../redis-and-rabbitmq/index.md#Почему-сообщения-не-бэкапят) |
 | Elasticsearch | выбор master; реплика шарда повышается до primary | ничего при наличии актуальной реплики шарда | [бэкапы Elasticsearch](../../elasticsearch/index.md) |
 | Kubernetes control plane | кворум etcd, выбор лидера компонентов | ничего при потере меньшинства | [etcd](../../kubernetes-and-object-storage/index.md#etcd) |
 
@@ -170,7 +170,7 @@ Patroni выполняет это сам при `use_pg_rewind: true`.
 Failover, который не выполнялся, не работает. Плановый switchover (`patronictl switchover`) раз в несколько
 недель проверяет сразу всё: повышение, переключение клиентов, переподключение приложений, бэкапы с нового узла.
 Отказ узла без предупреждения и переключение между площадками отрабатывают на учениях, см.
-[учения по восстановлению](../../restore-testing/index.md#учения-по-восстановлению) и
+[учения по восстановлению](../../restore-testing/index.md#Учения-по-восстановлению) и
 [chaos engineering](../../../resilience/chaos-engineering/index.md).
 
 ## Чек-лист

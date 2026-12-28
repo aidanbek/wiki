@@ -287,7 +287,7 @@ rules:
 oasdiff сравнивает две версии спецификации и делит изменения на `ERR` (ломающее), `WARN` (нельзя подтвердить по
 документу) и `INFO`. Удаление поля ответа, новый обязательный параметр, сужение `enum` в запросе, смена типа —
 `ERR`. Подробный разбор ломающих изменений, правила вывода из эксплуатации и готовая пара заданий GitLab CI —
-на странице [Versioning](../../versioning/index.md#проверка-совместимости-в-ci).
+на странице [Versioning](../../versioning/index.md#Проверка-совместимости-в-ci).
 
 ```bash
 oasdiff breaking openapi.base.yaml docs/openapi.yaml --fail-on ERR
@@ -344,7 +344,7 @@ openapi:lint:
 | L5-Swagger (`darkaonline/l5-swagger`) | Обёртка над swagger-php | Генерация через swagger-php и Swagger UI внутри Laravel |
 | Spectator (`hotmeteor/spectator`) | Проверка по готовой спецификации | Feature-тест сверяет запрос и ответ с `openapi.yaml` |
 
-Выбор между ними — на странице [Documentation](../index.md#что-выбрать-для-laravel-сервиса). Схему ошибок в
+Выбор между ними — на странице [Documentation](../index.md#Что-выбрать-для-laravel-сервиса). Схему ошибок в
 сгенерированном файле сверяют с тем, что реально отдаёт обработчик исключений, — правилом `errors-are-problem-details`.
 
 ## Типичные ошибки

@@ -35,7 +35,7 @@ Barman 3.21, CloudNativePG 1.31, Elasticsearch 9.x, RabbitMQ 4.4, etcd 3.6, Vele
 | Что случилось | Чем восстанавливать | Где описано |
 |---|---|---|
 | `DELETE` без `WHERE`, сбойная миграция, баг испортил строки | PITR в отдельный экземпляр на момент до ошибки, перенос данных | [postgresql](postgresql/index.md#pitr-по-шагам) |
-| нужна одна таблица или одна база из кластера | `pg_restore -t` из логического дампа либо PITR в стороне и `pg_dump` таблицы | [postgresql](postgresql/index.md#логический-дамп-pg_dump-и-pg_restore) |
+| нужна одна таблица или одна база из кластера | `pg_restore -t` из логического дампа либо PITR в стороне и `pg_dump` таблицы | [postgresql](postgresql/index.md#Логический-дамп-pg_dump-и-pg_restore) |
 | умер primary, реплика жива | failover, а не восстановление из копии | [failover](disaster-recovery/failover/index.md) |
 | потеряны все узлы PostgreSQL или том с данными | базовая копия + архив WAL до последнего сегмента | [postgresql](postgresql/index.md) |
 | индекс Elasticsearch красный или удалён | restore из snapshot, затем досинхронизация из PostgreSQL; либо полная переналивка | [elasticsearch](elasticsearch/index.md) |
@@ -43,8 +43,8 @@ Barman 3.21, CloudNativePG 1.31, Elasticsearch 9.x, RabbitMQ 4.4, etcd 3.6, Vele
 | потерян кластер RabbitMQ | новый кластер + импорт definitions; сообщения переопубликовать из outbox | [redis-and-rabbitmq](redis-and-rabbitmq/index.md#rabbitmq) |
 | удалён namespace или объекты Kubernetes | применить манифесты из git, недостающее — из Velero | [kubernetes-and-object-storage](kubernetes-and-object-storage/index.md) |
 | потерян control plane | восстановление etcd из снимка либо новый кластер + git + Velero | [kubernetes-and-object-storage](kubernetes-and-object-storage/index.md#etcd) |
-| удалены или перезаписаны объекты в S3 | предыдущая версия объекта, снятие delete marker | [kubernetes-and-object-storage](kubernetes-and-object-storage/index.md#объектное-хранилище) |
-| скомпрометированы учётные данные, шифровальщик | неизменяемая копия в отдельном аккаунте | [backup-strategies](backup-strategies/index.md#неизменяемые-копии) |
+| удалены или перезаписаны объекты в S3 | предыдущая версия объекта, снятие delete marker | [kubernetes-and-object-storage](kubernetes-and-object-storage/index.md#Объектное-хранилище) |
+| скомпрометированы учётные данные, шифровальщик | неизменяемая копия в отдельном аккаунте | [backup-strategies](backup-strategies/index.md#Неизменяемые-копии) |
 | потеряна площадка целиком | DR-план: копии и инфраструктура на второй площадке | [disaster-recovery](disaster-recovery/index.md) |
 
 ## Компонент — способ — RPO и RTO

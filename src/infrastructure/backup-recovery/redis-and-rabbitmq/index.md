@@ -60,8 +60,8 @@ redis-cli -h redis-replica INFO persistence | grep -E 'rdb_bgsave_in_progress|rd
   copy-on-write.
 - `redis-check-rdb` проверяет структуру файла сразу после копирования.
 - Каталог AOF копировать во время перезаписи нельзя; порядок описан в
-  [персистентности](../../../databases/nosql/key-value/redis/persistence/index.md#бэкапы).
-- Хранение — по схеме GFS из [стратегий](../backup-strategies/index.md#сроки-хранения-gfs): например, почасовые
+  [персистентности](../../../databases/nosql/key-value/redis/persistence/index.md#Бэкапы).
+- Хранение — по схеме GFS из [стратегий](../backup-strategies/index.md#Сроки-хранения-gfs): например, почасовые
   за двое суток и суточные за месяц; файл шифруют перед выгрузкой, в нём сессии и токены.
 
 ### Восстановление из RDB

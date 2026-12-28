@@ -89,7 +89,7 @@ accept: application/json
   страницы с десятками ресурсов;
 - между прокси и приложением оставляют HTTP/1.1 с keep-alive (или FastCGI для PHP-FPM): сеть без потерь,
   соединений из пула хватает. Исключения — gRPC и долгие двунаправленные потоки,
-  см. [HTTP/2](http-2/index.md#между-прокси-и-приложением);
+  см. [HTTP/2](http-2/index.md#Между-прокси-и-приложением);
 - server push из HTTP/2 мёртв: Chrome выключил его в версии 106, nginx объявил директивы `http2_push*`
   устаревшими в 1.25.1. Замена — `103 Early Hints` с `Link: rel=preload`: его формирует приложение, а nginx
   с версии 1.29.0 пропускает клиенту по условию директивы `early_hints`.
@@ -148,7 +148,7 @@ openssl s_client -connect api.example.com:443 -alpn h2,http/1.1 </dev/null 2>/de
 - В nginx `ssl_protocols` по умолчанию — `TLSv1.2 TLSv1.3`; согласованный протокол доступен в переменной
   `$ssl_alpn_protocol` и пригоден для лога доступа.
 - TLS обычно завершается на edge-прокси. Приложение узнаёт о схеме исходного запроса только из
-  `X-Forwarded-Proto` — см. [прокси-заголовки](headers-and-cookies/index.md#прокси-заголовки).
+  `X-Forwarded-Proto` — см. [прокси-заголовки](headers-and-cookies/index.md#Прокси-заголовки).
 
 Сертификаты, версии TLS и наборы шифров — в [TLS/SSL](../../security/certificates/tls-ssl/index.md).
 

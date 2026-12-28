@@ -85,7 +85,7 @@ repo1-retention-diff=6
 - [Стратегии бэкапа](../index.md)
 - [Full backup](../full-backup/index.md), [Incremental backup](../incremental/index.md)
 - [Бэкапы PostgreSQL: pgBackRest](../../postgresql/index.md#pgbackrest-минимальная-рабочая-схема)
-- [Проверка восстановления: метрики и алерты](../../restore-testing/index.md#метрики-и-алерты)
+- [Проверка восстановления: метрики и алерты](../../restore-testing/index.md#Метрики-и-алерты)
 
 ## Источники
 
