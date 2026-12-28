@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-28 после порции «инциденты и инженерные практики» (367 строк):
+GAP и WATER на 2026-12-28 после порции «люди и планирование» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 101 | 37 | 46 |
+| GAP | 184 | 103 | 35 | 46 |
 | WATER | 183 | 77 | 26 | 80 |
-| Всего | 367 | 178 | 63 | 126 |
+| Всего | 367 | 180 | 61 | 126 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -423,6 +423,17 @@ Sentry. Принцип пирамиды дан по памяти. Сроки, п
 
 Осталось по теме: менторинг и рост, онбординг, интервью, приоритизация, декомпозиция, SPACE/DevEx, зависимости между
 командами, делегирование и technical roadmap; `runbooks` не переписан.
+
+## Порция «люди и планирование» 2026-12-28
+
+Итог: 7 новых страниц (`mentoring`, `onboarding`, `technical-interview`, `prioritization`, `task-decomposition`,
+`developer-productivity`, `cross-team-dependencies`), переписан `runbooks`, в `technical-leadership` добавлены technical
+roadmap и staff-проект. Строки аудита по `operational-excellence` и `engineering-practices` закрыты.
+
+Проверено: запросы из `runbooks` на PostgreSQL 17, расчёты RICE и стоимости задержки. `mdbook build` с linkcheck проходит.
+
+Не сверено с первоисточником: определение WSJF (страница SAFe не отдаётся автоматически), статья DevEx (по обзору GitHub),
+набор приёмов Лоуренса (по пересказам). `onboarding` и таблицы уровней — практические ориентиры без источника.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1582,7 +1593,7 @@ TLS описан на уровне 2015 года и размазан по чет
 | CLOSED | `operational-excellence/` | DORA-метрики отсутствуют во всей вики: deployment frequency, lead time for changes, change failure rate, время восстановления (failed deployment recovery time), rework rate; кластеры производительности, как считать по данным GitLab и трекера, типичные искажения. На странице SRE вместо этого самодельная «Change success rate». Было GAP. Закрыто: operational-excellence/dora-metrics/index.md. |
 | CLOSED | `operational-excellence/` | Value stream mapping отсутствует во всей вики: этапы потока, process time против lead time, %C&A, flow efficiency, поиск очередей, future-state карта, связь с DORA lead time. Было GAP. Закрыто: engineering-practices/value-stream-mapping/index.md. |
 | CLOSED | `operational-excellence/architecture-decisions/` | C4 отсутствует во всей вики: четыре уровня, отличие container от component, нотация, Structurizr DSL и diagrams-as-code, связь C4 с ADR, типовые ошибки. Ожидаемо здесь или в `system-design/`. Было GAP. Закрыто: engineering-practices/c4-model/index.md. |
-| PARTIAL | `operational-excellence/` или `engineering-practices/` | Навыки Staff / Tech Lead не представлены ничем, кроме пустой карточки книги: архетипы Staff (tech lead, architect, solver, right hand), техническая стратегия и vision, влияние без полномочий, sponsorship, staff-проекты, работа с менеджером, делегирование, glue work, technical roadmap. Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md. Осталось: нет staff-проектов, делегирования, technical roadmap. |
+| CLOSED | `operational-excellence/` или `engineering-practices/` | Навыки Staff / Tech Lead не представлены ничем, кроме пустой карточки книги: архетипы Staff (tech lead, architect, solver, right hand), техническая стратегия и vision, влияние без полномочий, sponsorship, staff-проекты, работа с менеджером, делегирование, glue work, technical roadmap. Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md. Дополнено 2026-12-28: engineering-practices/technical-leadership/index.md (staff-проекты, technical roadmap), engineering-practices/mentoring/index.md (делегирование). |
 | CLOSED | `operational-excellence/sre-practices/` | SLO без механики: спецификация SLI (good events / valid events, где мерить — LB, сервис, клиент), окно (rolling 28–30 дней), перевод в минуты (99.9% ≈ 43 мин/30 дней), burn rate и multiwindow multi-burn-rate алерты (14.4x за 1 ч / 6x за 6 ч), error budget policy, отличие SLO от SLA, SLO для зависимостей и для асинхронных пайплайнов (freshness, correctness), реализация в Prometheus (recording rules, Sloth/Pyrra). «burn rate» не встречается во всей вики. Было GAP. Закрыто: operational-excellence/sre-practices/slo/index.md; operational-excellence/sre-practices/slo (Sloth и Pyrra, SLO для зависимостей). |
 | CLOSED | `operational-excellence/incident-management/` | Нет: определения уровней severity с примерами, ролей (incident commander, communications lead, scribe), каналов и шаблона статус-апдейтов, критериев объявления и закрытия инцидента, метрик (MTTA, MTTD), разницы «инцидент / проблема», дежурства по ошибкам (triage в Sentry). Было GAP. Раскрыто: operational-excellence/incident-management/index.md. |
 | CLOSED | `operational-excellence/incident-management/post-mortems/index.md` | Нет шаблона постмортема, критериев «когда писать», структуры таймлайна, требований к action items (владелец, срок, тип: prevent/detect/mitigate), критики «root cause» и 5 Whys в сложных системах (contributing factors), примера. Было WATER. Раскрыто: operational-excellence/incident-management/post-mortems/index.md. |
@@ -1602,7 +1613,7 @@ TLS описан на уровне 2015 года и размазан по чет
 |---|---|---|
 | FIXED | `engineering-practices/documentation/index.md` | «вопросы «почему так», которые не виден из кода» — грамматическая ошибка («которые не видны»). Содержательно: «How-to / tutorials — пошаговые сценарии» склеивает два разных типа документации Diátaxis (tutorial — обучение, how-to — решение задачи); сама схема из четырёх типов использована без названия источника. |
 | CLOSED | `engineering-practices/` | Нет дизайн-доков как отдельного жанра (структура, non-goals, отличие от RFC и ADR, кто ревьюит, когда писать), технической стратегии и vision-документов, приёмов технического письма (one-pager, pyramid principle). Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md. Дополнено 2026-12-28: engineering-practices/design-docs/index.md, engineering-practices/rfc/index.md. |
-| PARTIAL | `engineering-practices/` | Нет страниц: менторинг и рост инженеров, онбординг, техническое интервью, работа с продуктом и приоритизация, декомпозиция задач, инженерные метрики (DORA, SPACE, DevEx) и их ловушки, team topologies и закон Конвея, управление зависимостями между командами. Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md, operational-excellence/dora-metrics/index.md. Осталось: закон Конвея и Team Topologies, DORA с ловушками раскрыты; нет менторинга и роста, онбординга, технического интервью, работы с продуктом и приоритизации, декомпозиции задач, SPACE/DevEx, управления зависимостями между командами. |
+| CLOSED | `engineering-practices/` | Нет страниц: менторинг и рост инженеров, онбординг, техническое интервью, работа с продуктом и приоритизация, декомпозиция задач, инженерные метрики (DORA, SPACE, DevEx) и их ловушки, team topologies и закон Конвея, управление зависимостями между командами. Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md, operational-excellence/dora-metrics/index.md. Дополнено 2026-12-28: engineering-practices/mentoring/index.md, engineering-practices/onboarding/index.md, engineering-practices/technical-interview/index.md, engineering-practices/prioritization/index.md, engineering-practices/task-decomposition/index.md, engineering-practices/developer-productivity/index.md, engineering-practices/cross-team-dependencies/index.md. |
 | CLOSED | `engineering-practices/code-review/index.md` | Нет: целевого размера MR (число строк, время ревью), SLA на первый отклик, префиксов серьёзности комментариев (Conventional Comments: blocking / question / nit — одна строка «различать надо исправить и можно подумать»), порядка чтения диффа, CODEOWNERS и правил approvals, цепочек MR, чек-листа автора, роли AI-ревью. Было WATER. Раскрыто: engineering-practices/code-review/index.md. |
 | CLOSED | `engineering-practices/rfc/index.md` | Структура дана, но нет шаблона, жизненного цикла (draft → review → accepted/rejected), правила принятия решения (consensus, DACI, «disagree and commit»), примеров публичных процессов (Rust, Kubernetes KEP). Было WATER. Раскрыто: engineering-practices/rfc/index.md. |
 | CLOSED | `engineering-practices/estimation/index.md` | Только agile-ритуалы. Нет: трёхточечной оценки (PERT), прогноза по историческому cycle time/throughput и Monte Carlo, конуса неопределённости, reference class forecasting, оценки крупных инициатив. Было WATER. Раскрыто: engineering-practices/estimation/index.md. |
