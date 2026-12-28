@@ -20,6 +20,16 @@
 - [Technical Leadership](technical-leadership/index.md) — архетипы Staff-инженера, решения без формальной
   власти, strategy и vision, glue work.
 
+### Люди и планирование
+
+- [Менторинг, делегирование и рост](mentoring/index.md) — уровни передачи, обратная связь, план роста.
+- [Онбординг](onboarding/index.md) — вехи, первая неделя, лестница задач.
+- [Technical Interview](technical-interview/index.md) — критерии, план, шкала, решение.
+- [Приоритизация](prioritization/index.md) — RICE, стоимость задержки, техническая работа в плане.
+- [Декомпозиция](task-decomposition/index.md) — вертикальные части, приёмы, описание задачи.
+- [Продуктивность: SPACE и DevEx](developer-productivity/index.md) — какие метрики брать и чего не мерить.
+- [Зависимости между командами](cross-team-dependencies/index.md) — убрать, договориться, эскалировать.
+
 ## Зачем это знать
 
 - Код пишется один раз, а читается и поддерживается многократно — практики оптимизируют именно это.
