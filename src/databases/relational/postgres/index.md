@@ -17,6 +17,8 @@ Open-source объектно-реляционная СУБД с акцентом
   advisory locks, deadlock.
 - [WAL и репликация](wal-and-replication/index.md) — checkpoint, потоковая и логическая репликация, слоты, lag,
   failover и Patroni.
+- [Роли и права](roles-and-privileges/index.md) — владелец, миграции, приложение и чтение под разными ролями, права по
+  умолчанию, `pg_hba.conf`.
 - [EXPLAIN](explain/index.md) — разбор планов `EXPLAIN (ANALYZE, BUFFERS)` по строкам, типы узлов, причины плохих
   планов.
 - [Типы индексов](index-types/index.md) — B-tree, GIN, GiST, BRIN, Hash (есть ещё SP-GiST); partial, expression,

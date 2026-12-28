@@ -148,7 +148,8 @@ kubectl get secret api-secrets -o jsonpath='{.data.DB_PASSWORD}' | base64 --deco
 
 Минимум гигиены: шифрование at rest включено, RBAC на secrets выдан поимённо (`resourceNames`), а не на весь
 namespace, сервисные аккаунты приложений прав на чтение secrets не имеют вовсе — под получает свои секреты
-через kubelet, а не через API.
+через kubelet, а не через API. Роли и опасные права — в
+[Kubernetes RBAC](../../../../security/access-control/kubernetes-rbac/index.md).
 
 ## Что использовать поверх
 

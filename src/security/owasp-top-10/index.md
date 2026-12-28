@@ -19,7 +19,8 @@
 - **A07 Authentication Failures** — слабая аутентификация, сессии (см.
   [authentication](../application-security/authentication/index.md)).
 - **A08 Software or Data Integrity Failures** — небезопасные обновления, десериализация.
-- **A09 Security Logging & Alerting Failures** — атаку не видно из-за отсутствия логов/алертов.
+- **A09 Security Logging & Alerting Failures** — атаку не видно из-за отсутствия логов/алертов
+  (см. [журнал событий безопасности](../security-logging/index.md)).
 - **A10 Mishandling of Exceptional Conditions** — новая: ошибки обработки нештатных ситуаций, fail open.
 
 ## Как использовать

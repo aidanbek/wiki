@@ -65,7 +65,7 @@ Cookie: __Host-session=eyJpdiI6Ik...; locale=ru
 
 | Ключ | Переменная окружения | По умолчанию |
 |---|---|---|
-| `cookie` | `SESSION_COOKIE` | имя приложения + `_session` |
+| `cookie` | `SESSION_COOKIE` | имя приложения + `-session` (в старых проектах — `_session`) |
 | `path` | `SESSION_PATH` | `/` |
 | `domain` | `SESSION_DOMAIN` | не задан |
 | `secure` | `SESSION_SECURE_COOKIE` | не задан |

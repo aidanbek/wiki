@@ -9,7 +9,8 @@
   [список для API](owasp-top-10/api-security/index.md).
 - [Application Security](application-security/index.md) — аутентификация, авторизация, XSS, CSRF, SQL injection,
   CORS, SSRF, JWT, OAuth, загрузка файлов.
-- [Access Control](access-control/index.md) — RBAC/ABAC/ReBAC, RLS, least privilege.
+- [Access Control](access-control/index.md) — RBAC/ABAC/ReBAC, Kubernetes RBAC, RLS, least privilege.
+- [Журнал событий безопасности](security-logging/index.md) — что записывать, журнал действий, pgAudit, алерты.
 - [Криптография для бэкенда](cryptography/index.md) — какой примитив для какой задачи, nonce, подписи.
 - [Encryption](encryption/index.md) — шифрование at rest / in transit, управление ключами.
 - [Certificates](certificates/index.md) — TLS/SSL и управление сертификатами.
