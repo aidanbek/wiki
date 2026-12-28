@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-28 после порции «шифрование, сертификаты и compliance» (367 строк):
+GAP и WATER на 2026-12-28 после порции «инциденты и инженерные практики» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 99 | 38 | 47 |
-| WATER | 183 | 68 | 27 | 88 |
-| Всего | 367 | 167 | 65 | 135 |
+| GAP | 184 | 101 | 37 | 46 |
+| WATER | 183 | 77 | 26 | 80 |
+| Всего | 367 | 178 | 63 | 126 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -408,6 +408,21 @@ Spanner, CockroachDB, YDB. Нагрузка в примерах условная
 Сроки ротации ключей и устранения уязвимостей — ориентиры.
 
 В `security` осталось: Kubernetes RBAC, роли PostgreSQL, общая тема security-логирования.
+
+## Порция «инциденты и инженерные практики» 2026-12-28
+
+Итог: новая страница `design-docs`, 9 переписанных (`incident-management`, `post-mortems`, `on-call`,
+`change-management`, `code-review`, `rfc`, `estimation`, `tech-debt`, `documentation`), дополнена `architecture-decisions`.
+Исправлены 46 ссылок с кириллическими якорями, найденные в прошлой порции. `mdbook build` с linkcheck проходит.
+
+Проверено запуском: прогноз Монте-Карло на PHP 8.5, поиск горячих точек на laravel/framework, очередь за `ALTER TABLE` и
+`lock_timeout` на PostgreSQL 17, `rebase --onto` после squash.
+
+Не подтверждено запуском: конфигурации GitLab CI (freeze, CODEOWNERS, docs_fresh), adr-tools, Log4brains, запросы в
+Sentry. Принцип пирамиды дан по памяти. Сроки, пороги и уровни без указания источника — ориентиры.
+
+Осталось по теме: менторинг и рост, онбординг, интервью, приоритизация, декомпозиция, SPACE/DevEx, зависимости между
+командами, делегирование и technical roadmap; `runbooks` не переписан.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1569,12 +1584,12 @@ TLS описан на уровне 2015 года и размазан по чет
 | CLOSED | `operational-excellence/architecture-decisions/` | C4 отсутствует во всей вики: четыре уровня, отличие container от component, нотация, Structurizr DSL и diagrams-as-code, связь C4 с ADR, типовые ошибки. Ожидаемо здесь или в `system-design/`. Было GAP. Закрыто: engineering-practices/c4-model/index.md. |
 | PARTIAL | `operational-excellence/` или `engineering-practices/` | Навыки Staff / Tech Lead не представлены ничем, кроме пустой карточки книги: архетипы Staff (tech lead, architect, solver, right hand), техническая стратегия и vision, влияние без полномочий, sponsorship, staff-проекты, работа с менеджером, делегирование, glue work, technical roadmap. Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md. Осталось: нет staff-проектов, делегирования, technical roadmap. |
 | CLOSED | `operational-excellence/sre-practices/` | SLO без механики: спецификация SLI (good events / valid events, где мерить — LB, сервис, клиент), окно (rolling 28–30 дней), перевод в минуты (99.9% ≈ 43 мин/30 дней), burn rate и multiwindow multi-burn-rate алерты (14.4x за 1 ч / 6x за 6 ч), error budget policy, отличие SLO от SLA, SLO для зависимостей и для асинхронных пайплайнов (freshness, correctness), реализация в Prometheus (recording rules, Sloth/Pyrra). «burn rate» не встречается во всей вики. Было GAP. Закрыто: operational-excellence/sre-practices/slo/index.md; operational-excellence/sre-practices/slo (Sloth и Pyrra, SLO для зависимостей). |
-| GAP | `operational-excellence/incident-management/` | Нет: определения уровней severity с примерами, ролей (incident commander, communications lead, scribe), каналов и шаблона статус-апдейтов, критериев объявления и закрытия инцидента, метрик (MTTA, MTTD), разницы «инцидент / проблема», дежурства по ошибкам (triage в Sentry). |
-| WATER | `operational-excellence/incident-management/post-mortems/index.md` | Нет шаблона постмортема, критериев «когда писать», структуры таймлайна, требований к action items (владелец, срок, тип: prevent/detect/mitigate), критики «root cause» и 5 Whys в сложных системах (contributing factors), примера. |
-| PARTIAL | `operational-excellence/architecture-decisions/index.md` | Нет шаблона (Nygard, MADR), критерия «что считается архитектурно значимым», примера ADR, инструментов (adr-tools, log4brain), статусов `deprecated`/`rejected`, того, кто принимает решение и как ADR связан с RFC. Во вводке обещаны «альтернативы», в структуре документа их нет. Было WATER. Раскрыто: engineering-practices/architecture-decisions (шаблоны, пример, критерии, статусы). Осталось: инструменты (adr-tools, log4brains); кто принимает решение. |
-| WATER | `operational-excellence/tech-debt/index.md` | Нет квадранта Фаулера (reckless/prudent × deliberate/inadvertent), способов измерить «проценты» (hotspots: churn × complexity, время на изменение), формата записи долга, аргументации для бизнеса; «выделенная доля времени» без цифр и опыта. |
-| WATER | `operational-excellence/change-management/index.md` | Пересказ категорий ITIL. Нет вывода Accelerate/DORA о том, что внешнее согласование (CAB) не снижает change failure rate и замедляет поставку; нет progressive delivery, freeze-периодов и их цены, связи с `infrastructure/deployment/`. |
-| WATER | `operational-excellence/incident-management/on-call/index.md` | Нет порогов нагрузки (у Google — не более 2 событий за смену, 25% времени на on-call), времени реакции, требований к алерту (actionable, со ссылкой на runbook), эскалационной политики, онбординга дежурных (shadowing). |
+| CLOSED | `operational-excellence/incident-management/` | Нет: определения уровней severity с примерами, ролей (incident commander, communications lead, scribe), каналов и шаблона статус-апдейтов, критериев объявления и закрытия инцидента, метрик (MTTA, MTTD), разницы «инцидент / проблема», дежурства по ошибкам (triage в Sentry). Было GAP. Раскрыто: operational-excellence/incident-management/index.md. |
+| CLOSED | `operational-excellence/incident-management/post-mortems/index.md` | Нет шаблона постмортема, критериев «когда писать», структуры таймлайна, требований к action items (владелец, срок, тип: prevent/detect/mitigate), критики «root cause» и 5 Whys в сложных системах (contributing factors), примера. Было WATER. Раскрыто: operational-excellence/incident-management/post-mortems/index.md. |
+| CLOSED | `operational-excellence/architecture-decisions/index.md` | Нет шаблона (Nygard, MADR), критерия «что считается архитектурно значимым», примера ADR, инструментов (adr-tools, log4brain), статусов `deprecated`/`rejected`, того, кто принимает решение и как ADR связан с RFC. Во вводке обещаны «альтернативы», в структуре документа их нет. Было WATER. Раскрыто: engineering-practices/architecture-decisions (шаблоны, пример, критерии, статусы). Дополнено 2026-12-28: engineering-practices/architecture-decisions/index.md: инструменты, кто принимает решение. |
+| CLOSED | `operational-excellence/tech-debt/index.md` | Нет квадранта Фаулера (reckless/prudent × deliberate/inadvertent), способов измерить «проценты» (hotspots: churn × complexity, время на изменение), формата записи долга, аргументации для бизнеса; «выделенная доля времени» без цифр и опыта. Было WATER. Раскрыто: engineering-practices/tech-debt/index.md. |
+| CLOSED | `operational-excellence/change-management/index.md` | Пересказ категорий ITIL. Нет вывода Accelerate/DORA о том, что внешнее согласование (CAB) не снижает change failure rate и замедляет поставку; нет progressive delivery, freeze-периодов и их цены, связи с `infrastructure/deployment/`. Было WATER. Раскрыто: operational-excellence/change-management/index.md. |
+| CLOSED | `operational-excellence/incident-management/on-call/index.md` | Нет порогов нагрузки (у Google — не более 2 событий за смену, 25% времени на on-call), времени реакции, требований к алерту (actionable, со ссылкой на runbook), эскалационной политики, онбординга дежурных (shadowing). Было WATER. Раскрыто: operational-excellence/incident-management/on-call/index.md. |
 | CLOSED | `operational-excellence/incident-management/runbooks/index.md` | Нет примера runbook и привязки к алерту (аннотация `runbook_url` в Prometheus/Alertmanager). Было WATER. Закрыто: infrastructure/observability/alerting/alertmanager/index.md; infrastructure/observability/alerting/alertmanager (runbook к алерту); operational-excellence/incident-management/runbooks. |
 | DEFERRED | `operational-excellence/architecture-decisions/index.md`, `engineering-practices/rfc/index.md` | ADR лежит в operational-excellence, а RFC — в engineering-practices, хотя это один процесс принятия решений; `tech-debt` тоже ближе к engineering-practices. Разделы различаются нечётко. Сделано: из ADR добавлены ссылки на RFC и `fundamentals/app-architecture`, из `operational-excellence/index.md` — на engineering-practices. Осталось решить: переносить ли ADR и tech-debt в engineering-practices (границы разделов). |
 | DONE | `operational-excellence/` (все страницы) | Ни одной ссылки наружу: SRE не ссылается на `infrastructure/observability/alerting` и `fundamentals/performance/percentiles`, chaos engineering — на `infrastructure/resilience/chaos-engineering`, change management — на `infrastructure/deployment/strategies`, post-mortems — на runbooks. Добавлены ссылки: SRE → alerting, percentiles, chaos-engineering, post-mortems; change-management → deployment/strategies и rollback; post-mortems ↔ runbooks; on-call и incident-management → alerting. |
@@ -1586,12 +1601,12 @@ TLS описан на уровне 2015 года и размазан по чет
 | Тип | Файл | Находка |
 |---|---|---|
 | FIXED | `engineering-practices/documentation/index.md` | «вопросы «почему так», которые не виден из кода» — грамматическая ошибка («которые не видны»). Содержательно: «How-to / tutorials — пошаговые сценарии» склеивает два разных типа документации Diátaxis (tutorial — обучение, how-to — решение задачи); сама схема из четырёх типов использована без названия источника. |
-| PARTIAL | `engineering-practices/` | Нет дизайн-доков как отдельного жанра (структура, non-goals, отличие от RFC и ADR, кто ревьюит, когда писать), технической стратегии и vision-документов, приёмов технического письма (one-pager, pyramid principle). Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md. Осталось: strategy и vision, схема SCQA для первого абзаца есть; нет дизайн-доков как жанра (структура, non-goals, отличие от RFC и ADR, кто ревьюит), one-pager, pyramid principle. |
+| CLOSED | `engineering-practices/` | Нет дизайн-доков как отдельного жанра (структура, non-goals, отличие от RFC и ADR, кто ревьюит, когда писать), технической стратегии и vision-документов, приёмов технического письма (one-pager, pyramid principle). Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md. Дополнено 2026-12-28: engineering-practices/design-docs/index.md, engineering-practices/rfc/index.md. |
 | PARTIAL | `engineering-practices/` | Нет страниц: менторинг и рост инженеров, онбординг, техническое интервью, работа с продуктом и приоритизация, декомпозиция задач, инженерные метрики (DORA, SPACE, DevEx) и их ловушки, team topologies и закон Конвея, управление зависимостями между командами. Было GAP. Раскрыто: engineering-practices/technical-leadership/index.md, operational-excellence/dora-metrics/index.md. Осталось: закон Конвея и Team Topologies, DORA с ловушками раскрыты; нет менторинга и роста, онбординга, технического интервью, работы с продуктом и приоритизации, декомпозиции задач, SPACE/DevEx, управления зависимостями между командами. |
-| WATER | `engineering-practices/code-review/index.md` | Нет: целевого размера MR (число строк, время ревью), SLA на первый отклик, префиксов серьёзности комментариев (Conventional Comments: blocking / question / nit — одна строка «различать надо исправить и можно подумать»), порядка чтения диффа, CODEOWNERS и правил approvals, цепочек MR, чек-листа автора, роли AI-ревью. |
-| WATER | `engineering-practices/rfc/index.md` | Структура дана, но нет шаблона, жизненного цикла (draft → review → accepted/rejected), правила принятия решения (consensus, DACI, «disagree and commit»), примеров публичных процессов (Rust, Kubernetes KEP). |
-| WATER | `engineering-practices/estimation/index.md` | Только agile-ритуалы. Нет: трёхточечной оценки (PERT), прогноза по историческому cycle time/throughput и Monte Carlo, конуса неопределённости, reference class forecasting, оценки крупных инициатив. |
-| WATER | `engineering-practices/documentation/index.md` | Нет практики: структура docs-as-code, генерация reference, владение и ревизия документов, место C4-диаграмм и ADR в документации. |
+| CLOSED | `engineering-practices/code-review/index.md` | Нет: целевого размера MR (число строк, время ревью), SLA на первый отклик, префиксов серьёзности комментариев (Conventional Comments: blocking / question / nit — одна строка «различать надо исправить и можно подумать»), порядка чтения диффа, CODEOWNERS и правил approvals, цепочек MR, чек-листа автора, роли AI-ревью. Было WATER. Раскрыто: engineering-practices/code-review/index.md. |
+| CLOSED | `engineering-practices/rfc/index.md` | Структура дана, но нет шаблона, жизненного цикла (draft → review → accepted/rejected), правила принятия решения (consensus, DACI, «disagree and commit»), примеров публичных процессов (Rust, Kubernetes KEP). Было WATER. Раскрыто: engineering-practices/rfc/index.md. |
+| CLOSED | `engineering-practices/estimation/index.md` | Только agile-ритуалы. Нет: трёхточечной оценки (PERT), прогноза по историческому cycle time/throughput и Monte Carlo, конуса неопределённости, reference class forecasting, оценки крупных инициатив. Было WATER. Раскрыто: engineering-practices/estimation/index.md. |
+| CLOSED | `engineering-practices/documentation/index.md` | Нет практики: структура docs-as-code, генерация reference, владение и ревизия документов, место C4-диаграмм и ADR в документации. Было WATER. Раскрыто: engineering-practices/documentation/index.md. |
 | DEFERRED | `engineering-practices/index.md` | Заявлено «как… принимать командные решения», но страниц о принятии решений, кроме RFC, нет; ADR при этом в другом разделе. Сделано: в «Зачем это знать» добавлена ссылка на ADR. Осталось решить: переносить ли ADR в раздел или писать новые страницы о принятии решений (см. строку про ADR/RFC выше). |
 
 ### books
