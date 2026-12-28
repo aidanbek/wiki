@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-28 после порции «ai-engineering» (367 строк):
+GAP и WATER на 2026-12-28 после порции «безопасность доступа» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 109 | 35 | 40 |
+| GAP | 184 | 111 | 33 | 40 |
 | WATER | 183 | 81 | 25 | 77 |
-| Всего | 367 | 190 | 60 | 117 |
+| Всего | 367 | 192 | 58 | 117 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -451,6 +451,20 @@ roadmap и staff-проект. Строки аудита по `operational-excel
 заголовки и первые строки.
 
 Устареет раньше остального: цены и линейка моделей в `models`, расчёт в `operations`.
+
+## Порция «безопасность доступа» 2026-12-28
+
+Итог: 3 новые страницы — `security/access-control/kubernetes-rbac`, `databases/relational/postgres/roles-and-privileges`,
+`security/security-logging`; ссылки в хабах и смежных страницах. Две строки PARTIAL раздела `security` закрыты.
+В `web-development/http/headers-and-cookies` исправлен суффикс сессионной cookie: в новых проектах Laravel — `-session`.
+
+Проверено запуском: схема ролей, права по умолчанию, членство, удаление роли и журнал только на вставку — PostgreSQL
+17.11; объектный аудит — pgAudit на PostgreSQL 17; слушатель входа, `Gate::after`, подделка строк лога и запись в
+`audit_log` — Laravel 13.49; запросы LogQL — Loki 3.5 на синтетических записях.
+
+Не проверено: всё о Kubernetes (RBAC, токены, политика аудита) сверено только с документацией, у манифестов проверен
+лишь синтаксис YAML. По памяти: сроки хранения PCI DSS, поведение `CREATEROLE` до версии 16, S3 Object Lock для копии
+журнала. Перевод работающего сервиса на раздельные роли целиком не прогонялся. Пороги алертов — ориентиры без источника.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1432,7 +1446,7 @@ Idempotency, Problem Details и HATEOAS — содержательные и ко
 | CLOSED | `security/password-hashing/` | Нет ни одного конкретного параметра: Argon2id m=19 МиБ, t=2, p=1 (или 46 МиБ, t=1); PBKDF2-HMAC-SHA256 ≥ 600 000 итераций; bcrypt cost ≥ 10. Есть только «~100–250 мс». Нет предупреждения о pre-hash перед bcrypt (нулевые байты, password shucking) в пункте про pepper Было GAP. Раскрыто: security/password-hashing. |
 | CLOSED | `security/owasp-top-10/` | OWASP API Security Top 10 (2023) упомянут одной строкой, хотя для backend-API он важнее веб-списка (BOLA, BOPLA, unrestricted resource consumption, SSRF). Нет OWASP ASVS как чек-листа для ревью Было GAP. Раскрыто: security/owasp-top-10/api-security. |
 | CLOSED | `security/` | Нет криптографии как темы (в SUMMARY её нет и в других разделах): симметричное vs асимметричное, хэш vs MAC vs подпись, AEAD (AES-GCM, ChaCha20-Poly1305) и повторное использование nonce, CSPRNG, сравнение в постоянном времени, размеры ключей, RSA vs ECDSA vs Ed25519, постквантовые стандарты (FIPS 203/204/205). Каталог `encryption` — только про «где шифровать», а не «чем и как» Было GAP. Раскрыто: security/cryptography. |
-| PARTIAL | `security/` | Нет безопасности загрузки файлов и десериализации (прайс-листы продавцов в offer-importer — прямой вектор: zip-бомбы, XXE в XLSX/XML, CSV injection, path traversal), нет mass assignment, нет security-логирования/аудита Было GAP. Раскрыто: languages/php/laravel/eloquent/index.md. Дополнено 2026-12-28: security/application-security/file-uploads (загрузка, XXE, десериализация, аудит импорта). Осталось: security-логирование как общая тема. |
+| CLOSED | `security/` | Нет безопасности загрузки файлов и десериализации (прайс-листы продавцов в offer-importer — прямой вектор: zip-бомбы, XXE в XLSX/XML, CSV injection, path traversal), нет mass assignment, нет security-логирования/аудита Было GAP. Раскрыто: languages/php/laravel/eloquent/index.md. Дополнено 2026-12-28: security/application-security/file-uploads (загрузка, XXE, десериализация, аудит импорта). Дополнено 2026-12-28: security/security-logging/index.md. |
 | CLOSED | `security/supply-chain/index.md` | Хорошая страница, но без стека: нет `composer audit`, `composer.lock` + `--no-dev`/`composer install` vs `update`, `npm ci`, зеркала/прокси в GitLab Package Registry, pin образов по digest, cooldown на свежие версии Было WATER. Закрыто: languages/php/composer/index.md; tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline/index.md; tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md; tools-and-setup/ci-cd/gitlab-ci/runners-and-image-builds (digest и Dependency Proxy); security/supply-chain. |
 | CLOSED | `security/ssrf/index.md` | Список приватных диапазонов неполон для практической проверки: нет `0.0.0.0/8`, `100.64.0.0/10`, `::1`, `fc00::/7`, `fe80::/10`; нет метаданных Kubernetes/облака помимо AWS Было WATER. Раскрыто: security/application-security/ssrf. |
 | DEFERRED | `security/ssrf/index.md` vs `web-development/web-security/` | SSRF лежит в `security/`, а XSS, CSRF, SQL injection, CORS — в `web-development/web-security/`: один класс тем разнесён по двум разделам без правила Сделано: SSRF добавлен в список `web-security/index.md`, из `security/ssrf` — ссылка на web-security. Осталось решить: правило размещения веб-уязвимостей и возможный перенос страниц. |
@@ -1447,7 +1461,7 @@ Idempotency, Problem Details и HATEOAS — содержательные и ко
 | FIXED | `security/access-control/index.md` | В разделе «Модели»: «Least Privilege — выдавать минимум прав» — это принцип, а не модель управления доступом; в списке моделей при этом нет ACL и ReBAC (а ACL назван моделью в `web-security/authorization`). Least Privilege перенесён в «Принципы»; ACL/ReBAC не добавлялись (это пробел, не ошибка) |
 | UPDATED | `security/access-control/abac/index.md` | «Policy language (XACML) задаёт правила» — XACML как единственный пример устарел; сегодня policy-as-code — OPA/Rego, Cedar, Casbin. OPA при этом упомянут в `container-security`, но не здесь |
 | UPDATED | `security/threat-modeling/index.md` | «PASTA, DREAD — альтернативные фреймворки оценки» — DREAD — шкала оценки риска, а не методология моделирования, и Microsoft от неё отказалась; для приватности есть LINDDUN |
-| PARTIAL | `security/access-control/` | Нет ReBAC (Google Zanzibar, OpenFGA, SpiceDB) — основная модель для «владелец ресурса/организация/магазин»; нет реализации в стеке (Laravel Gates/Policies, spatie/laravel-permission), нет Kubernetes RBAC, нет ролей PostgreSQL и RLS Было GAP. Раскрыто: security/access-control/rebac, row-level-security, rbac (spatie), security/application-security/authorization (Policies). Осталось: Kubernetes RBAC, система ролей PostgreSQL. |
+| CLOSED | `security/access-control/` | Нет ReBAC (Google Zanzibar, OpenFGA, SpiceDB) — основная модель для «владелец ресурса/организация/магазин»; нет реализации в стеке (Laravel Gates/Policies, spatie/laravel-permission), нет Kubernetes RBAC, нет ролей PostgreSQL и RLS Было GAP. Раскрыто: security/access-control/rebac, row-level-security, rbac (spatie), security/application-security/authorization (Policies). Дополнено 2026-12-28: security/access-control/kubernetes-rbac/index.md, databases/relational/postgres/roles-and-privileges/index.md. |
 | CLOSED | `security/zero-trust/index.md` | Пересказ лозунга; нет NIST SP 800-207, BeyondCorp, компонентной модели (PDP/PEP) и того, как это выглядит в Kubernetes (mTLS в mesh, NetworkPolicy, workload identity) Было WATER. Раскрыто: security/zero-trust. |
 | CLOSED | `security/threat-modeling/index.md` | Нет ни одного разобранного примера (DFD + таблица STRIDE по элементам), нет «четырёх вопросов» Шостака, нет связи с ADR/C4, которые интересуют владельца Было WATER. Раскрыто: security/threat-modeling. |
 | DONE | `security/access-control/index.md`, `least-privilege/index.md` | «Default deny», «Separation of duties», «access reviews», «audit logs» повторены на обеих страницах почти дословно Сделано: в least-privilege добавлена ссылка на родительскую страницу (обратная уже была); текст не удалялся. |
