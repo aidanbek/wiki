@@ -131,6 +131,7 @@
     - [Architecture Decision Records (ADR)](engineering-practices/architecture-decisions/index.md)
     - [C4 Model](engineering-practices/c4-model/index.md)
     - [Code Review](engineering-practices/code-review/index.md)
+    - [Дизайн-доки](engineering-practices/design-docs/index.md)
     - [Documentation](engineering-practices/documentation/index.md)
     - [Estimation](engineering-practices/estimation/index.md)
     - [RFC Process](engineering-practices/rfc/index.md)

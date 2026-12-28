@@ -76,8 +76,8 @@ Right Hand, по его наблюдению, появляются пример�
 **Answer.** <что предлагаю, что это стоит, что будет, если не делать>
 ```
 
-Форматы самих документов — [RFC](../rfc/index.md) до решения и [ADR](../architecture-decisions/index.md)
-после.
+Форматы самих документов — [RFC](../rfc/index.md) и [дизайн-док](../design-docs/index.md) до решения и
+[ADR](../architecture-decisions/index.md) после.
 
 ### Пилот
 

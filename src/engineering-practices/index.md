@@ -6,13 +6,14 @@
 
 ## Разделы
 
-- [Code Review](code-review/index.md) — проверка изменений перед слиянием.
-- [Documentation](documentation/index.md) — что и как документировать.
-- [RFC Process](rfc/index.md) — обсуждение значимых решений до реализации.
-- [Estimation](estimation/index.md) — оценка трудоёмкости задач.
+- [Code Review](code-review/index.md) — размер MR, срок ответа, префиксы комментариев, цепочки, чек-лист автора.
+- [Documentation](documentation/index.md) — виды документов, docs-as-code, владение и ревизия.
+- [RFC Process](rfc/index.md) — когда писать, жизненный цикл, кто решает, шаблон.
+- [Дизайн-доки](design-docs/index.md) — структура, не-цели, ревью, one-pager.
+- [Estimation](estimation/index.md) — прогноз по истории, три точки, похожие проекты, разговор о сроке.
 - [Architecture Decision Records (ADR)](architecture-decisions/index.md) — фиксация значимых архитектурных решений и
   их контекста.
-- [Tech Debt](tech-debt/index.md) — осознанное управление техническим долгом.
+- [Tech Debt](tech-debt/index.md) — поиск горячих точек, запись долга, разговор с бизнесом.
 - [C4 Model](c4-model/index.md) — уровни архитектурных диаграмм, нотация, модель на Structurizr DSL.
 - [Value Stream Mapping](value-stream-mapping/index.md) — карта потока «идея → прод»: lead time, process
   time, %C&A и выбор улучшения.

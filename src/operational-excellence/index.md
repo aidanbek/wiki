@@ -5,8 +5,8 @@
 
 ## Разделы
 
-- [Change Management](change-management/index.md) — управляемое внесение изменений в прод.
-- [Incident Management](incident-management/index.md) — реакция на сбои: on-call, runbooks, post-mortems.
+- [Change Management](change-management/index.md) — контроль по уровню риска, план отката, freeze.
+- [Incident Management](incident-management/index.md) — уровни, роли, статусы; дежурство, runbook'и, разборы.
 - [SRE Practices](sre-practices/index.md) — SLI/SLO/error budget, toil, надёжность как продукт; расчёт
   бюджета ошибок и burn-rate алерты — в [SLO и error budget](sre-practices/slo/index.md).
 - [DORA-метрики](dora-metrics/index.md) — пять метрик скорости и нестабильности поставки, как их измерять и
@@ -14,7 +14,8 @@
 
 ## Зачем это знать
 
-- Бо́льшую часть жизни система проводит в эксплуатации, а не в разработке — операционные практики определяют её надёжность.
+- Бо́льшую часть жизни система проводит в эксплуатации, а не в разработке — операционные практики определяют её
+  надёжность.
 - Хороший процесс инцидентов и blameless post-mortem превращают сбои в обучение, а не в поиск виноватых.
 - Связано с [engineering-practices](../engineering-practices/index.md): там RFC, code review и документация.
 
