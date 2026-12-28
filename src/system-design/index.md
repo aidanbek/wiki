@@ -8,7 +8,8 @@
 
 - [Methodology](methodology/index.md) — как вести разбор: от требований к архитектуре.
 - [Capacity Estimation](estimation/index.md) — прикидки нагрузки, хранения и пропускной способности.
-- [Case Studies](case-studies/index.md) — типовые задачи (URL shortener, rate limiter, news feed).
+- [Case Studies](case-studies/index.md) — разборы: оформление заказа, каталог и поиск, импорт прайс-листов,
+  уведомления и классические задачи.
 
 ## Опорные блоки
 
