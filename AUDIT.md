@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-28 после порции «люди и планирование» (367 строк):
+GAP и WATER на 2026-12-28 после порции «ai-engineering» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 103 | 35 | 46 |
-| WATER | 183 | 77 | 26 | 80 |
-| Всего | 367 | 180 | 61 | 126 |
+| GAP | 184 | 109 | 35 | 40 |
+| WATER | 183 | 81 | 25 | 77 |
+| Всего | 367 | 190 | 60 | 117 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -434,6 +434,23 @@ roadmap и staff-проект. Строки аудита по `operational-excel
 
 Не сверено с первоисточником: определение WSJF (страница SAFe не отдаётся автоматически), статья DevEx (по обзору GitHub),
 набор приёмов Лоуренса (по пересказам). `onboarding` и таблицы уровней — практические ориентиры без источника.
+
+## Порция «ai-engineering» 2026-12-28
+
+Итог: 6 новых страниц (`models`, `evals`, `operations`, `mcp`, `context-engineering`, `security`), переписаны `index`,
+`agents`, `embeddings`, `prompt-engineering`, `rag`, `vector-databases`. Строки аудита по разделу закрыты, включая две
+отложенные: страница о безопасности LLM лежит в `ai-engineering/security`, из `security/owasp-top-10` на неё есть ссылка.
+
+Проверено запуском: SQL, полнота и размеры индексов на PostgreSQL 18.7 с pgvector 1.0.0 (синтетические данные, 60 тысяч
+векторов); PHP-примеры на `anthropic-ai/sdk` 1.25.0 с подменённым HTTP; инструмент MCP тестами на Laravel 13.49 и
+`laravel/mcp` 1.4.0; расчёты стоимости и доверительных интервалов.
+
+Не проверено: вызовы настоящего API, маршруты и OAuth MCP-сервера, список инструментов для evals и возможности
+`laravel/ai` (по документации). Доля токенов для казахского и русского, размеры чанков, бюджет контекста и объёмы выборок
+для калибровки — ориентиры без источника. Тексты рисков OWASP LLM 2026 взяты по названиям: страница отдаёт только
+заголовки и первые строки.
+
+Устареет раньше остального: цены и линейка моделей в `models`, расчёт в `operations`.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1644,18 +1661,18 @@ TLS описан на уровне 2015 года и размазан по чет
 | UPDATED | `ai-engineering/prompt-engineering/index.md` | «**Chain-of-thought** — попросить рассуждать по шагам для задач с логикой» — для reasoning-моделей со встроенным (extended/adaptive) thinking ручной CoT не нужен и может мешать; управляют уровнем усилия/бюджетом рассуждений. Приём стоит оставить с оговоркой «для моделей без встроенного reasoning» (концептуальная находка, без веб-источника). |
 | UPDATED | `ai-engineering/prompt-engineering/index.md` | «**Структурированный вывод** — требовать строгий JSON/схему» — описано как приём промптинга; сейчас это функция API (constrained decoding по JSON Schema / strict tool use), гарантирующая валидность, а не «просьба» к модели (концептуальная находка). |
 | UPDATED | `ai-engineering/index.md` | «температура управляет случайностью» — у части актуальных reasoning-моделей параметры сэмплирования зафиксированы или недоступны, а `temperature=0` и раньше не давала детерминизма; тезис нужно оговорить (не уверен в точном перечне моделей, через веб не проверял). |
-| GAP | `ai-engineering/` | Нет MCP (Model Context Protocol): хосты, клиенты, серверы; tools/resources/prompts; транспорт; модель безопасности. Действующая ревизия спецификации — 2026-07-28 (stateless-запросы, расширения Tasks, Skills, Apps). «MCP» не встречается во всей вики. Источник: https://modelcontextprotocol.io/specification/latest |
-| GAP | `ai-engineering/` | Нет страницы про evals, хотя `index.md` утверждает «Качество измеряется evaluation'ом»: golden-наборы, code-based против LLM-as-judge грейдеров, офлайн и онлайн оценка, регрессии при смене модели, оценка траекторий агента, инструменты. Про оценку есть только 2 строки в `rag`. |
-| GAP | `ai-engineering/agents/` | Нет context engineering: бюджет контекста, compaction, заметки и память вне контекста, субагенты, just-in-time загрузка, дизайн инструментов (описания, гранулярность, формат ошибок), различие workflow (prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer) и агента; нет фреймворков и SDK, human-in-the-loop, sandboxing, наблюдаемости (трейсинг шагов, OpenTelemetry GenAI). |
-| GAP | `ai-engineering/` | Нет экономики и эксплуатации: prompt caching (как строить префикс), batch API, выбор модели по классу задачи и каскады, стриминг (SSE), rate limits и ретраи, учёт токенов и стоимости на запрос, guardrails и модерация, приватность данных. Для бэкенда, обслуживающего LLM-чат, это основные вопросы. |
-| GAP | `ai-engineering/` | Нет страниц о самих моделях (токенизация, контекст, reasoning, мультимодальность, как читать model card и выбирать), fine-tuning/distillation (упомянуто одной строкой в `rag`), безопасности LLM-приложений (OWASP Top 10 for LLM, непрямая prompt injection через данные инструментов, exfiltration). |
-| GAP | `ai-engineering/rag/` | Нет современных вариантов: agentic RAG (поиск как инструмент в цикле), contextual retrieval, query rewriting/HyDE, late chunking, GraphRAG, а также альтернативы «длинный контекст + кэш вместо RAG». |
-| WATER | `ai-engineering/agents/index.md` | Определение и общие предостережения; нет ни примера цикла tool use, ни схемы инструмента, ни критериев остановки, ни цифр по стоимости. |
-| WATER | `ai-engineering/embeddings/index.md` | Нет: размерностей и Matryoshka-усечения, различия query/document эмбеддингов, нормализации, мультиязычности (важно для русского и казахского), как выбирать модель (MTEB), размера чанка в токенах. «Размерность и стоимость растут с качеством» — утверждение без опоры. |
-| PARTIAL | `ai-engineering/vector-databases/index.md` | Нет параметров HNSW (`m`, `ef_construction`, `ef_search`) и их влияния, pre- против post-фильтрации, квантизации (scalar/binary) с цифрами, оценки памяти, сравнения pgvector с Elasticsearch `dense_vector`/kNN — при том, что оба уже есть в стеке владельца. Было WATER. Раскрыто: databases/nosql/search/elasticsearch/vector-search/index.md. Осталось: параметры HNSW (m, ef_construction, num_candidates), пред- и постфильтрация, квантизация с цифрами и расчёт памяти раскрыты для Elasticsearch; нет сравнения pgvector с Elasticsearch и параметров pgvector (ef_search); на странице vector-databases только ссылка. |
-| WATER | `ai-engineering/prompt-engineering/index.md` | Нет ни одного примера промпта, структуры (XML-теги, порядок: длинные документы сверху, вопрос внизу), prefill, работы с примерами, различий system/user, техники отладки промпта. |
-| DEFERRED | `ai-engineering/index.md` | Во вводке и «Инженерных следствиях» упомянуты оценка качества, стоимость токенов и кэширование, но соответствующих страниц в «Разделах» нет — оглавление не покрывает собственную вводку. Сделано: «кэширование» во вводке стало ссылкой на `fundamentals/caching`. Осталось решить: заводить ли страницы об evaluation и стоимости токенов или сократить вводку. |
-| DEFERRED | `ai-engineering/prompt-engineering/index.md`, `ai-engineering/agents/index.md` | Prompt injection описан в двух местах по одному предложению со ссылкой на общий `web-security`; отдельной страницы о безопасности LLM нет ни здесь, ни в `security/`. Сделано: из `prompt-engineering` добавлены ссылки на `agents` и `security/owasp-top-10` (там упомянут LLM Top 10); обратная ссылка из `agents` уже была. Осталось решить: нужна ли отдельная страница о безопасности LLM и где ей лежать. |
+| CLOSED | `ai-engineering/` | Нет MCP (Model Context Protocol): хосты, клиенты, серверы; tools/resources/prompts; транспорт; модель безопасности. Действующая ревизия спецификации — 2026-07-28 (stateless-запросы, расширения Tasks, Skills, Apps). «MCP» не встречается во всей вики. Источник: https://modelcontextprotocol.io/specification/latest Было GAP. Раскрыто: ai-engineering/mcp/index.md. |
+| CLOSED | `ai-engineering/` | Нет страницы про evals, хотя `index.md` утверждает «Качество измеряется evaluation'ом»: golden-наборы, code-based против LLM-as-judge грейдеров, офлайн и онлайн оценка, регрессии при смене модели, оценка траекторий агента, инструменты. Про оценку есть только 2 строки в `rag`. Было GAP. Раскрыто: ai-engineering/evals/index.md. |
+| CLOSED | `ai-engineering/agents/` | Нет context engineering: бюджет контекста, compaction, заметки и память вне контекста, субагенты, just-in-time загрузка, дизайн инструментов (описания, гранулярность, формат ошибок), различие workflow (prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer) и агента; нет фреймворков и SDK, human-in-the-loop, sandboxing, наблюдаемости (трейсинг шагов, OpenTelemetry GenAI). Было GAP. Раскрыто: ai-engineering/context-engineering/index.md, ai-engineering/agents/index.md. |
+| CLOSED | `ai-engineering/` | Нет экономики и эксплуатации: prompt caching (как строить префикс), batch API, выбор модели по классу задачи и каскады, стриминг (SSE), rate limits и ретраи, учёт токенов и стоимости на запрос, guardrails и модерация, приватность данных. Для бэкенда, обслуживающего LLM-чат, это основные вопросы. Было GAP. Раскрыто: ai-engineering/operations/index.md, ai-engineering/models/index.md, ai-engineering/security/index.md. |
+| CLOSED | `ai-engineering/` | Нет страниц о самих моделях (токенизация, контекст, reasoning, мультимодальность, как читать model card и выбирать), fine-tuning/distillation (упомянуто одной строкой в `rag`), безопасности LLM-приложений (OWASP Top 10 for LLM, непрямая prompt injection через данные инструментов, exfiltration). Было GAP. Раскрыто: ai-engineering/models/index.md, ai-engineering/security/index.md. |
+| CLOSED | `ai-engineering/rag/` | Нет современных вариантов: agentic RAG (поиск как инструмент в цикле), contextual retrieval, query rewriting/HyDE, late chunking, GraphRAG, а также альтернативы «длинный контекст + кэш вместо RAG». Было GAP. Раскрыто: ai-engineering/rag/index.md. |
+| CLOSED | `ai-engineering/agents/index.md` | Определение и общие предостережения; нет ни примера цикла tool use, ни схемы инструмента, ни критериев остановки, ни цифр по стоимости. Было WATER. Раскрыто: ai-engineering/agents/index.md. |
+| CLOSED | `ai-engineering/embeddings/index.md` | Нет: размерностей и Matryoshka-усечения, различия query/document эмбеддингов, нормализации, мультиязычности (важно для русского и казахского), как выбирать модель (MTEB), размера чанка в токенах. «Размерность и стоимость растут с качеством» — утверждение без опоры. Было WATER. Раскрыто: ai-engineering/embeddings/index.md. |
+| CLOSED | `ai-engineering/vector-databases/index.md` | Нет параметров HNSW (`m`, `ef_construction`, `ef_search`) и их влияния, pre- против post-фильтрации, квантизации (scalar/binary) с цифрами, оценки памяти, сравнения pgvector с Elasticsearch `dense_vector`/kNN — при том, что оба уже есть в стеке владельца. Было WATER. Раскрыто: databases/nosql/search/elasticsearch/vector-search/index.md. Дополнено 2026-12-28: ai-engineering/vector-databases/index.md. |
+| CLOSED | `ai-engineering/prompt-engineering/index.md` | Нет ни одного примера промпта, структуры (XML-теги, порядок: длинные документы сверху, вопрос внизу), prefill, работы с примерами, различий system/user, техники отладки промпта. Было WATER. Раскрыто: ai-engineering/prompt-engineering/index.md. |
+| DONE | `ai-engineering/index.md` | Во вводке и «Инженерных следствиях» упомянуты оценка качества, стоимость токенов и кэширование, но соответствующих страниц в «Разделах» нет — оглавление не покрывает собственную вводку. Сделано: «кэширование» во вводке стало ссылкой на `fundamentals/caching`. Осталось решить: заводить ли страницы об evaluation и стоимости токенов или сократить вводку. Закрыто 2026-12-28: заведены страницы `ai-engineering/evals/index.md` и `ai-engineering/operations/index.md`. |
+| DONE | `ai-engineering/prompt-engineering/index.md`, `ai-engineering/agents/index.md` | Prompt injection описан в двух местах по одному предложению со ссылкой на общий `web-security`; отдельной страницы о безопасности LLM нет ни здесь, ни в `security/`. Сделано: из `prompt-engineering` добавлены ссылки на `agents` и `security/owasp-top-10` (там упомянут LLM Top 10); обратная ссылка из `agents` уже была. Осталось решить: нужна ли отдельная страница о безопасности LLM и где ей лежать. Закрыто 2026-12-28: заведены страницы `ai-engineering/security/index.md`. |
 
 ### Проверено
 
