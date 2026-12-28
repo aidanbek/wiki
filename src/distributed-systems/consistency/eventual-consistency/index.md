@@ -69,3 +69,5 @@
 ## См. также
 
 - [consistency](../index.md) — место eventual в спектре гарантий.
+- [Кейс: синхронизация двух сервисов](../../../system-design/case-studies/service-sync/index.md) — версии, загрузка,
+  сверка.
