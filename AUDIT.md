@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-28 после порции «безопасность доступа» (367 строк):
+GAP и WATER на 2026-12-28 после порции «кейсы system design» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 111 | 33 | 40 |
-| WATER | 183 | 81 | 25 | 77 |
-| Всего | 367 | 192 | 58 | 117 |
+| GAP | 184 | 112 | 32 | 40 |
+| WATER | 183 | 82 | 24 | 77 |
+| Всего | 367 | 194 | 56 | 117 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -465,6 +465,18 @@ roadmap и staff-проект. Строки аудита по `operational-excel
 Не проверено: всё о Kubernetes (RBAC, токены, политика аудита) сверено только с документацией, у манифестов проверен
 лишь синтаксис YAML. По памяти: сроки хранения PCI DSS, поведение `CREATEROLE` до версии 16, S3 Object Lock для копии
 журнала. Перевод работающего сервиса на раздельные роли целиком не прогонялся. Пороги алертов — ориентиры без источника.
+
+## Порция «кейсы system design» 2026-12-28
+
+Итог: новый кейс `system-design/case-studies/service-sync`, `rate-limiter` переписан по шагам методологии. Две строки
+PARTIAL раздела закрыты.
+
+Проверено запуском: расхождения потребителя при дублях и перестановках, порядок по `updated_at` и по версии, сверка
+хешами по диапазонам на 1 млн строк — PostgreSQL 17; пропускная способность GCRA и память на ключ — Redis 8.4. Точность
+распределённого лимита посчитана моделью, а не измерена на настоящих подах.
+
+Не проверено: цепочка с настоящим брокером, начальная загрузка под нагрузкой, восстановление Склада из бэкапа, поведение
+лимитера при отказе Redis. В хеш при замере не входил `qty`. Значения лимитов, таймаут 20 мс и SLO — примеры.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1250,14 +1262,14 @@ SOLID/index — лучшая страница части (сравнения SRP
 | FIXED | `system-design/case-studies/rate-limiter/index.md` | Раздел «## Где считать» содержит перечень алгоритмов (token/leaky bucket, sliding window), а не ответ на вопрос заголовка (клиент / edge / API gateway / middleware / сервис). Содержимое не соответствует заголовку, сам вопрос размещения лимитера не разобран. |
 | UPDATED | `system-design/case-studies/rate-limiter/index.md` | «заголовками `Retry-After`/`X-RateLimit-*`» — `X-RateLimit-*` де-факто, но нестандартны; IETF httpapi стандартизует `RateLimit` и `RateLimit-Policy` (draft-ietf-httpapi-ratelimit-headers; статус на декабрь 2026 не проверял — не уверен, вышел ли RFC). Стоит упомянуть оба варианта. |
 | FIXED | `system-design/estimation/index.md` | «SSD — десятки микросекунд» — (не уверен, вопрос порядка) в каноническом наборе «latency numbers» случайное чтение с SSD ≈ 100–150 мкс (SATA), ≈ 10–20 мкс только для NVMe; при этом «сеть в пределах ДЦ — ~0.5 мс» взято из той же таблицы 2012 г. Числа смешаны из разных эпох и без источника. |
-| PARTIAL | `system-design/case-studies/` | Нет ни одного кейса из домена владельца: оформление заказа с резервом остатков и оплатой (saga/outbox/идемпотентность), каталог + поиск (PostgreSQL → Elasticsearch, переиндексация, консистентность выдачи), импорт прайс-листов (очередь, backpressure, частичные ошибки), сервис уведомлений, синхронизация двух сервисов событиями. Три имеющихся кейса — стандартный набор из «System Design Interview». Было GAP. Раскрыто: databases/nosql/search/elasticsearch/indexing-and-sync/index.md, distributed-systems/distributed-transactions/outbox/index.md, distributed-systems/distributed-transactions/idempotent-consumer/index.md. Дополнено 2026-12-28: system-design/case-studies/{checkout,catalog-search,price-import,notifications}. Осталось: синхронизация двух сервисов событиями отдельным кейсом. |
+| CLOSED | `system-design/case-studies/` | Нет ни одного кейса из домена владельца: оформление заказа с резервом остатков и оплатой (saga/outbox/идемпотентность), каталог + поиск (PostgreSQL → Elasticsearch, переиндексация, консистентность выдачи), импорт прайс-листов (очередь, backpressure, частичные ошибки), сервис уведомлений, синхронизация двух сервисов событиями. Три имеющихся кейса — стандартный набор из «System Design Interview». Было GAP. Раскрыто: databases/nosql/search/elasticsearch/indexing-and-sync/index.md, distributed-systems/distributed-transactions/outbox/index.md, distributed-systems/distributed-transactions/idempotent-consumer/index.md. Дополнено 2026-12-28: system-design/case-studies/{checkout,catalog-search,price-import,notifications}. Дополнено 2026-12-28: system-design/case-studies/service-sync/index.md. |
 | CLOSED | `system-design/` | Нет связки с ролью Staff: design doc / RFC (структура, альтернативы, решение), перевод NFR в SLO и error budget, эволюционный дизайн (что делать на 10×, а что нет), оценка стоимости решения, ссылка на ADR/C4. `methodology` заявляет «и на интервью, и в реальном проектировании», но описывает только интервью. Было GAP. Раскрыто: operational-excellence/sre-practices/slo/index.md, engineering-practices/technical-leadership/index.md, engineering-practices/c4-model/index.md. Дополнено 2026-12-28: system-design/methodology. |
 | CLOSED | `system-design/estimation/index.md` | Нет: таблицы доступности (99,9% = 8,77 ч/год, 99,99% = 52,6 мин/год) и перемножения доступности последовательных компонентов; степеней двойки и размеров типов; ориентиров ёмкости одного узла (PostgreSQL — тысячи–десятки тысяч TPS, Redis — ~100k ops/с на ядро, один nginx/PHP-FPM воркер — RPS = 1/время ответа); расчёта числа воркеров/соединений и пула БД. Было GAP. Раскрыто: system-design/estimation. |
 | CLOSED | `system-design/estimation/index.md` | Единственный расчёт — «1 млн DAU × 10 действий ÷ 10^5 ≈ 100 QPS». Нет сквозного примера (DAU → QPS чтения/записи → пик → хранилище за 5 лет → трафик → память кэша → число узлов). Формула кэша «по правилу 80/20» не доведена до формулы объёма. Было WATER. Раскрыто: system-design/estimation. |
 | CLOSED | `system-design/methodology/index.md` | Шесть шагов без содержания: нет списка вопросов для уточнения требований, нет шаблона NFR (latency p99, RPS, объём, доступность, durability, консистентность, бюджет), нет распределения времени, нет критериев выбора хранилища под паттерн доступа, нет примера прохода шагов. Было WATER. Раскрыто: system-design/methodology. |
 | CLOSED | `system-design/case-studies/url-shortener/index.md` | Раздел «Требования и масштаб» не содержит ни одной оценки (сколько ссылок в месяц, QPS, объём за N лет), кроме «read:write ≈ 100:1»; нет схемы таблицы, выбора ключа шардирования, обработки истечения TTL, защиты от перебора/злоупотреблений. Было WATER. Раскрыто: system-design/case-studies/url-shortener. |
 | CLOSED | `system-design/case-studies/news-feed/index.md` | Нет цифр и структур: порог «звезды», размер хранимой ленты (сотни id в Redis list/zset), модель данных, курсорная пагинация, что делать с неактивными пользователями, как пересобирать ленту при подписке/отписке/удалении поста. Было WATER. Раскрыто: system-design/case-studies/news-feed. |
-| PARTIAL | `system-design/case-studies/index.md` | Заявлено: «Каждый кейс показывает, как методология и строительные блоки складываются в конкретное решение» — ни один кейс не проходит шаги из `methodology` (оценка → API → модель данных → схема → узкие места). Было WATER. Раскрыто: system-design/case-studies. Осталось: rate-limiter не переписан по шагам методологии. |
+| CLOSED | `system-design/case-studies/index.md` | Заявлено: «Каждый кейс показывает, как методология и строительные блоки складываются в конкретное решение» — ни один кейс не проходит шаги из `methodology` (оценка → API → модель данных → схема → узкие места). Было WATER. Раскрыто: system-design/case-studies. Дополнено 2026-12-28: system-design/case-studies/rate-limiter/index.md. |
 | DONE | `system-design/case-studies/rate-limiter/index.md` | Rate limiting описан в трёх местах вики: здесь, `infrastructure/resilience/rate-limiting`, `web-development/api-design/rate-limiting`. Кейс ссылается только на первую и при этом повторяет перечень алгоритмов. Сделано: добавлен раздел «См. также» со ссылкой на `web-development/api-design/rate-limiting` (ссылка на `infrastructure/resilience/rate-limiting` уже была); перечень алгоритмов не удалялся. |
 
 ### cloud/
