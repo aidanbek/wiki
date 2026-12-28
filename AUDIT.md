@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-28 после порции «кейсы system design» (367 строк):
+GAP и WATER на 2026-12-28 после порции «методологии разработки» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 112 | 32 | 40 |
-| WATER | 183 | 82 | 24 | 77 |
-| Всего | 367 | 194 | 56 | 117 |
+| GAP | 184 | 114 | 32 | 38 |
+| WATER | 183 | 84 | 24 | 75 |
+| Всего | 367 | 198 | 56 | 113 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -478,6 +478,19 @@ PARTIAL раздела закрыты.
 Не проверено: цепочка с настоящим брокером, начальная загрузка под нагрузкой, восстановление Склада из бэкапа, поведение
 лимитера при отказе Redis. В хеш при замере не входил `qty`. Значения лимитов, таймаут 20 мс и SLO — примеры.
 
+## Порция «методологии разработки» 2026-12-28
+
+Итог: новые страницы `xp`, `waterfall`, `shape-up` и `tools-and-setup/git/branching-strategies`; переписаны `agile`,
+`kanban` и `development-methodology/index`. Закрыты четыре строки. Основная страница о ветвлении — в `git`.
+
+Проверено запуском на Git 2.56: `bisect` с `--first-parent` и кодом 125, `revert` коммита слияния и повторное слияние,
+squash долгой ветки и цепочки, `log --cherry-pick`. Таблица WIP-лимитов получена моделью на 200 000 дней, прогноз «сколько
+успеем» — точным расчётом распределения.
+
+Не проверено: настройки слияния и merge trains в живом GitLab (только документация). Не сверено с первоисточником: книга
+Бека, книга Ладаса, статья Ройса — по обзорам Wikipedia. Без источника, как практические ориентиры: признаки ритуала в
+`agile`, правила пар в `xp`, стартовый WIP-лимит и числа в классах обслуживания.
+
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
 Пути в таблицах — от `src/`. Веб-проверка делалась только для утверждений, зависящих от версий; источники указаны в строках.
@@ -703,9 +716,9 @@ SOLID/index — лучшая страница части (сравнения SRP
 | UPDATED | `fundamentals/development-methodology/scrum/index.md` | «Sprint Planning, Daily Scrum, Sprint Review, Retrospective; спринт 1-4 недели» — событий пять (сам Sprint — контейнер), длина — «one month or less». «Product Backlog → Sprint Backlog → Increment; прозрачность через burn-down/доску» — нет commitments 2020 года (Product Goal, Sprint Goal, Definition of Done), а burn-down — необязательная практика, не элемент Scrum. Источник тот же. |
 | UPDATED | `fundamentals/development-methodology/bdd/index.md` | «(Cucumber, SpecFlow, Behat)» — SpecFlow закрыт: Tricentis объявила end-of-life, проект завершён 31.12.2024; преемник — форк Reqnroll. Источник: https://reqnroll.net/news/2025/01/specflow-end-of-life-has-been-announced/ |
 | CLOSED | `fundamentals/development-methodology/` | Нет Lean и flow-мышления: value stream mapping, flow efficiency, закон Литтла (WIP = throughput × cycle time), теория ограничений; нет DORA-метрик (в `SUMMARY.md` по словам DORA / value stream / lean / trunk совпадений нет). Это заявленные интересы владельца, и именно здесь (или в `engineering-practices`) им место. Было GAP. Закрыто: engineering-practices/value-stream-mapping/index.md; operational-excellence/dora-metrics/index.md; engineering-practices/value-stream-mapping (закон Литтла, теория ограничений). |
-| GAP | `fundamentals/development-methodology/` | Нет XP (упомянут словом в `agile` и `yagni`): pair programming, continuous integration, collective ownership, small releases — источник TDD и YAGNI. Нет trunk-based development vs git-flow, Shape Up, Scrumban; нет Waterfall/V-model, хотя index начинает с «Эволюция от водопадных моделей». |
-| WATER | `fundamentals/development-methodology/agile/index.md` | 4 ценности перечислены верно; 12 принципов сведены к одной строке. Нет ничего про то, как проверить, что команда «agile» (частота поставки, обратная связь) — только «риск карго-культа». |
-| WATER | `fundamentals/development-methodology/kanban/index.md` | Метрики названы списком («Lead time, cycle time, throughput; CFD») без определений, формул и чтения CFD; нет классов обслуживания, политики вытягивания, прогнозирования по throughput (Monte Carlo), как выбирать WIP-лимит. |
+| CLOSED | `fundamentals/development-methodology/` | Нет XP (упомянут словом в `agile` и `yagni`): pair programming, continuous integration, collective ownership, small releases — источник TDD и YAGNI. Нет trunk-based development vs git-flow, Shape Up, Scrumban; нет Waterfall/V-model, хотя index начинает с «Эволюция от водопадных моделей». Было GAP. Раскрыто: fundamentals/development-methodology/xp/index.md; fundamentals/development-methodology/waterfall/index.md; fundamentals/development-methodology/shape-up/index.md; fundamentals/development-methodology/kanban/index.md (Scrumban); tools-and-setup/git/branching-strategies/index.md (trunk-based и git flow). |
+| CLOSED | `fundamentals/development-methodology/agile/index.md` | 4 ценности перечислены верно; 12 принципов сведены к одной строке. Нет ничего про то, как проверить, что команда «agile» (частота поставки, обратная связь) — только «риск карго-культа». Было WATER. Раскрыто: fundamentals/development-methodology/agile/index.md. |
+| CLOSED | `fundamentals/development-methodology/kanban/index.md` | Метрики названы списком («Lead time, cycle time, throughput; CFD») без определений, формул и чтения CFD; нет классов обслуживания, политики вытягивания, прогнозирования по throughput (Monte Carlo), как выбирать WIP-лимит. Было WATER. Раскрыто: fundamentals/development-methodology/kanban/index.md; engineering-practices/estimation/index.md (код Monte Carlo). |
 | PARTIAL | `fundamentals/development-methodology/tdd/index.md`, `bdd/index.md` | TDD: нет примера цикла, нет школ (classic/Detroit vs mockist/London), нет test doubles, нет инструментов стека (PHPUnit/Pest, `go test` + table-driven). BDD: нет примера Gherkin-сценария, нет three amigos / example mapping — то есть самой discovery-части BDD; BDD сведён к инструменту автоматизации. Было WATER. Раскрыто: testing/php-testing/index.md; languages/go/testing-and-profiling/index.md. Осталось: TDD: пример цикла, школы classic/Detroit и mockist/London; BDD: пример Gherkin-сценария, three amigos / example mapping; сами страницы tdd и bdd не изменены. |
 | DEFERRED | `fundamentals/development-methodology/` | В одном подразделе смешаны процессные методы (Agile, Scrum, Kanban) и инженерные практики (TDD, BDD); index сам это признаёт («Технические практики vs Процессные методологии»). TDD/BDD естественнее в `testing/` (из `tdd` уже идёт ссылка на `testing/unit-testing`). Не делалось: перенос страниц. Осталось решить: переносить ли `tdd` и `bdd` в `testing/`. |
 | DONE | `fundamentals/development-methodology/index.md` | Дубль внутри страницы: соотношение Agile/Scrum/Kanban изложено в «Что есть что», «Agile vs Scrum vs Kanban» и «Степень жесткости»; тезис «TDD и BDD … применимы внутри любой методологии» повторён дословно дважды. Сделано: из «Agile vs Scrum vs Kanban» убрана итоговая фраза «Соотношение: …», повторявшая «Что есть что»; дословный повтор про TDD/BDD убран из «Технические практики vs Процессные методологии». «Степень жесткости» оставлена: это ранжирование, а не пересказ. |
@@ -1589,7 +1602,7 @@ TLS описан на уровне 2015 года и размазан по чет
 | UPDATED | `tools-and-setup/ci-cd/jenkins/index.md` | «Master/agent архитектура» — термин заменён на controller/agent, документация использует только «Jenkins controller». Источник: https://www.jenkins.io/doc/book/managing/nodes/ |
 | UPDATED | `tools-and-setup/ci-cd/gitlab-ci/index.md` | «условия (`rules`/`only`) запускают джобы» — `only`/`except` официально deprecated, использовать `rules`. Источник: https://docs.gitlab.com/ci/yaml/deprecated_keywords/ |
 | UPDATED | `tools-and-setup/cli-tools/index.md` | «`exa`/`eza` вместо `ls`» — `exa` не поддерживается, живой форк — `eza`; упоминать `exa` как альтернативу не стоит (не уверен в формальном статусе репозитория, не проверял через веб). |
-| GAP | `tools-and-setup/git/` | Git flow против trunk-based — по одной строке на каждый, без критериев выбора: длительность жизни веток, release-ветки и hotfix, feature flags как условие trunk-based, связь с DORA-метриками, GitLab Flow, стратегии merge в MR (merge commit / squash / fast-forward и что они делают с `bisect` и revert). |
+| CLOSED | `tools-and-setup/git/` | Git flow против trunk-based — по одной строке на каждый, без критериев выбора: длительность жизни веток, release-ветки и hotfix, feature flags как условие trunk-based, связь с DORA-метриками, GitLab Flow, стратегии merge в MR (merge commit / squash / fast-forward и что они делают с `bisect` и revert). Было GAP. Раскрыто: tools-and-setup/git/branching-strategies/index.md. |
 | GAP | `tools-and-setup/git/` | Нет рабочих техник: `reflog` и восстановление, `bisect`, `rebase -i`/`--autosquash`/`fixup`, `cherry-pick`, `revert` против `reset`, `--force-with-lease`, `worktree`, `rerere`, модель объектов (blob/tree/commit, refs), Conventional Commits. |
 | GAP | `tools-and-setup/editors/` | Не упомянуты PhpStorm и GoLand (рабочие IDE владельца), Xdebug/Delve, а также AI-ассистенты и агенты в редакторе (на декабрь 2026 — существенная часть инструментария). |
 | CLOSED | `tools-and-setup/ci-cd/gitlab-ci/index.md` | Основной CI владельца описан в 22 строках без единого фрагмента `.gitlab-ci.yml`. Нет: `needs` (DAG), `rules:changes`/`rules:if`, `workflow:rules`, `include`/`extends`/`!reference`, ключи кэша и cache против artifacts, `services`, `parallel:matrix`, parent-child и multi-project pipelines, `environment`/`resource_group`, `interruptible`, protected/masked variables, `artifacts:reports` (junit, coverage), executors раннера (docker, kubernetes), альтернативы DinD (kaniko/buildah). Было WATER. Закрыто: tools-and-setup/ci-cd/gitlab-ci/index.md, tools-and-setup/ci-cd/gitlab-ci/pipeline-structure/index.md, tools-and-setup/ci-cd/gitlab-ci/config-reuse/index.md, tools-and-setup/ci-cd/gitlab-ci/cache-and-artifacts/index.md, tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy/index.md, tools-and-setup/ci-cd/gitlab-ci/variables-and-secrets/index.md, tools-and-setup/ci-cd/gitlab-ci/runners-and-image-builds/index.md, tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline/index.md. |
