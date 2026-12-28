@@ -11,4 +11,4 @@
 - [**Concurrency**](concurrency/index.md) — потоки, синхронизация, паттерны параллелизма.
 - [**Caching**](caching/index.md) — стратегии, инвалидация, вытеснение, system-level.
 - [**Performance**](performance/index.md) — измерение, нагрузка, память, профилирование.
-- [**Development methodology**](development-methodology/index.md) — Agile/Scrum/Kanban.
+- [**Development methodology**](development-methodology/index.md) — Agile, Scrum, Kanban, XP, Shape Up, Waterfall.
