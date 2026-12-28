@@ -25,4 +25,5 @@
 ## Как использовать
 
 - Брать как baseline для review и security-тестов, а не как полный охват угроз.
-- Для конкретного контекста есть отдельные списки: [API Security Top 10](api-security/index.md), Mobile, LLM Top 10.
+- Для конкретного контекста есть отдельные списки: [API Security Top 10](api-security/index.md), Mobile,
+  [LLM Top 10](../../ai-engineering/security/index.md).
