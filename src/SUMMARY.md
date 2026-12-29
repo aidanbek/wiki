@@ -17,6 +17,8 @@
     - [Путеводитель по базам данных](books/putevoditel-po-bd/index.md)
     - [Staff Engineer: Leadership Beyond the Management Track](books/staff-engineer/index.md)
   - [Cloud Platforms](cloud/index.md)
+    - [Строительные блоки облака](cloud/building-blocks/index.md)
+    - [Своё или облако](cloud/cloud-or-own/index.md)
     - [FinOps](cloud/finops/index.md)
     - [Regions & Availability Zones](cloud/regions-az/index.md)
     - [Service Models (IaaS / PaaS / SaaS)](cloud/service-models/index.md)
