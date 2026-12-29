@@ -19,5 +19,6 @@
 ## Trade-offs
 
 - Больше кода (интерфейсы, адаптеры) ради долгосрочной maintainability.
-- Родственники: Clean Architecture, Onion Architecture (см.
+- Родственники: Clean и Onion Architecture, сравнение и проверка зависимостей — в
+  [Layered, Onion, Clean и Vertical Slice](../layered-clean-onion/index.md) (см. также
   [fundamentals/design-patterns/dependency-management/inversion-of-control](../../design-patterns/dependency-management/inversion-of-control/index.md)).

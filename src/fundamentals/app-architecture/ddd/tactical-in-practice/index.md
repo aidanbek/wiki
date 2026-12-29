@@ -346,6 +346,64 @@ final readonly class PlaceOrderHandler
 Модель тестируется без БД и фреймворка: создать `Order::draft(...)`, вызвать методы, проверить исключения и
 `releaseEvents()`.
 
+## Модули
+
+Модуль у Эванса — часть модели, а не папка: имя берут из языка бизнеса, внутри то, о чём думают вместе.
+
+| По технике | По смыслу |
+|---|---|
+| `Entities/`, `ValueObjects/`, `Services/` | `Pricing/`, `Checkout/`, `Returns/` |
+| изменение правила затрагивает все каталоги | изменение правила лежит в одном |
+| имена ничего не говорят о бизнесе | оглавление читает эксперт |
+
+- Внутри контекста модулей столько, сколько тем обсуждают отдельно. Каталог из двух классов заводить рано.
+- Агрегат, его value objects, события и интерфейс репозитория лежат рядом.
+- Циклическая зависимость двух модулей — признак, что это один модуль или что пропущено понятие.
+- Слои `Domain`, `Application`, `Infrastructure` и проверка границ — в [слоях](../../layered-clean-onion/index.md) и
+  [модульном монолите](../../modular-monolith/index.md).
+
+## Specification
+
+Правило «подходит ли объект», вынесенное в отдельный объект с именем из домена. Эванс и Фаулер называют три применения:
+проверить объект, выбрать подходящие, описать, каким должен быть новый.
+
+Трудность в том, что проверка работает в памяти, а выборка — в SQL. Правило записывают дважды, но в одном классе:
+
+```php
+interface OfferSpecification
+{
+    public function isSatisfiedBy(Offer $offer): bool;
+
+    /** @param Builder<Offer> $query */
+    public function apply(Builder $query): void;
+}
+
+final readonly class Sellable implements OfferSpecification
+{
+    public function isSatisfiedBy(Offer $offer): bool
+    {
+        return ! $offer->is_blocked && $offer->in_stock > 0;
+    }
+
+    public function apply(Builder $query): void
+    {
+        $query->where('is_blocked', false)->where('in_stock', '>', 0);
+    }
+}
+```
+
+Совпадение двух записей держит тест: создать все сочетания полей, отфильтровать обоими способами, сравнить
+идентификаторы. Без него они разойдутся, чаще всего на `NULL`.
+
+`apply()` принимает построитель запросов Eloquent, поэтому такой класс годится для варианта 1 из следующего раздела. При
+чистой модели в домене остаётся `isSatisfiedBy()`, а условие запроса переезжает в репозиторий.
+
+| Нужна | Не нужна |
+|---|---|
+| правило проверяют и по нему же выбирают | условие используется в одном месте: хватит метода агрегата |
+| правил много, их сочетают | только выборка: хватит scope или query-сервиса |
+| эксперт называет правило по имени | `AndSpecification` и `OrSpecification` ради одного `&&` |
+
 ## Как уживаться с Active Record ORM
 
 Active Record по Фаулеру — объект, который оборачивает строку таблицы, инкапсулирует доступ к БД и добавляет
@@ -519,12 +577,14 @@ SQL-механика и сравнение с `FOR UPDATE` — раздел «О
 Код страницы проверен на PHP 8.5.12: `php -l` для трёх файлов и запуск сценария с in-memory репозиторием
 (добавление строк, превышение лимита, оформление, повторное оформление, оформление пустого заказа).
 `EloquentOrderRepository` проверен только `php -l` — он требует Laravel и модели `OrderRecord`.
+Specification проверена тестом на Laravel 13.49 и PostgreSQL 17: четыре сочетания полей, выборка в памяти и в SQL совпала.
 
 ## Источники
 
 - [Eric Evans, Domain-Driven Design Reference (2015)](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)
 - [Vaughn Vernon, Effective Aggregate Design, Part I](https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf)
 - [Vaughn Vernon, Effective Aggregate Design, Part II](https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf)
+- [Eric Evans, Martin Fowler, Specifications](https://martinfowler.com/apsupp/spec.pdf)
 - [Martin Fowler, Active Record](https://martinfowler.com/eaaCatalog/activeRecord.html)
 - [Martin Fowler, Data Mapper](https://martinfowler.com/eaaCatalog/dataMapper.html)
 - [PHP Manual, Properties (readonly)](https://www.php.net/manual/en/language.oop5.properties.php)

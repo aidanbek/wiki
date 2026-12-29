@@ -8,11 +8,11 @@ Evans).
 - [Strategic Design](strategic-design/index.md) — subdomains, context mapping со всеми паттернами, пример
   карты контекстов, Event Storming.
 - [Bounded Contexts](bounded-contexts/index.md) — граница модели и языка.
-- [Tactical DDD на практике](tactical-in-practice/index.md) — правила агрегатов, сервисы, пример на PHP 8,
-  сосуществование с Active Record ORM.
+- [Tactical DDD на практике](tactical-in-practice/index.md) — правила агрегатов, сервисы, модули,
+  Specification, пример на PHP 8, сосуществование с Active Record ORM.
 - [Aggregates](aggregates/index.md) — граница согласованности и корень.
-- [Entities & Value Objects](entities-value-objects/index.md) — идентичность против значения.
-- [Domain Events](domain-events/index.md) — факты домена и их доставка.
+- [Entities & Value Objects](entities-value-objects/index.md) — идентичность против значения, хранение, UUID.
+- [Domain Events](domain-events/index.md) — факты домена, доменные и интеграционные события.
 
 ## Ключевые идеи
 

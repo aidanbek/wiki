@@ -11,19 +11,25 @@
 
 ## Что в разделе
 
-- Стили: Monolith, Modular Monolith, Microservices, Serverless, Event-Driven, Hexagonal (ports & adapters).
-- Паттерны: CQRS — раздельные модели чтения и записи, Event Sourcing — состояние как лог событий (см.
-  [cqrs](cqrs/index.md), [event-sourcing](event-sourcing/index.md)).
-- Не стили: Strangler Fig — паттерн миграции, DDD — подход к моделированию.
-- См. также: Service Mesh — инфраструктурный слой, страница в
-  [infrastructure/networking/service-mesh](../../infrastructure/networking/service-mesh/index.md).
+| Вопрос | Страницы |
+|---|---|
+| Сколько единиц деплоя | [Monolith](monolith/index.md), [Modular Monolith](modular-monolith/index.md), [Microservices](microservices/index.md), [Serverless](serverless/index.md) |
+| Как разложить код внутри | [Layered, Onion, Clean, Vertical Slice](layered-clean-onion/index.md), [Hexagonal](hexagonal/index.md) |
+| Как части общаются | [Event-Driven](event-driven/index.md) |
+| Как хранить и читать состояние | [CQRS](cqrs/index.md), [Event Sourcing](event-sourcing/index.md) |
+| Где провести границы | [DDD](ddd/index.md) |
+| Как перейти от старого к новому | [Strangler Fig](strangler-fig-pattern/index.md) |
+| Как выбирать | [Характеристики и компромиссы](architecture-characteristics/index.md) |
+
+Вопросы независимы: модульный монолит может быть событийным, а внутри одного модуля — Hexagonal.
+[Service Mesh](../../infrastructure/networking/service-mesh/index.md) — слой инфраструктуры, а не стиль приложения.
 
 ## Как выбирать
 
-- Trade-off между complexity, flexibility, operational overhead и автономией команд.
-- Silver bullet не существует — стиль подбирается под контекст (размер команды, домен, нагрузка) (см. [microservices](microservices/index.md),
-  [monolith](monolith/index.md)).
-- Выбор стиля стоит фиксировать в ADR (см.
-  [engineering-practices/architecture-decisions](../../engineering-practices/architecture-decisions/index.md)).
-- Изображать архитектуру — по уровням [C4](../../engineering-practices/c4-model/index.md); границы моделей и
-  команд — [DDD Strategic Design](ddd/strategic-design/index.md).
+1. Назвать три главные [характеристики](architecture-characteristics/index.md) и числа к ним.
+2. Найти [границы](ddd/strategic-design/index.md) по языку и командам.
+3. Начать с одного процесса с модулями. Отдельный сервис обосновать причиной, которую внутри процесса не убрать.
+4. Сложную структуру кода применять там, где сложны правила, а не везде.
+5. Записать решение и его цену в [ADR](../../engineering-practices/architecture-decisions/index.md), показать схему по
+   [C4](../../engineering-practices/c4-model/index.md).
+6. Поставить автоматическую проверку, которая заметит, что решение нарушено.
