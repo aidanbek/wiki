@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-29 после порции «принципы и паттерны приложения» (367 строк):
+GAP и WATER на 2026-12-29 после порции «миграции, масштабирование, моделирование» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 121 | 29 | 34 |
-| WATER | 183 | 96 | 21 | 66 |
-| Всего | 367 | 217 | 50 | 100 |
+| GAP | 184 | 126 | 28 | 30 |
+| WATER | 183 | 104 | 21 | 58 |
+| Всего | 367 | 230 | 49 | 88 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -525,6 +525,21 @@ identity map, состояние модели после отката и кон�
 
 По `design-patterns` осталась строка о GoF: 22 страницы без кода.
 
+## Порция «миграции, масштабирование, моделирование» 2026-12-29
+
+Итог: новая страница `data-modeling/oltp`; переписаны разделы `databases/migrations`, `databases/data-modeling` и
+`databases/scaling`, кроме `replication`. Закрыты 13 строк. `mdbook build` с linkcheck проходит, битых якорей нет.
+
+Проверено запуском: перезапись таблицы и блокировки DDL, внешний ключ `NOT VALID`, смена типа ключа, синхронизация колонок
+триггером, партиции и перевод таблицы на них, `WITHOUT OVERLAPS`, RLS, star и snowflake, выбор хоста libpq, `WAIT FOR LSN` —
+PostgreSQL 19.0; порядок миграций, `--isolated`, `sticky` с отстающей репликой, backfill — Laravel 13.49; доли переезда при
+смене числа шардов — PHP 8.5.
+
+Не проверено: `schema:dump`, Job в Kubernetes, pg_partman, Citus, Vitess, HAProxy, Pgpool-II, PgCat, CDC в ClickHouse, перенос
+шарда и переезд между хранилищами. По памяти: Flyway, golang-migrate, DDL в MySQL, TiDB, AlloyDB, `ReplacingMergeTree`.
+Замеры — один прогон на 1–3 млн строк. Размер пачки, порог 90 % для ключа шардирования и «полгода роста» — ориентиры без
+источника.
+
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
 Пути в таблицах — от `src/`. Веб-проверка делалась только для утверждений, зависящих от версий; источники указаны в строках.
@@ -778,7 +793,7 @@ SOLID/index — лучшая страница части (сравнения SRP
 | Тип | Файл | Находка |
 |---|---|---|
 | CLOSED | `databases/relational/postgres/` | Нет страниц по внутреннему устройству PostgreSQL, хотя это основная БД владельца: MVCC (xmin/xmax, снимки, HOT-update, visibility map), VACUUM/autovacuum (пороги `autovacuum_vacuum_scale_factor`, freeze, transaction ID wraparound, влияние долгих транзакций и «брошенных» слотов на xmin horizon), блокировки (таблица режимов табличных блокировок, row-level `FOR UPDATE/NO KEY UPDATE/SHARE`, очередь блокировок, `lock_timeout`, deadlock, advisory locks, `SKIP LOCKED`), WAL/checkpoint, TOAST, JSONB. По всей вики слова `wraparound`, `lock_timeout`, `SKIP LOCKED`, `Patroni` не встречаются ни разу; `vacuum` — 4 упоминания по одной строке Было GAP. Закрыто: databases/relational/postgres/mvcc, databases/relational/postgres/vacuum, databases/relational/postgres/locks, databases/relational/postgres/wal-and-replication; databases/relational/postgres/mvcc (TOAST и JSONB). |
-| GAP | `databases/data-modeling/` | Раздел целиком про OLAP (star/snowflake). Нет моделирования OLTP, которое владелец делает каждый день: суррогатные и естественные ключи, bigint vs UUID (UUIDv7, в PostgreSQL 18 есть `uuidv7()`), soft delete, хранение денег, JSONB vs колонки, история изменений/темпоральные данные, мультиарендность |
+| CLOSED | `databases/data-modeling/` | Раздел целиком про OLAP (star/snowflake). Нет моделирования OLTP, которое владелец делает каждый день: суррогатные и естественные ключи, bigint vs UUID (UUIDv7, в PostgreSQL 18 есть `uuidv7()`), soft delete, хранение денег, JSONB vs колонки, история изменений/темпоральные данные, мультиарендность Было GAP. Раскрыто: databases/data-modeling/oltp. |
 | CLOSED | `databases/` | Нет темы резервного копирования и восстановления именно БД (pg_dump vs физический бэкап, pgBackRest/WAL-G, проверка восстановления). В вики есть только общая `infrastructure/backup-recovery/point-in-time-recovery`; из `databases` на неё нет ни одной ссылки Было GAP. Закрыто: infrastructure/backup-recovery/postgresql; infrastructure/backup-recovery/restore-testing; infrastructure/backup-recovery/point-in-time-recovery; ссылки из databases/index.md, databases/relational/postgres/index.md и databases/relational/postgres/wal-and-replication. |
 | DEFERRED | `databases/consistency-patterns/index.md`, `databases/theory/consistency-model/index.md` | Дубль темы: оба раздела описывают один и тот же спектр strong → causal → eventual. `theory/consistency-model` — список из четырёх строк со ссылками на `consistency-patterns`; имеет смысл слить в один раздел. Сделано: взаимные ссылки между разделами уже есть, добавлен «См. также» в `theory/consistency-model` и `consistency-patterns/eventual-consistency`. Решить владельцу: сливать ли `theory/consistency-model` и `consistency-patterns` в один раздел |
 | DONE | `databases/theory/acid/index.md` | «вместо этого saga/outbox и согласованность по границам (см. [consistency-patterns]…)» — ссылка ведёт в раздел, где нет ни saga, ни outbox. Saga лежит в `distributed-systems/distributed-transactions/saga-pattern`, outbox — в `databases/change-data-capture/patterns`; ссылки должны вести туда. Сделано: saga и outbox оформлены ссылками на `distributed-systems/distributed-transactions/saga-pattern` и `change-data-capture/patterns`, ссылка на consistency-patterns оставлена для «согласованности по границам» |
@@ -852,10 +867,10 @@ SOLID/index — лучшая страница части (сравнения SRP
 | FIXED | `databases/scaling/replication/index.md` | «Synchronous: реплика подтверждает запись → строгая консистентность» — в PostgreSQL синхронная репликация (`synchronous_commit = on`) гарантирует сохранность WAL на реплике, но не видимость: чтение с синхронной реплики сразу после COMMIT может вернуть старые данные. Видимость даёт только `synchronous_commit = remote_apply` |
 | FIXED | `databases/scaling/load-balancing/index.md` | «Proxy-based: HAProxy, ProxySQL, PgBouncer/Pgpool, Vitess» в контексте «записи на лидера, чтения на реплики» — PgBouncer не разбирает запросы и не разделяет чтение и запись; он умеет только перебор хостов для новых соединений (`load_balance_hosts`, round-robin). Разделение read/write из перечисленного делают Pgpool-II и ProxySQL. Источник: https://www.pgbouncer.org/config.html |
 | CLOSED | `databases/scaling/replication/` | Нет PostgreSQL-практики: слоты репликации и риск переполнения диска (`max_slot_wal_keep_size`), `synchronous_standby_names` и кворумный commit, конфликты запросов на реплике (`max_standby_streaming_delay`, `hot_standby_feedback` и его цена в bloat), измерение лага (`pg_stat_replication`: write/flush/replay lag), автоматический failover (Patroni, fencing, `pg_rewind`), ограничения логической репликации (DDL не реплицируется), каскадные реплики Было GAP. Закрыто: databases/relational/postgres/wal-and-replication; databases/relational/postgres/wal-and-replication (каскадные реплики). |
-| GAP | `databases/scaling/load-balancing/` | Нет клиентской маршрутизации, которой владелец пользуется: read/write-соединения Laravel с опцией `sticky` (read-your-writes в пределах запроса), multi-host строка libpq с `target_session_attrs` (`read-write`, `prefer-standby`) |
-| WATER | `databases/scaling/partitioning/index.md` | Три стратегии и pruning без единого DDL. Нет ограничений декларативного партиционирования PostgreSQL, из-за которых оно больно внедряется: PK/UNIQUE обязаны включать ключ партиционирования, глобальных индексов нет, `CREATE INDEX CONCURRENTLY` на партиционированной таблице не работает (индекс создают по партициям и присоединяют), `DETACH PARTITION CONCURRENTLY` (PG 14), default-партиция и блокировка при `ATTACH`, автоматическое создание партиций (pg_partman), цена большого числа партиций для планировщика, перевод существующей большой таблицы на партиции |
-| WATER | `databases/scaling/sharding/index.md` | «`user_id % N`», «consistent hashing/виртуальные шарды смягчают» — без объяснения, чем плох `% N` при изменении N, без критериев выбора ключа шардирования и без примера маршрутизации |
-| WATER | `databases/scaling/vertical/index.md`, `databases/scaling/horizontal/index.md` | Общие плюсы и минусы без чисел и критериев: когда вертикаль заканчивается (объём, запись в секунду, время восстановления из бэкапа) |
+| CLOSED | `databases/scaling/load-balancing/` | Нет клиентской маршрутизации, которой владелец пользуется: read/write-соединения Laravel с опцией `sticky` (read-your-writes в пределах запроса), multi-host строка libpq с `target_session_attrs` (`read-write`, `prefer-standby`) Было GAP. Раскрыто: databases/scaling/load-balancing. |
+| CLOSED | `databases/scaling/partitioning/index.md` | Три стратегии и pruning без единого DDL. Нет ограничений декларативного партиционирования PostgreSQL, из-за которых оно больно внедряется: PK/UNIQUE обязаны включать ключ партиционирования, глобальных индексов нет, `CREATE INDEX CONCURRENTLY` на партиционированной таблице не работает (индекс создают по партициям и присоединяют), `DETACH PARTITION CONCURRENTLY` (PG 14), default-партиция и блокировка при `ATTACH`, автоматическое создание партиций (pg_partman), цена большого числа партиций для планировщика, перевод существующей большой таблицы на партиции Было WATER. Раскрыто: databases/scaling/partitioning. |
+| CLOSED | `databases/scaling/sharding/index.md` | «`user_id % N`», «consistent hashing/виртуальные шарды смягчают» — без объяснения, чем плох `% N` при изменении N, без критериев выбора ключа шардирования и без примера маршрутизации Было WATER. Раскрыто: databases/scaling/sharding. |
+| CLOSED | `databases/scaling/vertical/index.md`, `databases/scaling/horizontal/index.md` | Общие плюсы и минусы без чисел и критериев: когда вертикаль заканчивается (объём, запись в секунду, время восстановления из бэкапа) Было WATER. Раскрыто: databases/scaling/vertical, databases/scaling/horizontal, databases/scaling/index. |
 | DONE | `databases/scaling/index.md` | «Horizontal — добавление узлов (линейный потолок, но распределённая сложность)» — «линейный потолок» бессмыслен и расходится с `horizontal/index.md`: «Практически неограниченный потолок»; подразумевалась линейная масштабируемость. Сделано: формулировка приведена к `horizontal/index.md` — «потолок практически не ограничен, но распределённая сложность» |
 | DONE | `databases/scaling/horizontal/index.md` | «(см. [vertical]… sharding, replication)» — sharding и replication упомянуты как ссылки, но ссылками не оформлены. Сделано: sharding и replication оформлены ссылками |
 
@@ -867,11 +882,11 @@ SOLID/index — лучшая страница части (сравнения SRP
 |---|---|---|
 | FIXED | `databases/migrations/zero-downtime/index.md` | «Online DDL современных СУБД (Postgres, MySQL 8, gh-ost/pt-osc) чтобы не блокировать таблицу» — в PostgreSQL нет режима «online DDL»: большинство `ALTER TABLE` берут ACCESS EXCLUSIVE, безопасность достигается коротким удержанием блокировки и отдельными приёмами (`CONCURRENTLY`, `NOT VALID`). gh-ost/pt-osc — не СУБД, а внешние инструменты и только для MySQL |
 | FIXED | `databases/migrations/zero-downtime/index.md` | «Добавление NOT NULL/индексов — через nullable + backfill + constraint, либо CONCURRENTLY» — рецепт неполон до неприменимости: `SET NOT NULL` после backfill сканирует всю таблицу под ACCESS EXCLUSIVE. Рабочая последовательность: `ADD CONSTRAINT … CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` → `SET NOT NULL` (с PG 12 использует проверенный CHECK и не сканирует) → `DROP CONSTRAINT`; в PG 18 NOT NULL можно добавить как `NOT VALID` напрямую. Источник: https://www.postgresql.org/docs/release/18.0/ |
-| PARTIAL | `databases/migrations/zero-downtime/` | Нет главного риска DDL в PostgreSQL — очереди блокировок: `ALTER TABLE`, ждущий ACCESS EXCLUSIVE за долгим SELECT, блокирует все последующие запросы к таблице; лечится `SET lock_timeout` + повтор. Также нет: `ADD COLUMN … DEFAULT` без перезаписи таблицы с PG 11 (только для неволатильного default), FK через `NOT VALID` + `VALIDATE`, смена типа колонки с перезаписью таблицы, backfill пачками с паузами и контролем лага реплик, переименование колонки/таблицы через expand-contract Было GAP. Раскрыто: databases/relational/postgres/locks (очередь блокировок, lock_timeout + повтор, ADD COLUMN с константным DEFAULT), databases/migrations/zero-downtime. Осталось: FK через NOT VALID + VALIDATE отдельным рецептом; смена типа колонки (только упоминание перезаписи); backfill пачками с паузами и контролем лага реплик; переименование колонки/таблицы через expand-contract. |
-| GAP | `databases/migrations/schema-versioning/` | В списке инструментов «Flyway, Liquibase, Alembic, golang-migrate» нет миграций Laravel — основного инструмента владельца: таблица `migrations` с номером batch, отсутствие контрольных сумм, транзакция на миграцию в PostgreSQL и `$withinTransaction = false`, `schema:dump`/squash, запуск миграций в деплое Kubernetes (job/init-контейнер, гонка нескольких подов, `--isolated`) |
-| WATER | `databases/migrations/schema-versioning/index.md` | Раздел «Стратегии ветвления» («Linear history — проще, но конфликтует при параллельной работе», «Feature branches — гибко…») — бессодержательное противопоставление; реальная проблема (две ветки добавили миграции, порядок по timestamp отличается от порядка применения) не разобрана |
-| WATER | `databases/migrations/rollback-strategies/index.md` | Нет критерия, когда `down` невозможен (удалённые данные, сужение типа), и что делать с откатом кода при уже применённой миграции кроме общей фразы про expand-contract |
-| WATER | `databases/migrations/data-migration/index.md` | «Dual-writes: приложение пишет одновременно в старую и новую схему» — без оговорки о неатомарности двойной записи, хотя `change-data-capture/patterns` называет dual-write проблемой, которую решает outbox. Нет размеров пачек, ограничения скорости, способа сверки на живом трафике |
+| CLOSED | `databases/migrations/zero-downtime/` | Нет главного риска DDL в PostgreSQL — очереди блокировок: `ALTER TABLE`, ждущий ACCESS EXCLUSIVE за долгим SELECT, блокирует все последующие запросы к таблице; лечится `SET lock_timeout` + повтор. Также нет: `ADD COLUMN … DEFAULT` без перезаписи таблицы с PG 11 (только для неволатильного default), FK через `NOT VALID` + `VALIDATE`, смена типа колонки с перезаписью таблицы, backfill пачками с паузами и контролем лага реплик, переименование колонки/таблицы через expand-contract Было GAP. Раскрыто: databases/relational/postgres/locks (очередь блокировок, lock_timeout + повтор, ADD COLUMN с константным DEFAULT), databases/migrations/zero-downtime. Дополнено 2026-12-29: databases/migrations/zero-downtime (NOT VALID + VALIDATE, смена типа, переименование), databases/migrations/data-migration (backfill с контролем лага). |
+| CLOSED | `databases/migrations/schema-versioning/` | В списке инструментов «Flyway, Liquibase, Alembic, golang-migrate» нет миграций Laravel — основного инструмента владельца: таблица `migrations` с номером batch, отсутствие контрольных сумм, транзакция на миграцию в PostgreSQL и `$withinTransaction = false`, `schema:dump`/squash, запуск миграций в деплое Kubernetes (job/init-контейнер, гонка нескольких подов, `--isolated`) Было GAP. Раскрыто: databases/migrations/schema-versioning. |
+| CLOSED | `databases/migrations/schema-versioning/index.md` | Раздел «Стратегии ветвления» («Linear history — проще, но конфликтует при параллельной работе», «Feature branches — гибко…») — бессодержательное противопоставление; реальная проблема (две ветки добавили миграции, порядок по timestamp отличается от порядка применения) не разобрана Было WATER. Раскрыто: databases/migrations/schema-versioning, «Две ветки с миграциями». |
+| CLOSED | `databases/migrations/rollback-strategies/index.md` | Нет критерия, когда `down` невозможен (удалённые данные, сужение типа), и что делать с откатом кода при уже применённой миграции кроме общей фразы про expand-contract Было WATER. Раскрыто: databases/migrations/rollback-strategies. |
+| CLOSED | `databases/migrations/data-migration/index.md` | «Dual-writes: приложение пишет одновременно в старую и новую схему» — без оговорки о неатомарности двойной записи, хотя `change-data-capture/patterns` называет dual-write проблемой, которую решает outbox. Нет размеров пачек, ограничения скорости, способа сверки на живом трафике Было WATER. Раскрыто: databases/migrations/data-migration. |
 
 ### databases/nosql
 
@@ -939,9 +954,9 @@ SOLID/index — лучшая страница части (сравнения SRP
 
 | Тип | Файл | Находка |
 |---|---|---|
-| GAP | `databases/data-modeling/` | Для star schema нет базовых понятий Кимбалла: зерно (grain) факт-таблицы, медленно меняющиеся измерения (SCD type 1/2), типы фактов (аддитивные, полуаддитивные), суррогатные ключи измерений, таблица дат |
-| WATER | `databases/data-modeling/star-schema/index.md`, `databases/data-modeling/snowflake-schema/index.md` | Описание формы схемы без единого примера DDL или запроса; сравнение сводится к «меньше места vs меньше JOIN» |
-| WATER | `databases/data-modeling/oltp-vs-olap/index.md` | «промежуточный вариант — HTAP» — одним словом; нет критерия, когда пора выносить аналитику из PostgreSQL (реплика для отчётов → колоночное хранилище) и чем переливать |
+| CLOSED | `databases/data-modeling/` | Для star schema нет базовых понятий Кимбалла: зерно (grain) факт-таблицы, медленно меняющиеся измерения (SCD type 1/2), типы фактов (аддитивные, полуаддитивные), суррогатные ключи измерений, таблица дат Было GAP. Раскрыто: databases/data-modeling/star-schema. |
+| CLOSED | `databases/data-modeling/star-schema/index.md`, `databases/data-modeling/snowflake-schema/index.md` | Описание формы схемы без единого примера DDL или запроса; сравнение сводится к «меньше места vs меньше JOIN» Было WATER. Раскрыто: databases/data-modeling/star-schema, databases/data-modeling/snowflake-schema. |
+| CLOSED | `databases/data-modeling/oltp-vs-olap/index.md` | «промежуточный вариант — HTAP» — одним словом; нет критерия, когда пора выносить аналитику из PostgreSQL (реплика для отчётов → колоночное хранилище) и чем переливать Было WATER. Раскрыто: databases/data-modeling/oltp-vs-olap. |
 
 ### Проверено
 
