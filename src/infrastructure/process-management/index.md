@@ -5,7 +5,7 @@
 
 ## Разделы
 
-- [Systemd](systemd/index.md) — штатный init и менеджер сервисов в большинстве Linux-дистрибутивов.
+- [Systemd](systemd/index.md) — unit воркера, перезапуск и его предел, таймеры, диагностика.
 - [Supervisor](supervisor/index.md) — простой process manager уровня пользователя для приложений.
 
 ## Зачем

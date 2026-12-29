@@ -6,6 +6,7 @@
 ## Разделы
 
 - [Strategies](strategies/index.md) — стратегии выката: blue-green, canary, rolling, zero-downtime.
+- [Laravel](laravel/index.md) — порядок шагов, кэш конфигурации, миграции, задачи в очереди, воркеры.
 - [Rollback](rollback/index.md) — быстрый возврат к предыдущей версии при проблемах.
 
 ## Базовые требования

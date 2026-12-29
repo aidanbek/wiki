@@ -8,8 +8,8 @@
 
 - [Env-Variables](env-variables/index.md) — простейший способ передачи конфигурации и секретов через окружение.
 - [Encryption](encryption/index.md) — шифрование данных at-rest и in-transit.
-- [Vault](vault/index.md) — централизованное хранилище секретов (HashiCorp Vault).
-- [Rotation](rotation/index.md) — периодическая смена учётных данных.
+- [Vault](vault/index.md) — политики, временные пароли к PostgreSQL, журнал.
+- [Rotation](rotation/index.md) — замена без простоя: две роли, порядок при утечке.
 
 ## Принципы
 
