@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-29 после порции «распределённые системы и трейсинг» (367 строк):
+GAP и WATER на 2026-12-29 после порции «облако» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 155 | 12 | 17 |
-| WATER | 183 | 139 | 16 | 28 |
-| Всего | 367 | 294 | 28 | 45 |
+| GAP | 184 | 157 | 12 | 15 |
+| WATER | 183 | 143 | 15 | 25 |
+| Всего | 367 | 300 | 27 | 40 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -613,6 +613,15 @@ PostgreSQL 17; `traceparent` через RabbitMQ 4.4.2 и link — Jaeger 2.23; 
 tail sampling под нагрузкой, балансировка gRPC.
 
 Осталось в разделе: инструментирование Laravel и Go (`ext-opentelemetry`, `otelhttp`), настройка Tempo, exemplars, baggage.
+
+## Порция «облако» 2026-12-29
+
+Итог: новые страницы `cloud/cloud-or-own` и `cloud/building-blocks`; переписаны обзор раздела, `service-models`, `finops`,
+`well-architected` и `regions-az`. Закрыты 6 строк: 5 открытых и 1 частичная. `mdbook build` с linkcheck проходит, битых
+якорей нет.
+
+Не проверено: в облаке ничего не запускалось. Цены — порядок величины для AWS по обзорам, а не по прайсу; скидка до 70 %,
+расстояния и часть описаний — по памяти; цифры в примерах условные.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1418,12 +1427,12 @@ SOLID/index — лучшая страница части (сравнения SRP
 | FIXED | `cloud/regions-az/index.md` | «**Availability Zone (AZ)** — изолированный дата-центр внутри региона» — у AWS AZ — один или несколько дата-центров; у Azure/GCP определения свои. Там же «связаны низколатентной линией (доли мс)» — (не уверен в типичных значениях) провайдеры заявляют единицы миллисекунд (AWS: «single-digit millisecond»), на практике ~0,5–2 мс round-trip; «доли мс» — оптимистичная оценка, важная для синхронной репликации. |
 | FIXED | `cloud/regions-az/index.md` | «например, eu-central» — такого региона нет ни у одного из названных в разделе провайдеров: AWS `eu-central-1`, GCP `europe-west3`, Azure `germanywestcentral`. |
 | SKIPPED | `cloud/service-models/index.md` | «**PaaS** — … (App Engine, Heroku, managed K8s/БД)» — (спорная классификация) managed Kubernetes обычно относят к CaaS — узлы, сеть, апгрейды и манифесты остаются на пользователе, «деплоишь код и не думаешь об инфраструктуре» про него неверно; managed БД — DBaaS. Это противоречит и критерию выбора на той же странице: «Хочешь катить код и не думать об инфраструктуре → PaaS». Причина пропуска: не фактическая ошибка, а спорная классификация — общепринятого деления нет (NIST знает только IaaS/PaaS/SaaS), managed БД и managed K8s у провайдеров и в литературе часто относят к PaaS. |
-| GAP | `cloud/` | Нет базовых строительных блоков, без которых раздел — словарь: IAM (роли, политики, workload identity), сеть (VPC, подсети, security groups, NAT, private link), сравнение managed-сервисов по стеку владельца (managed PostgreSQL/Redis/Elasticsearch/RabbitMQ/Kubernetes: что отдаёшь и что теряешь), модели вычислений (VM / контейнеры / functions). |
-| GAP | `cloud/` | Нет страницы «cloud vs on-prem/colocation/локальный провайдер» с критериями: резидентность данных (упомянут только GDPR; для Казахстана — локализация персональных данных), стоимость на стабильной нагрузке, латентность до пользователей, выход из облака. `infrastructure/hosting/cloud/index.md` частично про это, но страницы не связаны. |
-| WATER | `cloud/finops/index.md` | Нет цифр и инструментов: размер скидок (commitment — до ~70%, spot — до ~90%, уведомление об отзыве 2 мин у AWS / 30 с у GCP), unit economics (стоимость на заказ/запрос), цикл Inform → Optimize → Operate FinOps Foundation (на странице вместо него собственная тройка «Visibility/Optimization/Accountability»), стоимость в Kubernetes (requests vs usage, OpenCost/Kubecost), showback vs chargeback. |
-| PARTIAL | `cloud/regions-az/index.md` | Нет паттернов multi-region с RTO/RPO (backup & restore, pilot light, warm standby, active-active), нет цифр латентности между регионами, нет стоимости межзонного трафика, нет ссылки на `infrastructure/backup-recovery/disaster-recovery`. Было WATER. Раскрыто: infrastructure/backup-recovery/disaster-recovery/index.md (стратегии с RTO/RPO). Осталось: латентность между регионами, стоимость межзонного трафика, ссылка из regions-az на DR. |
-| WATER | `cloud/well-architected/index.md` | По каждому столпу одна строка; нет ни одного вопроса из реального ревью, нет примера trade-off между столпами, нет описания, как провести review (кто, как часто, что на выходе). |
-| WATER | `cloud/service-models/index.md` | Нет таблицы «кто за что отвечает» по слоям (железо, виртуализация, ОС, рантайм, приложение, данные) — главного артефакта темы; shared responsibility — две строки без примеров инцидентов. |
+| CLOSED | `cloud/` | Нет базовых строительных блоков, без которых раздел — словарь: IAM (роли, политики, workload identity), сеть (VPC, подсети, security groups, NAT, private link), сравнение managed-сервисов по стеку владельца (managed PostgreSQL/Redis/Elasticsearch/RabbitMQ/Kubernetes: что отдаёшь и что теряешь), модели вычислений (VM / контейнеры / functions). Было GAP. Раскрыто: cloud/building-blocks. |
+| CLOSED | `cloud/` | Нет страницы «cloud vs on-prem/colocation/локальный провайдер» с критериями: резидентность данных (упомянут только GDPR; для Казахстана — локализация персональных данных), стоимость на стабильной нагрузке, латентность до пользователей, выход из облака. `infrastructure/hosting/cloud/index.md` частично про это, но страницы не связаны. Было GAP. Раскрыто: cloud/cloud-or-own, infrastructure/hosting. |
+| CLOSED | `cloud/finops/index.md` | Нет цифр и инструментов: размер скидок (commitment — до ~70%, spot — до ~90%, уведомление об отзыве 2 мин у AWS / 30 с у GCP), unit economics (стоимость на заказ/запрос), цикл Inform → Optimize → Operate FinOps Foundation (на странице вместо него собственная тройка «Visibility/Optimization/Accountability»), стоимость в Kubernetes (requests vs usage, OpenCost/Kubecost), showback vs chargeback. Было WATER. Раскрыто: cloud/finops. |
+| CLOSED | `cloud/regions-az/index.md` | Нет паттернов multi-region с RTO/RPO (backup & restore, pilot light, warm standby, active-active), нет цифр латентности между регионами, нет стоимости межзонного трафика, нет ссылки на `infrastructure/backup-recovery/disaster-recovery`. Было WATER. Раскрыто: infrastructure/backup-recovery/disaster-recovery/index.md (стратегии с RTO/RPO). Дополнено 2026-12-29: cloud/regions-az. |
+| CLOSED | `cloud/well-architected/index.md` | По каждому столпу одна строка; нет ни одного вопроса из реального ревью, нет примера trade-off между столпами, нет описания, как провести review (кто, как часто, что на выходе). Было WATER. Раскрыто: cloud/well-architected. |
+| CLOSED | `cloud/service-models/index.md` | Нет таблицы «кто за что отвечает» по слоям (железо, виртуализация, ОС, рантайм, приложение, данные) — главного артефакта темы; shared responsibility — две строки без примеров инцидентов. Было WATER. Раскрыто: cloud/service-models. |
 | DONE | `cloud/index.md` | Дубль `infrastructure/hosting/cloud/index.md` (те же тезисы: pay-per-use, managed-сервисы, vendor lock-in, shared responsibility, почти дословно «провайдер отвечает за „облако“, ты — за безопасность „в облаке“»); взаимных ссылок нет. Сделано: добавлен раздел «См. также» со ссылкой на `infrastructure/hosting/cloud`; обратная ссылка — в чужом каталоге. |
 
 ### infrastructure-as-code/
