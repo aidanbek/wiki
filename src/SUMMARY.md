@@ -26,6 +26,7 @@
       - [Debezium (Log-based CDC)](databases/change-data-capture/debezium/index.md)
       - [CDC Patterns](databases/change-data-capture/patterns/index.md)
     - [Data Modeling](databases/data-modeling/index.md)
+      - [OLTP-моделирование](databases/data-modeling/oltp/index.md)
       - [OLTP vs OLAP](databases/data-modeling/oltp-vs-olap/index.md)
       - [Snowflake Schema](databases/data-modeling/snowflake-schema/index.md)
       - [Star Schema](databases/data-modeling/star-schema/index.md)

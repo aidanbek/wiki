@@ -11,7 +11,7 @@
 - [Relational](relational/index.md) — реляционные СУБД (PostgreSQL, MySQL) и основы SQL.
 - [NoSQL](nosql/index.md) — key-value, document, column-family, graph, search.
 - [Time-Series](time-series/index.md) — БД для метрик/IoT/телеметрии.
-- [Data-Modeling](data-modeling/index.md) — OLTP vs OLAP, star/snowflake схемы.
+- [Data-Modeling](data-modeling/index.md) — ключи, деньги и история в OLTP, star/snowflake, вынос аналитики.
 - [Performance](performance/index.md) — индексы, оптимизация запросов, кэширование, connection pooling, N+1.
 - [Scaling](scaling/index.md) — вертикальное/горизонтальное масштабирование, репликация, партиционирование, шардирование.
 - [Migrations](migrations/index.md) — версионирование схемы, zero-downtime, откаты, перенос данных.
