@@ -2,7 +2,8 @@
 
 Небольшие строго согласованные хранилища (на консенсусе — Raft/ZAB), которые держат критичные метаданные кластера, а не
 пользовательские данные. На них строят конфигурацию, распределённые блокировки, выбор лидера и membership;
-[service discovery](../service-discovery/index.md) — одно из применений.
+[service discovery](../service-discovery/index.md) — одно из применений. Рецепты блокировок: на страницах
+[ZooKeeper](zookeeper/index.md) и [etcd](etcd/index.md), сравнение способов — в [Leader Election](../leader-election/index.md).
 
 ## Подразделы
 
