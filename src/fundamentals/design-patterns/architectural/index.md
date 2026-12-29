@@ -1,16 +1,15 @@
 # Architectural Patterns
 
-Высокоуровневые стратегии организации всей системы, определяющие, как взаимодействуют компоненты. В отличие от GoF
-(уровень классов), решают фундаментальные вопросы: разделение concerns, масштабирование, изменчивость, распределённость.
+Паттерны уровня приложения: как разделить приём запроса, логику и хранение. [GoF](../gof/index.md) — про несколько классов,
+[App Architecture](../../app-architecture/index.md) — про систему целиком.
 
-## Паттерны раздела
+- [MVC](mvc/index.md) — серверный вариант, что куда класть в Laravel, ADR.
+- [Паттерны приложения](application-patterns/index.md) — Transaction Script и Domain Model, Active Record и Data Mapper, Unit
+  of Work, DTO.
+- [Repository](repository/index.md) — интерфейс, контрактный тест, нужен ли поверх Eloquent.
 
-- MVC — разделение представления, данных и управления.
-- Repository — абстракция доступа к данным.
+Рядом:
 
-## Особенности
-
-- Выбор архитектурного паттерна — раннее и дорогое в изменении решение; задаёт границы системы и стиль разработки.
-- Пересекаются с app-architecture (см. [fundamentals/app-architecture](../../app-architecture/index.md)).
-- См. также: [CQRS](../../app-architecture/cqrs/index.md) и
-  [Event Sourcing](../../app-architecture/event-sourcing/index.md) — часто комбинируются; страницы в app-architecture.
+- [CQRS](../../app-architecture/cqrs/index.md) и [Event Sourcing](../../app-architecture/event-sourcing/index.md)
+- [Outbox](../../../distributed-systems/distributed-transactions/outbox/index.md) и
+  [Saga](../../../distributed-systems/distributed-transactions/saga-pattern/index.md)

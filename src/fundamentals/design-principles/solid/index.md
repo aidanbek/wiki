@@ -5,11 +5,11 @@
 
 ## Принципы
 
-- **SRP** (Single Responsibility) — один класс, одна причина для изменения.
-- **OCP** (Open/Closed) — открыт для расширения, закрыт для модификации.
-- **LSP** (Liskov Substitution) — подтип можно подставить вместо базового типа, не сломав код (обратное не требуется).
-- **ISP** (Interface Segregation) — много узких интерфейсов лучше одного широкого.
-- **DIP** (Dependency Inversion) — зависимость от абстракций, не от конкретики.
+- [**SRP**](single-responsibility/index.md) (Single Responsibility) — один класс, одна причина для изменения.
+- [**OCP**](open-closed/index.md) (Open/Closed) — открыт для расширения, закрыт для модификации.
+- [**LSP**](liskov-substitution/index.md) (Liskov Substitution) — подтип можно подставить вместо базового типа, не сломав код (обратное не требуется).
+- [**ISP**](interface-segregation/index.md) (Interface Segregation) — много узких интерфейсов лучше одного широкого.
+- [**DIP**](dependency-inversion/index.md) (Dependency Inversion) — зависимость от абстракций, не от конкретики.
 
 ## Различия между схожими принципами
 
