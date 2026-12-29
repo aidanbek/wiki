@@ -33,13 +33,13 @@ GAP и WATER без пометок открыты. Сверка с содерж�
 (UPDATED), 3 оставлены (SKIPPED); из 109 STRUCT закрыто 53 (DONE), 56 ждут решения (DEFERRED). Таблица ниже показывает
 исходные числа аудита. Правки ERROR и OUTDATED — коммит `7f60745`.
 
-GAP и WATER на 2026-12-29 после порции «сети, веб-серверы и Docker» (367 строк):
+GAP и WATER на 2026-12-29 после порции «хранилища, секреты, systemd и деплой Laravel» (367 строк):
 
 | Было | Всего | CLOSED | PARTIAL | Открыто |
 |---|---|---|---|---|
-| GAP | 184 | 136 | 21 | 27 |
-| WATER | 183 | 120 | 19 | 44 |
-| Всего | 367 | 256 | 40 | 71 |
+| GAP | 184 | 139 | 20 | 25 |
+| WATER | 183 | 126 | 19 | 38 |
+| Всего | 367 | 265 | 39 | 63 |
 
 | Часть | Файлов | ERROR | OUTDATED | GAP | WATER | STRUCT |
 |---|---|---|---|---|---|---|
@@ -569,6 +569,19 @@ Compose собраны и запущены (без самого Laravel). Алг
 
 Не проверено: Traefik и WAF в цепочке, команды `kubectl`, CNI, HAProxy, Caddy, Envoy, `tcpdump` и `mtr` (по памяти); откат
 nftables через `systemd-run`.
+
+## Порция «хранилища, секреты, systemd и деплой Laravel» 2026-12-29
+
+Итог: новые страницы `storage/block-storage` и `deployment/laravel`; переписаны хаб `storage`, `object-storage`,
+`file-systems`, `storage-tiers`, `secrets-management/vault`, `rotation`, `process-management/systemd`,
+`deployment/strategies/zero-downtime`. Закрыты 9 строк. `mdbook build` с linkcheck проходит, битых якорей нет.
+
+Проверено запуском: подписанные ссылки, политика POST, multipart, условная запись и версии — SeaweedFS и Laravel 13.49;
+распечатывание, AppRole, политики, временные роли, transit и журнал — Vault 2.2.3; ротация двумя ролями — PostgreSQL 17;
+`fdatasync`, inode, удалённый открытый файл; перезапуск, предел, SIGKILL и OOM — systemd 261; кэш конфигурации, `--isolated`
+и старые задачи в очереди — Laravel 13.49.
+
+Не проверено: настоящий Amazon S3, тома и StorageClass в Kubernetes, auto-unseal и вход подов в Vault, NFS, прогрев OPcache.
 
 ## Часть A. Аудит: fundamentals/algorithms, caching, performance, concurrency
 
@@ -1124,8 +1137,8 @@ SOLID/index — лучшая страница части (сравнения SRP
 | FIXED | `infrastructure/deployment/strategies/blue-green/index.md` | «чистое разделение версий, минимальный риск» — риск не минимален: 100% трафика получает новую версию одномоментно (в отличие от canary, который страницей `canary/index.md` и подаётся как способ уменьшить радиус поражения). Плюс blue-green — быстрый откат, а не малый blast radius. |
 | CLOSED | `infrastructure/deployment/` | Нет привязки к Kubernetes: `maxSurge`/`maxUnavailable`, `minReadySeconds`, `progressDeadlineSeconds`, `kubectl rollout undo/status`, readiness gate, preStop + `terminationGracePeriodSeconds` для дренажа, Argo Rollouts / Flagger для canary, взвешенная маршрутизация в Traefik. Было GAP. Закрыто: infrastructure/containerization/k8s/workloads, infrastructure/containerization/k8s/pod-lifecycle, infrastructure/containerization/k8s/scaling-and-availability, infrastructure/deployment/strategies/rolling (ссылки); infrastructure/containerization/k8s/pod-lifecycle (readiness gate); infrastructure/web-servers/traefik (TraefikService, Argo Rollouts, Flagger). |
 | CLOSED | `infrastructure/deployment/` | Нет пайплайна доставки: GitLab CI (stages, environments, manual gates, `rules`, review apps), продвижение одного артефакта по средам, версионирование образов, GitOps. Страница `tools-and-setup/ci-cd/gitlab-ci` не связана. Нет связи с DORA-метриками (deployment frequency, lead time, change failure rate, MTTR), которые интересуют владельца. Было GAP. Закрыто: tools-and-setup/ci-cd/gitlab-ci/pipeline-structure, tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy, tools-and-setup/ci-cd/gitlab-ci/laravel-pipeline, operational-excellence/dora-metrics, infrastructure/deployment (ссылка). |
-| PARTIAL | `infrastructure/deployment/` | Нет специфики деплоя Laravel: порядок `migrate` относительно выката подов (Job / init-контейнер / отдельный этап), `config:cache`/`route:cache`, `queue:restart` и версии job-классов в очереди во время rolling update, прогрев OPcache, Octane reload. Было GAP. Раскрыто: infrastructure/containerization/k8s/workloads, languages/php/laravel/queues, languages/php/laravel/octane, languages/php/runtime, infrastructure/containerization/k8s/configuration. Осталось: прогрев OPcache после выката (есть только reload и preloading); config:cache/route:cache — по одной-две строки в laravel/index и k8s/configuration; единой страницы про деплой Laravel нет. |
-| WATER | `infrastructure/deployment/strategies/zero-downtime/index.md` | «Миграции БД обратно совместимы» — паттерн expand/contract не назван и не расписан по шагам (он есть в `databases/migrations/zero-downtime`, ссылки нет). |
+| CLOSED | `infrastructure/deployment/` | Нет специфики деплоя Laravel: порядок `migrate` относительно выката подов (Job / init-контейнер / отдельный этап), `config:cache`/`route:cache`, `queue:restart` и версии job-классов в очереди во время rolling update, прогрев OPcache, Octane reload. Было GAP. Раскрыто: infrastructure/containerization/k8s/workloads, languages/php/laravel/queues, languages/php/laravel/octane, languages/php/runtime, infrastructure/containerization/k8s/configuration. Дополнено 2026-12-29: infrastructure/deployment/laravel. |
+| CLOSED | `infrastructure/deployment/strategies/zero-downtime/index.md` | «Миграции БД обратно совместимы» — паттерн expand/contract не назван и не расписан по шагам (он есть в `databases/migrations/zero-downtime`, ссылки нет). Было WATER. Раскрыто: infrastructure/deployment/strategies/zero-downtime. |
 | CLOSED | `infrastructure/deployment/strategies/canary/index.md` | «небольшую долю трафика (5-10%)» — единственная цифра; нет критериев продвижения (какие метрики, какое окно, какой порог), нет способа деления трафика (по весу, по заголовку, по пользователю) и проблемы статистической значимости на малом трафике. Было WATER. Закрыто: infrastructure/deployment/strategies/canary (критерии продвижения, деление по весу, заголовку и пользователю, значимость на малом трафике). |
 | CLOSED | `infrastructure/deployment/rollback/index.md` | Нет ни одной команды отката, нет критерия «откат vs roll-forward», нет работы с сообщениями в очереди, сериализованными новой версией. Было WATER. Закрыто: infrastructure/containerization/k8s/workloads, tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy, languages/php/laravel/queues; tools-and-setup/ci-cd/gitlab-ci/environments-and-deploy (откат или roll-forward); infrastructure/deployment/rollback. |
 | DONE | `infrastructure/deployment/**` | Тезис о совместимости миграций повторён почти дословно в `deployment/index.md`, `rollback`, `blue-green`, `rolling`, `zero-downtime`; тезис про feature flags — в `deployment/index.md`, `rollback`, `canary` (сама тема в `tools-and-setup/configuration-management/feature-flags`, без ссылки). Сделано: текст не сливался; feature flags в `deployment/index.md`, `rollback`, `canary` стали ссылками на `tools-and-setup/configuration-management/feature-flags`; тезис о миграциях в `deployment/index.md` и `zero-downtime` связан с `databases/migrations/zero-downtime`. |
@@ -1140,7 +1153,7 @@ SOLID/index — лучшая страница части (сравнения SRP
 | FIXED | `infrastructure/process-management/supervisor/index.md` | «Проще systemd и не требует root» и «Работает на уровне пользователя — не нужны права root» — противоречит строке выше «Конфиг на каждый процесс: команда, пользователь…»: директива `user=` работает только если supervisord запущен от root, и в типовой установке (пакет, Docker-образ) он запущен от root. Без root его запустить можно, но это частный режим, а не свойство. Преимущество перед systemd тоже мнимое: у systemd есть пользовательские юниты (`systemctl --user`). Источник: http://supervisord.org/configuration.html |
 | CLOSED | `infrastructure/process-management/` | Нет темы PID 1 в контейнере: проброс SIGTERM, зомби-процессы, tini/dumb-init, shell-форма против exec-формы, один процесс на контейнер vs supervisor внутри контейнера (типичный спор для PHP-FPM + nginx + queue worker). Было GAP. Закрыто: infrastructure/containerization/k8s/pod-lifecycle, languages/php/laravel/queues; infrastructure/containerization/k8s/pod-lifecycle (PID 1, зомби-процессы и init). |
 | CLOSED | `infrastructure/process-management/` | Нет graceful shutdown воркеров: `stopwaitsecs`/`stopsignal` в supervisor, `TimeoutStopSec`/`KillMode` в systemd, поведение `queue:work` и Horizon при SIGTERM. Было GAP. Закрыто: languages/php/laravel/queues; languages/php/laravel/queues (Supervisor stopsignal, unit systemd). |
-| WATER | `infrastructure/process-management/systemd/index.md` | Нет ни одного unit-файла; `Restart=`, `RestartSec=` названы, но не объяснены (`on-failure` vs `always`, `StartLimitBurst`); нет `Type=`, таймеров, `journalctl -u … -f`. |
+| CLOSED | `infrastructure/process-management/systemd/index.md` | Нет ни одного unit-файла; `Restart=`, `RestartSec=` названы, но не объяснены (`on-failure` vs `always`, `StartLimitBurst`); нет `Type=`, таймеров, `journalctl -u … -f`. Было WATER. Раскрыто: infrastructure/process-management/systemd. |
 | CLOSED | `infrastructure/process-management/supervisor/index.md` | Нет примера `[program:x]`, `numprocs`, `autorestart`, `startsecs`, `stopasgroup`. Было WATER. Закрыто: languages/php/laravel/queues; languages/php/laravel/queues (startsecs, startretries, stopsignal). |
 
 ### infrastructure/resilience
@@ -1207,8 +1220,8 @@ SOLID/index — лучшая страница части (сравнения SRP
 | UPDATED | `infrastructure/secrets-management/vault/index.md` | «Бэкенды: KV-хранилище, БД, PKI (выпуск сертификатов) и другие.» — в терминологии Vault это давно secrets engines («backends» — старое название; «storage backend» теперь означает другое — хранилище самого Vault). Не упомянуто существенное для выбора: с августа 2023 Vault под лицензией BUSL, а не open source; open-source-форк — OpenBao (Linux Foundation). Источники: https://developer.hashicorp.com/vault/docs/secrets , https://www.hashicorp.com/en/blog/hashicorp-adopts-business-source-license |
 | CLOSED | `infrastructure/secrets-management/` | Нет доставки секретов в Kubernetes: Secret (base64 — не шифрование, encryption at rest в etcd), External Secrets Operator, Sealed Secrets, SOPS, Vault Agent / CSI driver, env против смонтированного файла и перечитывание при ротации. Было GAP. Закрыто: infrastructure/containerization/k8s/configuration, infrastructure/secrets-management (ссылка). |
 | CLOSED | `infrastructure/secrets-management/` | Нет секретов в CI: GitLab CI variables (masked, protected, file), OIDC/JWT-аутентификация job'ов вместо долгоживущих токенов; нет поиска утечек в репозитории (gitleaks, pre-commit, push rules) и процедуры при утечке. Было GAP. Закрыто: tools-and-setup/ci-cd/gitlab-ci/variables-and-secrets, security/secret-scanning, infrastructure/secrets-management (ссылка). |
-| WATER | `infrastructure/secrets-management/vault/index.md` | Нет auth methods (Kubernetes, AppRole, JWT), policies, lease/renew, auto-unseal (страница описывает только ручной unseal: «требует процедуры распечатывания ключами»), ни одной команды `vault`. |
-| WATER | `infrastructure/secrets-management/rotation/index.md` | Нет схемы ротации без даунтайма для пароля БД (два пользователя / dual credentials), для `APP_KEY` Laravel (`APP_PREVIOUS_KEYS`), для JWT-ключей (kid, перекрытие). |
+| CLOSED | `infrastructure/secrets-management/vault/index.md` | Нет auth methods (Kubernetes, AppRole, JWT), policies, lease/renew, auto-unseal (страница описывает только ручной unseal: «требует процедуры распечатывания ключами»), ни одной команды `vault`. Было WATER. Раскрыто: infrastructure/secrets-management/vault. |
+| CLOSED | `infrastructure/secrets-management/rotation/index.md` | Нет схемы ротации без даунтайма для пароля БД (два пользователя / dual credentials), для `APP_KEY` Laravel (`APP_PREVIOUS_KEYS`), для JWT-ключей (kid, перекрытие). Было WATER. Раскрыто: infrastructure/secrets-management/rotation. |
 | DEFERRED | `infrastructure/secrets-management/encryption/index.md` | Общая страница про шифрование (symmetric/asymmetric, at-rest/in-transit) — тема раздела `security/`, к управлению секретами относится только envelope encryption/KMS. Сделано: «См. также» со ссылкой на `security/encryption`. Осталось решить: сужать ли страницу до envelope encryption/KMS или переносить общий материал в `security/`. |
 
 ### infrastructure/storage
@@ -1221,10 +1234,10 @@ SOLID/index — лучшая страница части (сравнения SRP
 | FIXED | `infrastructure/storage/blob-storage/index.md` | «Блочный доступ; часть SAN/NAS-инфраструктуры в on-prem варианте.» — NAS даёт файловый доступ (NFS/SMB), а не блочный; блочный — это SAN (iSCSI, Fibre Channel). |
 | FIXED | `infrastructure/storage/index.md` | «[Blob-Storage] — блочное хранилище больших бинарных объектов.» и ниже «Нужен низколатентный блочный доступ для БД/ВМ → блочное хранилище.» — следствие той же путаницы: вторая строка описывает настоящее block storage и отсылает к странице, где описано другое («крупные объекты и последовательное чтение/запись»). |
 | UPDATED | `infrastructure/storage/object-storage/index.md` | «Обычно eventual consistency и горизонтальное масштабирование до огромных объёмов.» — устарело: Amazon S3 с декабря 2020 даёт strong read-after-write consistency для всех операций; Google Cloud Storage и Azure Blob Storage также строго консистентны. Источник: https://aws.amazon.com/s3/consistency/ |
-| GAP | `infrastructure/storage/` | Нет страницы о блочном хранилище: тома и IOPS/throughput-классы, локальный NVMe против сетевого диска, снапшоты; для Kubernetes — PV/PVC, StorageClass, CSI, access modes (RWO/RWX), почему БД на сетевом томе ведёт себя иначе. |
-| GAP | `infrastructure/storage/object-storage/` | Нет практики S3-совместимых хранилищ (в стеке владельца S3 есть): presigned URL, multipart upload, versioning и lifecycle, bucket policy, раздача через CDN, стоимость запросов и egress, префиксы и листинг; self-hosted-варианты (MinIO, Ceph RGW, SeaweedFS) и их статус. |
-| WATER | `infrastructure/storage/file-systems/index.md` | Перечень названий ФС без критериев выбора (ext4 vs XFS под PostgreSQL), без fsync и гарантий durability, без inode/`df -i`, без проблем NFS (блокировки, латентность, stale handle). |
-| WATER | `infrastructure/storage/storage-tiers/index.md` | «Warm — нечастый доступ, HDD» — упрощение; нет конкретных классов (S3 Standard / IA / Glacier Instant / Deep Archive) с минимальным сроком хранения и платой за извлечение — именно эти числа и определяют выбор. |
+| CLOSED | `infrastructure/storage/` | Нет страницы о блочном хранилище: тома и IOPS/throughput-классы, локальный NVMe против сетевого диска, снапшоты; для Kubernetes — PV/PVC, StorageClass, CSI, access modes (RWO/RWX), почему БД на сетевом томе ведёт себя иначе. Было GAP. Раскрыто: infrastructure/storage/block-storage. |
+| CLOSED | `infrastructure/storage/object-storage/` | Нет практики S3-совместимых хранилищ (в стеке владельца S3 есть): presigned URL, multipart upload, versioning и lifecycle, bucket policy, раздача через CDN, стоимость запросов и egress, префиксы и листинг; self-hosted-варианты (MinIO, Ceph RGW, SeaweedFS) и их статус. Было GAP. Раскрыто: infrastructure/storage/object-storage. |
+| CLOSED | `infrastructure/storage/file-systems/index.md` | Перечень названий ФС без критериев выбора (ext4 vs XFS под PostgreSQL), без fsync и гарантий durability, без inode/`df -i`, без проблем NFS (блокировки, латентность, stale handle). Было WATER. Раскрыто: infrastructure/storage/file-systems, infrastructure/storage/block-storage. |
+| CLOSED | `infrastructure/storage/storage-tiers/index.md` | «Warm — нечастый доступ, HDD» — упрощение; нет конкретных классов (S3 Standard / IA / Glacier Instant / Deep Archive) с минимальным сроком хранения и платой за извлечение — именно эти числа и определяют выбор. Было WATER. Раскрыто: infrastructure/storage/storage-tiers. |
 | DEFERRED | `infrastructure/storage/blob-storage/index.md` | Страница по сути пустая: после исправления ошибки её содержание полностью покрывается `object-storage`. Кандидат на замену страницей `block-storage`. Не сделано: удаление страницы или замена на `block-storage` — решение владельца (ссылка на `object-storage` уже есть). |
 
 ### Проверено
