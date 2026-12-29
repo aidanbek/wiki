@@ -170,7 +170,7 @@ PUT /products
 
 В PostgreSQL есть свой полнотекст: `tsvector`/`tsquery`, словари со стеммингом (в том числе `russian`),
 GIN-индекс, `websearch_to_tsquery` для пользовательского ввода, `pg_trgm` для опечаток и поиска подстроки
-(см. [типы индексов](../../../../relational/postgres/index-types/index.md)).
+(словари, синонимы и опечатки — в [поиске PostgreSQL](../../../../relational/postgres/full-text-search/index.md)).
 
 ```sql
 ALTER TABLE products ADD COLUMN search tsvector

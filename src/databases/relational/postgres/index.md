@@ -23,6 +23,7 @@ Open-source объектно-реляционная СУБД с акцентом
   планов.
 - [Типы индексов](index-types/index.md) — B-tree, GIN, GiST, BRIN, Hash (есть ещё SP-GiST); partial, expression,
   covering, многоколоночные.
+- [Полнотекстовый и нечёткий поиск](full-text-search/index.md) — `tsvector`, словари и синонимы, `pg_trgm`, артикулы.
 - [Snippets](snippets/index.md) — короткие запросы для диагностики и обслуживания.
 - [Резервное копирование PostgreSQL](../../../infrastructure/backup-recovery/postgresql/index.md) — `pg_dump` против
   физической копии, pgBackRest, Barman, WAL-G, PITR; проверка —

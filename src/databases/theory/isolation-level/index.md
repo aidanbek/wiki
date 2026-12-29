@@ -1,44 +1,116 @@
 # Isolation Levels
 
-Определяют, какие эффекты конкурентных транзакций видны друг другу. Чем строже уровень, тем меньше аномалий, но ниже
-конкурентность.
+Уровень изоляции определяет, какие следы параллельных транзакций видны вашей. Названия у СУБД общие, поведение разное,
+поэтому ниже — что происходит в PostgreSQL и MySQL на самом деле.
 
-## Уровни (по возрастанию строгости)
+| Аномалия | PG Read Committed | PG Repeatable Read | PG Serializable | MySQL Repeatable Read |
+|---|---|---|---|---|
+| Dirty read | нет | нет | нет | нет |
+| Non-repeatable read | да | нет | нет | нет для обычного `SELECT` |
+| Phantom read | да | нет | нет | нет для обычного `SELECT` |
+| Lost update | да | ошибка `40001` | ошибка `40001` | **да** |
+| Write skew | да | **да** | ошибка `40001` | да |
 
-- Read Uncommitted < Read Committed < Repeatable Read < Serializable.
-- В PostgreSQL Read Uncommitted работает как Read Committed: dirty read невозможен ни на одном уровне.
+По умолчанию в PostgreSQL — Read Committed, в MySQL — Repeatable Read. Read Uncommitted в PostgreSQL работает как Read
+Committed.
 
-## Аномалии и защита от них
+## Потерянное обновление
 
-- Dirty read: чтение незакоммиченных данных (запрещён начиная с Read Committed).
-- Non-repeatable read: одна строка меняется между чтениями (запрещён с Repeatable Read).
-- Phantom read: меняется набор строк по условию (по стандарту запрещён с Serializable; в PostgreSQL невозможен уже на
-  Repeatable Read, потому что снимок берётся один раз на транзакцию).
+Обе транзакции прочитали баланс 100. A списывает 10, B — 20. Должно остаться 70.
 
-## Практика
+| Шаг | A | B |
+|---|---|---|
+| 1 | `SELECT balance` → 100 | |
+| 2 | | `SELECT balance` → 100 |
+| 3 | `UPDATE ... SET balance = 90` | |
+| 4 | `COMMIT` | |
+| 5 | | `UPDATE ... SET balance = 80` |
+| 6 | | `COMMIT` |
 
-- Default часто Read Committed (Postgres) или Repeatable Read (MySQL InnoDB).
-- Serializable самый строгий, но дороже (сериализационные конфликты, retry); реализация — MVCC (snapshot) или locking (
-  см. [acid](../acid/index.md), [transactions](../transactions/index.md)).
+| | Итог | Что получила B |
+|---|---|---|
+| PostgreSQL, Read Committed | 80, списание A пропало | успех |
+| PostgreSQL, Repeatable Read | 90 | `could not serialize access due to concurrent update` |
+| MySQL, Repeatable Read | 80, списание A пропало | успех |
 
-## Аномалии за рамками стандарта
+MySQL на Repeatable Read ведёт себя неожиданно: обычный `SELECT` в B показывает старые 100, а `SELECT ... FOR UPDATE` в той
+же транзакции — уже 90. Блокирующее чтение и `UPDATE` работают с последней версией, а не со снимком.
 
-- Lost update: два read-modify-write затирают друг друга (классика `balance = balance - 100` без блокировки).
-- Write skew: каждая транзакция видит валидный снимок, но вместе ломают инвариант (два врача снимают дежурство, когда нужен хотя бы один).
-- Snapshot isolation (Postgres RR) ловит dirty/non-repeatable/phantom, но **не** write skew — нужен Serializable (SSI) либо явный `SELECT … FOR UPDATE`.
+Как защититься:
 
-## Частые ошибки
+| Способ | Когда |
+|---|---|
+| `UPDATE ... SET balance = balance - 20 WHERE balance >= 20` | вычисление помещается в SQL. Лучший вариант |
+| `SELECT ... FOR UPDATE` | решение принимает код, конфликты частые |
+| [Версия строки](../../relational/postgres/locks/index.md#Оптимистичная-блокировка) | между чтением и записью есть пользователь или внешний вызов |
+| Repeatable Read и повтор | несколько строк, конфликты редкие, только PostgreSQL |
 
-- Считать уровни одинаковыми между СУБД: имя одно, поведение разное (Postgres RR = snapshot isolation; MySQL InnoDB RR использует next-key/gap-locks).
-- Read-modify-write без `FOR UPDATE`/атомарного `UPDATE … SET x = x + …` → потерянное обновление.
-- Поднимать уровень до Serializable «на всякий случай» без обработки retry на ошибку сериализации — приложение будет падать под нагрузкой.
-- Полагаться на длинные транзакции для консистентности вместо узких границ и идемпотентных операций.
+## Write skew
+
+Правило: дежурит хотя бы один врач. Дежурят двое, оба одновременно уходят.
+
+```sql
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT count(*) FROM doctors WHERE on_call;
+UPDATE doctors SET on_call = false WHERE id = 1;
+COMMIT;
+```
+
+Вторая транзакция делает то же с `id = 2`. Каждая видит двоих и меняет **свою** строку, поэтому конфликта записи нет. Обе
+фиксируются, не дежурит никто. На Serializable одна из них получает при `COMMIT`:
+
+```text
+ERROR:  40001: could not serialize access due to read/write dependencies among transactions
+HINT:  The transaction might succeed if retried.
+```
+
+То же правило в магазине: «не больше трёх активных акций у продавца», «сумма заказов не выше кредитного лимита».
+
+Без Serializable блокируют общую строку: `SELECT ... FOR UPDATE` продавца перед подсчётом его акций. Блокировать сами акции
+недостаточно: новую строку заблокировать нельзя, её ещё нет.
+
+## Serializable в PostgreSQL
+
+- Никого не блокирует, а отменяет опасные комбинации. Поэтому без повтора транзакций его не включают.
+- Ошибка может прийти на любом операторе, включая `COMMIT`.
+- Работает, только если на этом уровне идут **все** транзакции, которые трогают эти данные.
+- Чем короче транзакции и точнее индексы, тем меньше ложных отмен.
+
+```php
+DB::transaction(function () use ($doctorId) {
+    DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+
+    if (Doctor::where('on_call', true)->count() < 2) {
+        throw new LastDoctorOnCall();
+    }
+
+    Doctor::whereKey($doctorId)->update(['on_call' => false]);
+}, attempts: 5);
+```
+
+`SET TRANSACTION` должен быть первым оператором. Какие ошибки повторять, а какие нет — в
+[блокировках](../../relational/postgres/locks/index.md#Какие-ошибки-повторять).
+
+## Что выбрать
+
+1. Оставить уровень по умолчанию и писать атомарные `UPDATE`.
+2. Правило про одну строку — блокировка или версия.
+3. Правило про набор строк — ограничение базы (`UNIQUE`, `EXCLUDE`), если выражается; затем блокировка общей строки; затем
+   Serializable.
+4. Отчёту из нескольких запросов нужна единая картина — Repeatable Read с `READ ONLY`.
+
+## Проверка примеров
+
+Потерянное обновление и write skew воспроизведены двумя параллельными сессиями на PostgreSQL 17 и MySQL 8.4. Для MySQL
+проверен только lost update, остальные его ячейки — по памяти. Пример на Laravel 13.49 запущен двумя процессами: первый
+зафиксировал, второй получил `40001`, повторил и увидел одного дежурного.
 
 ## См. также
 
-- [PostgreSQL: MVCC](../../relational/postgres/mvcc/index.md) — как снимки и версии строк устроены физически.
-- [PostgreSQL: блокировки](../../relational/postgres/locks/index.md) — `FOR UPDATE`, `SKIP LOCKED`, deadlock.
-- [PostgreSQL: оптимистичная блокировка](../../relational/postgres/locks/index.md#Оптимистичная-блокировка) —
-  колонка версии против `FOR UPDATE` и правило повтора по SQLSTATE `40001`/`40P01`.
-- [PostgreSQL: savepoint и вложенные транзакции](../../relational/postgres/mvcc/index.md#savepoint-и-вложенные-транзакции)
-  — цена подтранзакций и вложенный `DB::transaction` в Laravel.
+- [MVCC](../../relational/postgres/mvcc/index.md) — как устроены снимки.
+- [Блокировки](../../relational/postgres/locks/index.md) — `FOR UPDATE`, deadlock, повторы.
+- [MySQL](../../relational/mysql/index.md) — gap-блокировки.
+
+## Источники
+
+- [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)

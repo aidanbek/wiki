@@ -6,10 +6,10 @@
 ## Темы
 
 - [ACID](acid/index.md) — атомарность, согласованность, изоляция, durability.
-- [Transactions](transactions/index.md) — атомарные единицы работы, ACID vs BASE, распределённые транзакции.
-- [Isolation Levels](isolation-level/index.md) —  уровни изоляции и аномалии (dirty/non-repeatable/phantom reads).
+- [Transactions](transactions/index.md) — где провести границу, поведение при ошибке, когда одной базы мало.
+- [Isolation Levels](isolation-level/index.md) — lost update и write skew в PostgreSQL и MySQL, что выбрать.
 - [CAP Theorem](cap-theorem/index.md) — выбор между consistency и availability при сетевых разделах.
-- [Normalization](normalization/index.md) — нормальные формы и денормализация.
+- [Normalization](normalization/index.md) — аномалии, нормальные формы, как поддерживать копии.
 
 ## Зачем это знать
 

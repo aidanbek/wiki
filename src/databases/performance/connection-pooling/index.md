@@ -6,7 +6,8 @@
 больше неё делает систему медленнее, а не быстрее.
 
 Сверено с вики PostgreSQL («Number Of Database Connections»), вики HikariCP («About Pool Sizing») и документацией
-PgBouncer (параметры конфигурации, таблица возможностей по режимам) (декабрь 2026). Код на странице не запускался.
+PgBouncer (параметры конфигурации, таблица возможностей по режимам) (декабрь 2026). Раздел «PDO за PgBouncer» и `SHOW
+POOLS` проверены на PgBouncer 1.26, PHP 8.5 и PostgreSQL 17; остальное не запускалось.
 
 ## Зачем
 
@@ -136,6 +137,49 @@ advisory locks при transaction pooling применяются к случай
 с sidecar'ом — 600. Поэтому при sidecar-схеме `default_pool_size` делают маленьким, а при общей — считают один пул на
 базу.
 
+### PDO за PgBouncer
+
+Laravel для PostgreSQL использует нативные prepared statements: запрос готовится на одном серверном соединении, а выполниться
+может на другом.
+
+| `max_prepared_statements` | Нативный PDO | `ATTR_EMULATE_PREPARES => true` |
+|---|---|---|
+| 200 (по умолчанию) | работает | работает |
+| 0 | ломается, как только в пуле больше одного серверного соединения | подготовки на сервере нет, ломаться нечему |
+
+- Ошибка плавающая: пока нагрузка мала, все получают одно и то же соединение, и всё исправно. В тесте чужой клиент получил
+  `current transaction is aborted`, хотя сам ничего не нарушил.
+- Эмуляция в PDO подставляет значения в текст запроса сама. Включать её ради PgBouncer 1.21 и новее уже не нужно.
+- Параметры из `SET` утекают: клиент A поставил `statement_timeout = '7s'`, клиент B прочитал у себя `7s`.
+- `server_reset_query` (`DISCARD ALL`) в режиме `transaction` не выполняется и от утечки не защищает.
+
+`PDO::ATTR_PERSISTENT` — не пул: соединение остаётся за процессом FPM. Он экономит время подключения, но держит соединений
+столько, сколько процессов. Незакрытая транзакция и `SET` переходят к следующему запросу. С PgBouncer он почти не нужен.
+
+### Как понять, что пула не хватает
+
+```sql
+SHOW POOLS;
+```
+
+Пять клиентов на пул из двух соединений:
+
+```text
+cl_active  | 2
+cl_waiting | 3
+sv_active  | 2
+sv_idle    | 0
+```
+
+| Поле | Тревога |
+|---|---|
+| `cl_waiting` | больше нуля дольше нескольких секунд |
+| `maxwait` | самый старый клиент ждёт дольше бюджета запроса |
+| `sv_active` = размер пула, а CPU базы свободен | соединения держат длинные или простаивающие транзакции |
+
+В последнем случае пул не увеличивают, а ищут `idle in transaction`: обычно это внешний вызов внутри
+[транзакции](../../theory/transactions/index.md).
+
 ## Пулы в приложениях
 
 - **Go `database/sql`** — пул в процессе: `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`. Без
@@ -159,3 +203,4 @@ advisory locks при transaction pooling применяются к случай
 - [HikariCP Wiki: About Pool Sizing](https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing)
 - [PgBouncer: Configuration](https://www.pgbouncer.org/config.html)
 - [PgBouncer: Features](https://www.pgbouncer.org/features.html)
+- [PgBouncer: Usage, SHOW POOLS](https://www.pgbouncer.org/usage.html)

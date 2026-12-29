@@ -83,6 +83,7 @@
       - [MySQL](databases/relational/mysql/index.md)
       - [PostgreSQL](databases/relational/postgres/index.md)
         - [Как читать EXPLAIN (ANALYZE, BUFFERS)](databases/relational/postgres/explain/index.md)
+        - [Полнотекстовый и нечёткий поиск в PostgreSQL](databases/relational/postgres/full-text-search/index.md)
         - [Типы индексов PostgreSQL](databases/relational/postgres/index-types/index.md)
         - [Блокировки в PostgreSQL](databases/relational/postgres/locks/index.md)
         - [MVCC в PostgreSQL](databases/relational/postgres/mvcc/index.md)
