@@ -5,11 +5,13 @@
 выкатывает обновления.
 
 Раздел написан с позиции разработчика сервиса: что написать в манифестах, чтобы сервис выкатывался без ошибок,
-переживал обслуживание узлов и диагностировался. Администрирование кластера (установка, etcd, CNI, обновления
-control plane) сюда не входит. Версионно-зависимые утверждения сверены с Kubernetes 1.37 (декабрь 2026).
+переживал обслуживание узлов и диагностировался. Администрирование кластера (установка, обновления
+control plane) сюда не входит, но устройство кратко разобрано. Версионно-зависимые утверждения сверены с Kubernetes
+1.37 (декабрь 2026).
 
 ## Разделы
 
+- [Architecture](architecture/index.md) — компоненты, путь `kubectl apply`, taints, VPA, что переживёт кластер.
 - [Workloads](workloads/index.md) — Deployment, StatefulSet, DaemonSet, Job, CronJob: что для чего, полные
   манифесты, `maxSurge`/`maxUnavailable`.
 - [Pod lifecycle](pod-lifecycle/index.md) — фазы, liveness/readiness/startup probes, graceful shutdown,

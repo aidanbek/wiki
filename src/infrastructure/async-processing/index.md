@@ -11,13 +11,15 @@
 
 ## Разделы
 
-- [Task-Queues](task-queues/index.md) — очереди задач и воркеры (Celery, Sidekiq, BullMQ).
+- [Task-Queues](task-queues/index.md) — задача и транзакция, Laravel, River и asynq для Go.
 - [Background-Jobs](background-jobs/index.md) — долгие задачи вне запроса и хранение их результатов.
 - [Schedulers](schedulers/index.md) — запуск задач по расписанию (cron, systemd timers, Airflow).
-- [Patterns](patterns/index.md) — паттерны надёжности: idempotency, retry, dead-letter queue.
+- [Patterns](patterns/index.md) — что делать с дублями, порядком, опозданием и потерей.
 
 ## Подводные камни
 
-- Доставка обычно at-least-once → обработчики должны быть идемпотентны (см. [patterns/idempotency](patterns/idempotency/index.md)).
+- Доставка обычно at-least-once → обработчики должны быть идемпотентны (см.
+  [patterns/idempotency](patterns/idempotency/index.md)).
 - Очередь нужно мониторить: длина, время обработки, доля ошибок — иначе отказ остаётся незамеченным.
-- Нужен план для «ядовитых» сообщений, которые не получается обработать (см. [dead-letter-queue](patterns/dead-letter-queue/index.md)).
+- Нужен план для «ядовитых» сообщений, которые не получается обработать (см.
+  [dead-letter-queue](patterns/dead-letter-queue/index.md)).
