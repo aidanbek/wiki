@@ -1,30 +1,40 @@
 # Web Servers
 
-Программы, принимающие HTTP-запросы и отдающие ответы: статику напрямую, динамику — проксируя на приложение. Часто
-работают как reverse proxy и точка терминации TLS перед application-серверами.
+Принимают HTTP и отдают файл, вызывают приложение или передают запрос дальше.
 
 ## Разделы
 
-- [Nginx](nginx/index.md) — событийный сервер/reverse proxy, силён под высокой конкуренцией.
-- [Apache](apache/index.md) — зрелый модульный сервер с гибкой per-directory конфигурацией.
-- [Traefik](traefik/index.md) — reverse proxy с динамической конфигурацией из Docker и Kubernetes, встроенный ACME.
+- [Путь запроса](request-path/index.md) — WAF, Traefik, nginx и PHP-FPM вместе: кто ответил ошибкой.
+- [Nginx](nginx/index.md) — конфиг для Laravel, выбор `location`, повторы, коды 499/502/504.
+- [Traefik](traefik/index.md) — маршруты из Docker и Kubernetes, ACME.
+- [Apache](apache/index.md) — для старых систем и переезда с них.
 
-## Типичные роли
+PHP-FPM — расчёт пула, slowlog, очередь — в [PHP Runtime](../../languages/php/runtime/index.md#php-fpm).
 
-- Раздача статики и кэширование.
-- Reverse proxy и балансировка к application-серверам (PHP-FPM, uWSGI, Node).
-- Терминация TLS/SSL, сжатие, заголовки безопасности.
+## Что выбрать
 
-## Как выбирать
+| | Сильная сторона | FastCGI | Статика | Настройка |
+|---|---|---|---|---|
+| nginx | универсальный, перед PHP-FPM | да | да | файлы, reload |
+| Traefik | вход в кластер, сам находит сервисы | нет | нет | метки и объекты Kubernetes |
+| Caddy | HTTPS без настройки, короткий конфиг | да | да | файл или API |
+| HAProxy | балансировка TCP и HTTP, подробная статистика | да | нет | файл, reload |
+| Envoy | основа service mesh, gRPC, управление по API | через расширение | нет | API, вручную неудобно |
+| FrankenPHP | сервер и PHP в одном процессе (на базе Caddy) | не нужен | да | файл Caddy |
 
-- Высокая конкуренция, раздача статики, роль фронтенда-прокси → Nginx.
-- Нужны .htaccess, богатая экосистема модулей и привычная конфигурация → Apache.
-- Backend-ы появляются и исчезают сами (Docker Compose, Kubernetes), маршруты описываются рядом с сервисом →
-  Traefik на входе; статику и FastCGI при этом по-прежнему отдаёт Nginx.
+| Задача | Выбор |
+|---|---|
+| Laravel на PHP-FPM | nginx в поде, Traefik на входе |
+| Laravel Octane | FrankenPHP, на входе Traefik |
+| Один сервер без кластера | Caddy или nginx с certbot |
+| Балансировка PostgreSQL и других TCP-сервисов | HAProxy |
+| Mesh | Envoy внутри Istio, отдельно не ставят |
+
+Второй прокси ради «лучшей производительности» не добавляют: каждый узел — ещё один таймаут, лог и источник 502.
+
+Таблицы — по памяти, замеров сравнения нет.
 
 ## См. также
 
-- [Proxy](../networking/proxy/index.md) — forward и reverse proxy как сетевая роль.
-- [Load-Balancers](../networking/load-balancers/index.md) — алгоритмы балансировки, L4/L7, health checks.
-- [Kubernetes networking](../containerization/k8s/networking/index.md) — Ingress и Gateway API, для которых
-  прокси выступает контроллером.
+- [Proxy](../networking/proxy/index.md), [Load Balancers](../networking/load-balancers/index.md).
+- [Kubernetes networking](../containerization/k8s/networking/index.md) — Ingress и Gateway API.
